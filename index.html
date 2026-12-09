@@ -807,8 +807,8 @@ const FEMALE = /zira|aria|jenny|michelle|ana\b|sonia|libby|maisie|neerja|hazel|s
 const MALE = /david|mark|guy|ryan|prabhat|george|christopher|eric|brian|andrew|roger|steffan|thomas|william|daniel|alex|fred|rishi|madhur|ravi|hemant|liam|\bmale/i;
 const genderOf = v => FEMALE.test(v.name) ? 'female' : MALE.test(v.name) ? 'male' : 'unknown';
 
-/* Curated list: at most 15 voices, best first. Indian voices lead because they
-   pronounce Sanskrit naturally; then the calmest Edge neural voices. */
+/* Curated list for computers: 8 female + 8 male, best first. Indian voices lead because they
+   pronounce Sanskrit naturally; then the calmest Edge neural voices (Edge on Windows or Mac). */
 const CURATED = [
   { name: 'Neerja',  label: 'Neerja · Indian English',    g: 'female' },
   { name: 'Prabhat', label: 'Prabhat · Indian English',   g: 'male' },
@@ -824,9 +824,13 @@ const CURATED = [
   { name: 'Ryan',    label: 'Ryan · British',             g: 'male' },
   { name: 'Libby',   label: 'Libby · British',            g: 'female' },
   { name: 'Natasha', label: 'Natasha · Australian',       g: 'female' },
-  { name: 'William', label: 'William · Australian',       g: 'male' }
+  { name: 'William', label: 'William · Australian',       g: 'male' },
+  { name: 'Christopher', label: 'Christopher · American, deep', g: 'male' }
 ];
-const MAX_VOICES = 15;
+const MAX_VOICES = 16;
+// Phones keep their own voice handling. iPadOS reports itself as a Mac, so touch points tell it apart.
+const IS_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
 
 // Each curated entry → the best installed match (prefer Natural/Online, avoid "Multilingual").
 function curatedVoices(all) {
@@ -842,10 +846,11 @@ function curatedVoices(all) {
 function populateVoices() {
   const all = synth ? synth.getVoices() : [];
   let list = curatedVoices(all);
-  const phone = list.length < 3;
-  // Phones and other browsers without the curated voices: offer only English / Hindi voices
-  // installed on the device (network and novelty voices are often silent on phones).
-  if (phone) {
+  // Without the curated voices (phones, or Chrome/Firefox/Safari on a computer): offer the
+  // English / Hindi voices installed on the device (novelty voices are left out).
+  const fallback = list.length < 3;
+  const phone = IS_PHONE && fallback;
+  if (fallback) {
     const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
     const rank = v => (/^en-IN|^hi/i.test(v.lang) ? 0 : /^en-(GB|US|AU)/i.test(v.lang) ? 1 : 2) + (v.localService ? 0 : 3);
     const seen = new Set();
@@ -868,8 +873,10 @@ function populateVoices() {
     const def = neerja || shown[0];
     if (def) $('voiceSel').value = def.voice.voiceURI;
   }
-  $('voiceNote').hidden = !phone;
-  $('voiceNote').textContent = 'Showing the English voices on this device. If one stays silent, pick "Phone default", or install more voices in your phone\'s text-to-speech settings.';
+  $('voiceNote').hidden = !fallback;
+  $('voiceNote').textContent = phone
+    ? 'Showing the English voices on this device. If one stays silent, pick "Phone default", or install more voices in your phone\'s text-to-speech settings.'
+    : 'The 16 recommended voices (Neerja, Prabhat, Ava, Andrew…) come with Microsoft Edge. Open this page in Edge to use them; for now this browser\'s own English voices are listed.';
   $('voiceGenderRow') && ($('voiceGenderRow').hidden = phone);
   pickVoice();
 }
@@ -1241,6 +1248,8 @@ const nameWithSide = p => p.side ? `${p.english} · ${p.side === 'R' ? 'right' :
 async function startPractice() {
   audio();                              // unlock audio on the Start tap
   wakeOn();                             // must start inside the tap, before any await
+  // iPhone/iPad Safari only lets speech start from a tap: prime it here with a silent utterance.
+  if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
   if (micTest.on) toggleMicTest();
   buildSequence();
   const useMic = S.source === 'mic';
