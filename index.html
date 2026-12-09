@@ -662,7 +662,7 @@ const DEFAULTS = {
   sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: false,
   cueStyle: 'off', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
   breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
-  sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: false
+  sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true
 };
 const STORE = 'ashtangaCues.settings.v2';
 // Storage can be missing or throw (e.g. inside a sandboxed frame): fall back to defaults.
@@ -672,7 +672,8 @@ if (saved.voiceVol === undefined) delete saved.cueVol;   // settings from before
 if ((saved.schema || 0) < 3) { delete saved.voiceVol; delete saved.voiceURI; }  // new 75% call-out default + curated voice list
 if ((saved.schema || 0) < 4) { delete saved.voiceGender; delete saved.voiceURI; } // Neerja becomes the default voice
 if ((saved.schema || 0) < 5) { delete saved.voiceGender; delete saved.voiceURI; delete saved.cueStyle; } // male voice + no breath sound by default
-saved.schema = 5;
+if ((saved.schema || 0) < 6) { delete saved.warmup; } // warm-up on by default
+saved.schema = 6;
 const S = Object.assign({}, DEFAULTS, saved);
 if (Object.keys(S.holds).some(k => /M$/.test(k))) S.holds = {};   // old per-file keys from the 3-pose test
 Object.values(CATALOG).forEach(c => { if (S.holds[c.id]) c.hold = S.holds[c.id]; });
