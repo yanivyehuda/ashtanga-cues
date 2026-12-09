@@ -414,6 +414,7 @@ const CATALOG = Object.fromEntries([
   ['0540', 'Ubhaya Padangusthasana', 'Both Big Toes', 5, 'Roll up and balance, legs straight, holding both big toes. Gaze up.'],
   ['0550', 'Urdhva Mukha Paschimottanasana', 'Upward Seated Forward Bend', 5, 'Hold the outer feet, legs straight up, draw the chest to the legs. Gaze up.'],
   ['0560', 'Setu Bandhasana', 'Bridge Pose', 5, 'Heels together, crown on the floor, arms crossed, lift the hips. Gaze to the nose.'],
+  ['0565', 'Setu Bandha Sarvangasana', 'Half Wheel', 5, 'Feet hip-width under the knees, lift the hips, interlace the hands under the back. Gaze to the nose.'],
   ['0570', 'Urdhva Dhanurasana', 'Upward Bow', 5, 'Hands by the ears, press up into a full backbend. Gaze to the nose.'],
   ['0580', 'Salamba Sarvangasana', 'Shoulderstand', 10, 'Lift the legs and hips, hands support the back, body straight. Gaze to the toes.'],
   ['0590', 'Halasana', 'Plow Pose', 8, 'Lower the toes behind the head, clasp the hands. Gaze to the nose.'],
@@ -446,7 +447,7 @@ const CATALOG = Object.fromEntries([
   id, sanskrit: sk, english: en, hold, guidance: guide, sayEn: say,
   image: `images/${id}M_${sk}_${en} _guidance.webp`
 }]));
-const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690', '0008': '0003', '0009': '0004', '0011': '0006', '0012': '0670' };
+const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690', '0008': '0003', '0009': '0004', '0011': '0006', '0012': '0670', '0565': '0570' };
 Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 
 /* SEQUENCES — lists of steps that point into the catalog.
@@ -545,8 +546,10 @@ const SEATED_POSES = [
 ];
 // Finishing: backbends, closing forward bend, inversions, lotus sequence. Savasana comes after standing up.
 const FINISHING = [
-  // Urdhva Dhanurasana three times: lie down, push up, lower, push up again.
-  H('0570', { e: 'inhale', t: 'Lie down, push up' }),
+  // Half Wheel first to warm the spine, then Urdhva Dhanurasana three times: push up, lower, push up again.
+  H('0565', { e: 'inhale', t: 'Lie down, lift the hips', say: 'Lie down, feet under the knees, lift the hips into half wheel' }),
+  H('0565', { m: 'exhale', t: 'Lower the hips' }),
+  H('0570', { e: 'inhale', t: 'Hands by the ears, push up' }),
   ...Array.from({ length: 2 }, () => [H('0570', { m: 'exhale', t: 'Lower down' }), H('0570', { e: 'inhale', t: 'Push up' })]).flat(),
   ...JUMP_BACK,
   through('0280'), ...JUMP_BACK,
