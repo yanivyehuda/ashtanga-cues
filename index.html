@@ -110,12 +110,12 @@
   .stage { position: relative; flex: 1 1 auto; min-height: 120px; background: #f6f2e9; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
   /* The figure fills the stage, anchored to the top; the name (bottom-left) and the next pose (bottom-right) sit over its lower edge. */
   #practice { --nx-w: clamp(92px, 26vw, 130px); }
-  .stage { container-type: size; }
-  /* Square drawings: grow to the stage height, up to 118% of its width (trims only the empty side margins). */
-  .stage img#curImg { position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-                      width: min(100cqh, 118cqw); height: min(100cqh, 118cqw); object-fit: contain; }
+  /* .mid holds stage + guidance + breath panel; the next-pose card sits at its bottom-right,
+     over the right part of the breath panel and a little over the image. */
+  .mid { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .stage img#curImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .vinyasa-badge { position: absolute; top: 10px; left: 10px; background: rgba(43,39,35,.85); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
-  .pose-names { position: absolute; left: 12px; bottom: 10px; right: calc(var(--nx-w) + 22px); text-align: left;
+  .pose-names { position: absolute; left: 12px; bottom: 10px; max-width: calc(100% - var(--nx-w) - 24px); text-align: left;
                 background: rgba(246,242,233,.88); border-radius: 10px; padding: 2px 6px; }
   .pose-names .sk { font-family: Georgia, serif; font-size: 22px; line-height: 1.2; }
   .pose-names .en { color: var(--muted); font-size: 13px; }
@@ -136,7 +136,9 @@
   .breath-ring .count { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .breath-ring .count b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
   .breath-ring .count span { font-size: 9px; color: var(--muted); margin-top: 1px; }
-  .next { position: absolute; right: 8px; bottom: 8px; width: var(--nx-w); display: flex; flex-direction: column; gap: 3px;
+  .mid .guidance { padding-right: calc(var(--nx-w) + 8px); text-align: left; }
+  .mid .breath-panel { padding-right: calc(var(--nx-w) + 14px); }
+  .next { position: absolute; right: 0; bottom: 0; width: var(--nx-w); z-index: 2; display: flex; flex-direction: column; gap: 3px;
           font-size: 11px; color: var(--muted); background: rgba(250,248,243,.95); border: 1px solid var(--line); border-radius: 12px; padding: 5px; }
   .next img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
   .next .nx { min-width: 0; display: grid; gap: 0; padding: 0 2px; }
@@ -302,20 +304,13 @@
       <div class="pose-count" id="poseCount">1 / 3</div>
     </div>
 
+    <div class="mid">
     <div class="stage">
       <img id="curImg" alt="">
       <div class="vinyasa-badge" id="vinyasaBadge" hidden></div>
       <div class="pose-names">
         <div class="sk" id="curSk"></div>
         <div class="en" id="curEn"></div>
-      </div>
-      <div class="next" id="nextCard">
-        <img id="nextImg" alt="">
-        <div class="nx">
-          <div class="lb">Next · <span id="nextMeta"></span></div>
-          <div class="nm" id="nextName"></div>
-          <div class="en" id="nextEn"></div>
-        </div>
       </div>
     </div>
 
@@ -337,6 +332,16 @@
         </svg>
         <div class="count"><b id="breathsLeft">5</b><span id="breathsLbl">breaths left</span></div>
       </div>
+    </div>
+
+    <div class="next" id="nextCard">
+      <img id="nextImg" alt="">
+      <div class="nx">
+        <div class="lb">Next · <span id="nextMeta"></span></div>
+        <div class="nm" id="nextName"></div>
+        <div class="en" id="nextEn"></div>
+      </div>
+    </div>
     </div>
 
     <div class="ready-note" id="readyNote"></div>
