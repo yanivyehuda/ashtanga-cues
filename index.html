@@ -267,7 +267,7 @@
 
       <div class="group-title">Warm-up</div>
       <div class="group">
-        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 8 min: seated stretches, cat/cow on hands and knees, then Down Dog, then standing. Plays before the full series and Surya A</div></div>
+        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 8 min: seated stretches, cat/cow and thread the needle on hands and knees, then Down Dog, then standing. Plays before the full series and Surya A</div></div>
           <label class="switch"><input type="checkbox" data-key="warmup"><span class="slider"></span></label></div>
       </div>
 
@@ -439,12 +439,14 @@ const CATALOG = Object.fromEntries([
   ['0006', 'Parivrtta Sukhasana', 'Seated Twist', 3, 'Hand to the opposite knee, other hand behind, turn gently. Neck relaxed.'],
   ['0007', 'Adho Mukha Sukhasana', 'Seated Forward Fold', 3, 'Walk the hands forward, let the back and head soften.'],
   ['0008', 'Bitilasana', 'Cow Pose', 5, 'Hands and knees: belly drops, chest forward, gaze up.'],
-  ['0009', 'Marjaryasana', 'Cat Pose', 5, 'Hands and knees: round the back, press the floor away, chin in.']
+  ['0009', 'Marjaryasana', 'Cat Pose', 5, 'Hands and knees: round the back, press the floor away, chin in.'],
+  ['0011', 'Parivrtta Bharmanasana', 'Open Arm Twist', 3, 'Hands and knees: one arm reaches up to the sky, chest turns open.'],
+  ['0012', 'Parsva Balasana', 'Thread the Needle', 3, 'Slide the arm under the body, shoulder and ear to the mat, hips over the knees.']
 ].map(([id, sk, en, hold, guide, say]) => [id, {
   id, sanskrit: sk, english: en, hold, guidance: guide, sayEn: say,
   image: `images/${id}M_${sk}_${en} _guidance.webp`
 }]));
-const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690', '0008': '0003', '0009': '0004' };
+const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690', '0008': '0003', '0009': '0004', '0011': '0006', '0012': '0670' };
 Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 
 /* SEQUENCES — lists of steps that point into the catalog.
@@ -572,6 +574,13 @@ const WARMUP = [
   ...Array.from({ length: 5 }, (_, i) => [
     H('0008', { m: 'inhale', t: 'Cow', pace: 1.2, say: i ? undefined : 'Come onto hands and knees, wrists under the shoulders. Inhale, belly down, chest forward' }),
     H('0009', { m: 'exhale', t: 'Cat', pace: 1.2, say: i ? undefined : 'Exhale, round the back' })]).flat(),
+  // Thread the needle: arm opens up to the sky, then slides under the body; rest there on each side.
+  ...['R', 'L'].flatMap(s => [
+    ...Array.from({ length: 3 }, (_, i) => [
+      H('0011', { m: 'inhale', s, t: 'Arm up', pace: 1.2, say: i ? undefined : s === 'R' ? 'Back to a flat back. Inhale, right arm up to the sky' : 'Hands and knees. Inhale, left arm up to the sky' }),
+      H('0012', { m: 'exhale', s, t: 'Thread under', pace: 1.2, say: i ? undefined : 'Exhale, thread it under, shoulder to the mat' })]).flat(),
+    H('0012', { n: 3, s, pace: 1.1, say: 'Stay. Rest the shoulder and ear down, breathe into the upper back' })
+  ]),
   H('0670', { n: 5, say: 'Sit back to the heels, rest' }),
   H('0070', { n: 8, say: 'Tuck the toes, lift up. Pedal the feet' }),
   H('0060', { n: 3, say: 'Gently, roll the shoulders back' }),
