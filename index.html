@@ -1448,6 +1448,12 @@ document.addEventListener('keydown', e => {
 });
 
 bindSetup();
+
+// DEV MODE (remove before testers): GitHub Pages caches files for 10 minutes.
+// dev-sw.js fetches every file fresh, so updates show on the next reload.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('dev-sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
