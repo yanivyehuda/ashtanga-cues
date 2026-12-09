@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e6">
+<title>Ashtanga Cues</title>
+<meta name="claude:search" content="A breath-paced Ashtanga yoga practice companion. Pick a sequence such as Sun Salutation A or B, press Start, and follow a large pose drawing with spoken Sanskrit and English cues, a breath ring and a preview of the next pose. Works like a guided yoga timer or vinyasa counter, with automatic or manual pacing."><style>
+  :root {
+    --paper: #f4f0e6;
+    --card: #fbf8f1;
+    --ink: #2b2723;
+    --muted: #7a7166;
+    --line: #e2dbcc;
+    --accent: #a4553a;
+    --accent-soft: #ead8cd;
+    --inhale: #5b7f8f;
+    --exhale: #a4553a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 460px; }
+  h1, h2, .serif { font-family: Georgia, "Times New Roman", serif; font-weight: normal; }
+  button { font: inherit; color: inherit; }
+
+  /* Every screen is exactly one viewport tall. Home and Practice never scroll;
+     Settings scrolls inside its own body. */
+  .screen { display: none; flex-direction: column; height: 100vh; height: 100dvh;
+            padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+  .screen.active { display: flex; }
+
+  /* Shared controls */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+  .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .row[hidden], [hidden] { display: none !important; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .segmented { display: flex; background: #ebe5d8; border-radius: 10px; padding: 3px; flex: none; }
+  .segmented button { border: none; background: transparent; padding: 6px 11px; border-radius: 8px; font-size: 13px; cursor: pointer; color: var(--muted); }
+  .segmented button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 17px; cursor: pointer; }
+  .stepper output { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; }
+  select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); max-width: 190px; }
+  input[type=range] { accent-color: var(--accent); width: 140px; }
+  .icon-btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; padding: 0; flex: none; }
+  .small-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 11px; font-size: 13px; cursor: pointer; flex: none; }
+  .primary { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 17px; letter-spacing: .5px; cursor: pointer; }
+  .switch { position: relative; width: 44px; height: 26px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #d6cfc1; border-radius: 26px; transition: .2s; cursor: pointer; }
+  .slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+
+  /* ---------- Home ---------- */
+  .home-top { display: flex; justify-content: flex-end; }
+  .brand { text-align: center; margin: 2px 0 14px; }
+  .brand h1 { margin: 0; font-size: 30px; }
+  .brand p { margin: 6px 0 0; color: var(--accent); font-style: italic; font-family: Georgia, serif; font-size: 14px; }
+  .home-body { display: flex; flex-direction: column; gap: 10px; }
+  .seq-select { display: block; width: 100%; max-width: none; margin-top: 4px; font-size: 16px; border: none; background: transparent; padding: 2px 0; }
+  .flip { transform: scaleX(-1); }
+  .vinyasa-badge.jump { background: var(--accent, #9a5b3c); font-size: 14px; font-weight: 600; padding: 6px 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-block; padding: 7px 12px; border-radius: 20px; border: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--muted); transition: .15s; }
+  .chip input:checked + span { background: var(--accent-soft); border-color: #dcc0b1; color: var(--accent); }
+  .chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .pace .row + .row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .home-foot { margin-top: auto; padding-top: 12px; }
+
+  /* ---------- Settings ---------- */
+  .set-head { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+  .set-head h2 { margin: 0; font-size: 22px; }
+  .set-body { flex: 1; overflow-y: auto; margin: 0 -16px; padding: 0 16px 20px; }
+  .group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 14px 4px 6px; }
+  .group { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2px 14px; }
+  .group > .row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .group > .row:last-child { border-bottom: none; }
+  .group .label { font-size: 15px; }
+  .voice-note { font-size: 12px; color: var(--accent); padding: 0 0 10px; line-height: 1.4; }
+  .meter { position: relative; height: 10px; background: #ebe5d8; border-radius: 6px; margin: 10px 0 6px; overflow: hidden; }
+  .meter-fill { height: 100%; width: 0; background: var(--inhale); transition: width .06s linear; }
+  .meter-fill.on { background: var(--accent); }
+  .meter-thr { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--ink); opacity: .5; }
+  .pose-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .pose-row:last-child { border-bottom: none; }
+  .pose-row img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
+  .pose-row .names { flex: 1; min-width: 0; }
+  .pose-row .names div:first-child { font-size: 14px; }
+  .pose-row .names div:last-child { font-size: 12px; color: var(--muted); }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+
+  /* ---------- Practice ---------- */
+  #practice { gap: 8px; }
+  .topbar { display: flex; align-items: center; gap: 10px; flex: none; }
+  .progress { flex: 1; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .progress div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .pose-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* The image takes whatever height is left, so the screen never scrolls. */
+  .stage { position: relative; flex: 1 1 auto; min-height: 120px; background: #f6f2e9; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .vinyasa-badge { position: absolute; top: 10px; left: 10px; background: rgba(43,39,35,.85); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
+  .pose-names { text-align: center; flex: none; }
+  .pose-names .sk { font-family: Georgia, serif; font-size: 23px; line-height: 1.2; }
+  .pose-names .en { color: var(--muted); font-size: 14px; }
+  .guidance { font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink); margin-top: 4px; cursor: pointer;
+              display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .guidance.open { -webkit-line-clamp: unset; }
+  .breath-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
+                  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 8px 16px; }
+  .phase { min-width: 0; }
+  .phase #phaseWord { font-family: Georgia, serif; font-size: 22px; }
+  .phase small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .phase .sk-count { font-style: italic; color: var(--accent); font-family: Georgia, serif; font-size: 15px; margin-left: 8px; }
+  .mic-status { display: block; font-size: 12px; margin-top: 3px; color: var(--muted); }
+  .mic-status.on { color: var(--accent); }
+  .breath-ring { position: relative; width: 74px; height: 74px; flex: none; }
+  .breath-ring.tappable { cursor: pointer; }
+  .breath-ring svg { width: 100%; height: 100%; }
+  .breath-ring .count { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .breath-ring .count b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+  .breath-ring .count span { font-size: 9px; color: var(--muted); margin-top: 1px; }
+  .next { display: flex; align-items: center; gap: 12px; flex: none; font-size: 13px; color: var(--muted);
+          background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px 6px 6px; }
+  .next img { width: clamp(72px, 12vh, 110px); height: clamp(72px, 12vh, 110px); object-fit: contain; background: #fff; border-radius: 10px; flex: none; }
+  .next .nx { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .next .lb { font-size: 11px; letter-spacing: .02em; }
+  .next .nm { color: var(--ink); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next .en, .next .mt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ready-note { text-align: center; font-size: 12px; color: var(--accent); flex: none; }
+  .ready-note:empty { display: none; }
+  .controls { display: flex; gap: 8px; flex: none; }
+  .controls button { flex: 1; padding: 13px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 15px; cursor: pointer; }
+  .controls button.main { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1.4; }
+  .controls button:disabled { opacity: .4; }
+  #spoken { display: none; }
+
+  /* Very short screens (landscape phones): tighten further */
+  @media (max-height: 600px) {
+    .pose-names .sk { font-size: 19px; } .guidance { display: none; }
+    .breath-ring { width: 60px; height: 60px; } .controls button { padding: 10px; }
+  }
+
+  /* ---------- Done ---------- */
+  .done { text-align: center; margin: auto 0; }
+  .done h2 { font-size: 30px; margin: 0 0 8px; }
+  .done p { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="setup">
+    <div class="home-top"><button class="icon-btn" id="openSettings" aria-label="Settings">⚙</button></div>
+    <div class="brand">
+      <h1>Ashtanga Cues</h1>
+      <p>Your practice. Your pace. Your next pose.</p>
+    </div>
+
+    <div class="home-body">
+      <div class="card seq">
+        <div class="lbl">Sequence</div>
+        <select id="seqSel" class="seq-select" aria-label="Sequence"></select>
+        <div class="hint" id="seqMeta"></div>
+      </div>
+
+      <div class="card">
+        <div class="lbl">You’ll hear</div>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" data-key="sanskrit"><span>Sanskrit</span></label>
+          <label class="chip"><input type="checkbox" data-key="english"><span>English</span></label>
+          <label class="chip"><input type="checkbox" data-key="guidance"><span>Guidance</span></label>
+          <label class="chip"><input type="checkbox" data-key="count"><span>Count</span></label>
+          <label class="chip"><input type="checkbox" data-key="next"><span>Next pose</span></label>
+        </div>
+      </div>
+
+      <div class="card pace">
+        <div class="row"><div>Follow<div class="hint" id="sourceHint"></div></div>
+          <div class="segmented" data-seg="source"><button type="button" data-val="timer">Timer</button><button type="button" data-val="mic">My breath</button></div></div>
+        <div class="row"><div>Breath</div>
+          <div class="stepper"><button type="button" data-step="-0.5" aria-label="Shorter breath">−</button><output id="breathSecs"></output><button type="button" data-step="0.5" aria-label="Longer breath">+</button></div></div>
+        <div class="row"><div>Sound</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select id="cueStyle">
+              <option value="ocean">Ocean breath</option>
+              <option value="drone">Om drone</option>
+              <option value="shishi">Shishi-odoshi</option>
+              <option value="bell">Soft bell</option>
+              <option value="words">Spoken words</option>
+              <option value="off">Off</option>
+            </select>
+            <button type="button" class="icon-btn" id="cuePreview" aria-label="Preview breath sound">▶</button>
+          </div></div>
+      </div>
+    </div>
+
+    <div class="home-foot"><button class="primary" id="startBtn">Start</button></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen" id="settings">
+    <div class="set-head">
+      <button class="icon-btn" id="closeSettings" aria-label="Back">←</button>
+      <h2>Settings</h2>
+    </div>
+    <div class="set-body">
+      <div class="group-title">Voice</div>
+      <div class="group">
+        <div class="row" id="voiceGenderRow"><div class="label">Gender</div>
+          <div class="segmented" data-seg="voiceGender"><button type="button" data-val="female">Female</button><button type="button" data-val="male">Male</button></div></div>
+        <div class="row"><div class="label">Voice</div><select id="voiceSel"></select></div>
+        <div class="voice-note" id="voiceNote" hidden></div>
+        <div class="row"><div class="label">Call-out volume</div><input type="range" id="voiceVol" min="0.1" max="1" step="0.05"></div>
+        <div class="row"><div class="label">Speed</div><input type="range" id="rate" min="0.6" max="1.2" step="0.05"></div>
+        <div class="row"><div class="label">Pitch</div><input type="range" id="pitch" min="0.6" max="1.4" step="0.05"></div>
+        <div class="row"><div class="hint">“Ekam, inhale. Urdhva Hastasana.”</div>
+          <button type="button" class="small-btn" id="voicePreview">▶ Preview</button></div>
+      </div>
+
+      <div class="group-title">Breath</div>
+      <div class="group">
+        <div class="row"><div class="hint" id="cueHint" style="margin:0"></div></div>
+        <div class="row" id="cueVolRow"><div class="label">Breath volume</div>
+          <input type="range" id="cueVol" min="0.05" max="1" step="0.05"></div>
+        <div class="row" id="micSensRow"><div><div class="label">Mic sensitivity</div><div class="hint">Raise if breaths are missed, lower if noise counts</div></div>
+          <input type="range" id="micSens" min="0" max="1" step="0.05"></div>
+        <div class="row" id="micTestRow" style="flex-direction:column;align-items:stretch">
+          <div class="row">
+            <div class="hint" id="micTestHint" style="margin:0">Breathe with ujjayi (audible breath) near the device</div>
+            <button type="button" class="small-btn" id="micTestBtn">🎙 Test mic</button>
+          </div>
+          <div class="meter"><div class="meter-fill" id="meterFill"></div><div class="meter-thr"></div></div>
+          <div class="hint" id="micTestStatus"></div>
+        </div>
+        <div class="row"><div><div class="label">Breath length</div><div class="hint" id="breathSecsHint"></div></div><span class="hint">Set on the home screen</span></div>
+      </div>
+
+      <div class="group-title">Call-outs</div>
+      <div class="group">
+        <div class="row" id="countLangRow"><div class="label">Count in</div>
+          <div class="segmented" data-seg="countLang"><button type="button" data-val="sanskrit">Sanskrit</button><button type="button" data-val="english">English</button></div></div>
+        <div class="row"><div><div class="label">Vary call-outs</div><div class="hint">Mixes which call-outs you hear, their order and wording</div></div>
+          <label class="switch"><input type="checkbox" data-key="vary"><span class="slider"></span></label></div>
+        <div class="row"><div><div class="label">Keep screen on</div><div class="hint" id="wakeHint">Stops the phone screen from dimming during practice</div></div>
+          <label class="switch"><input type="checkbox" data-key="keepAwake"><span class="slider"></span></label></div>
+        <div class="row"><div><div class="label">Advance</div><div class="hint" id="modeHint"></div></div>
+          <div class="segmented" data-seg="mode"><button type="button" data-val="auto">Auto</button><button type="button" data-val="manual">Manual</button></div></div>
+      </div>
+
+      <div class="group-title">Practice</div>
+      <div class="group">
+        <div class="row"><div><div class="label">Practitioner images</div><div class="hint" id="imgHint">Shown in the pose illustrations</div></div>
+          <div class="segmented" data-seg="imageSet"><button type="button" data-val="M">Male</button><button type="button" data-val="F">Female</button></div></div>
+      </div>
+
+      <div class="group-title">Warm-up</div>
+      <div class="group">
+        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 7 min: seated stretches, then Down Dog, then standing. Plays before the full series and Surya A</div></div>
+          <label class="switch"><input type="checkbox" data-key="warmup"><span class="slider"></span></label></div>
+      </div>
+
+      <div class="group-title">Sun salutation rounds</div>
+      <div class="group">
+        <div class="row"><div class="label">Surya Namaskara A</div>
+          <div class="stepper"><button type="button" data-rounds="roundsA" data-d="-1" aria-label="Fewer rounds">−</button><output id="roundsA"></output><button type="button" data-rounds="roundsA" data-d="1" aria-label="More rounds">+</button></div></div>
+        <div class="row"><div class="label">Surya Namaskara B</div>
+          <div class="stepper"><button type="button" data-rounds="roundsB" data-d="-1" aria-label="Fewer rounds">−</button><output id="roundsB"></output><button type="button" data-rounds="roundsB" data-d="1" aria-label="More rounds">+</button></div></div>
+      </div>
+
+      <div class="group-title">Breaths per pose</div>
+      <div class="group" id="poseList"></div>
+    </div>
+  </section>
+
+  <!-- ============ PRACTICE ============ -->
+  <section class="screen" id="practice">
+    <div class="topbar">
+      <button class="icon-btn" id="exitBtn" aria-label="End practice">✕</button>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="pose-count" id="poseCount">1 / 3</div>
+    </div>
+
+    <div class="stage">
+      <img id="curImg" alt="">
+      <div class="vinyasa-badge" id="vinyasaBadge" hidden></div>
+    </div>
+
+    <div class="pose-names">
+      <div class="sk" id="curSk"></div>
+      <div class="en" id="curEn"></div>
+      <div class="guidance" id="curGuide" title="Tap to show all"></div>
+      <div id="spoken"></div>
+    </div>
+
+    <div class="breath-panel">
+      <div class="phase" id="phase">
+        <span id="phaseWord">Inhale</span><span class="sk-count" id="skCount"></span>
+        <small id="phaseSub"></small>
+        <span class="mic-status" id="micStatus" hidden></span>
+      </div>
+      <div class="breath-ring" id="ring" title="">
+        <svg viewBox="0 0 110 110" aria-hidden="true">
+          <circle cx="55" cy="55" r="50" fill="none" stroke="var(--line)" stroke-width="4"/>
+          <circle id="arc" cx="55" cy="55" r="50" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"
+                  stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 55 55)"/>
+          <circle id="core" cx="55" cy="55" r="26" fill="var(--accent-soft)"/>
+        </svg>
+        <div class="count"><b id="breathsLeft">5</b><span id="breathsLbl">breaths left</span></div>
+      </div>
+    </div>
+
+    <div class="next" id="nextCard">
+      <img id="nextImg" alt="">
+      <div class="nx">
+        <div class="lb">Next</div>
+        <div class="nm" id="nextName"></div>
+        <div class="en" id="nextEn"></div>
+        <div class="mt" id="nextMeta"></div>
+      </div>
+    </div>
+
+    <div class="ready-note" id="readyNote"></div>
+    <div class="controls">
+      <button id="prevBtn">‹ Back</button>
+      <button id="pauseBtn" class="main">Pause</button>
+      <button id="nextBtn">Next ›</button>
+    </div>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section class="screen" id="done">
+    <div class="done">
+      <h2>Practice complete</h2>
+      <p id="doneMeta"></p>
+      <p class="serif" style="color:var(--accent);font-style:italic">Sthira sukham asanam — steady and at ease</p>
+    </div>
+    <button class="primary" id="againBtn">Back to start</button>
+  </section>
+</div>
+
+<script>
+/* -------------------------------------------------------------------------
+   POSE CATALOG — every pose once. Its breath count (hold) is stored per pose
+   and used wherever the pose is held. sk/en must match the image file name:
+   images/<id>M_<sk>_<en> _guidance.webp
+   sayEn: optional phonetic spelling for US/UK English voices.
+   ------------------------------------------------------------------------- */
+const CATALOG = Object.fromEntries([
+  ['0010', 'Samasthitih', 'Equal Standing', 3, 'Feet together, arms by your sides. Draw the belly in, gaze to the nose.', 'Sama stitee'],
+  ['0020', 'Urdhva Hastasana', 'Upward Salute', 5, 'Sweep the arms up, palms together. Gaze to the thumbs.', 'Oordva Hastaasana'],
+  ['0030', 'Uttanasana', 'Standing Forward Fold', 5, 'Fold forward, hands beside the feet. Gaze to the nose.', 'Ootaanaasana'],
+  ['0040', 'Ardha Uttanasana', 'Half Forward Fold', 5, 'Lift halfway, spine long, fingertips down. Gaze between the eyebrows.'],
+  ['0050', 'Chaturanga Dandasana', 'Four-Limbed Staff', 5, 'Step or jump back and lower halfway, elbows hugging the ribs.'],
+  ['0060', 'Urdhva Mukha Svanasana', 'Upward-Facing Dog', 5, 'Roll over the toes, open the chest, thighs lifted. Gaze up.'],
+  ['0070', 'Adho Mukha Svanasana', 'Downward-Facing Dog', 5, 'Hips high, heels toward the floor, arms long. Gaze to the navel.'],
+  ['0080', 'Utkatasana', 'Fierce Pose', 5, 'Bend the knees and sit back, arms up, palms together. Gaze to the thumbs.'],
+  ['0090', 'Virabhadrasana A', 'Warrior I', 5, 'Front knee over the ankle, back heel down, arms up. Gaze to the thumbs.'],
+  ['0100', 'Virabhadrasana B', 'Warrior II', 5, 'Hips open, arms wide over the legs. Gaze past the front fingertips.'],
+  ['0110', 'Padangusthasana', 'Big Toe Pose', 5, 'Hook the big toes with two fingers, fold, elbows wide. Gaze to the nose.'],
+  ['0120', 'Padahastasana', 'Hand Under Foot', 5, 'Palms under the feet, toes to the wrists, fold deeply. Gaze to the nose.'],
+  ['0130', 'Parivrtta Trikonasana', 'Revolved Triangle', 5, 'Opposite hand outside the front foot, twist, top arm up. Gaze to the raised hand.'],
+  ['0140', 'Utthita Trikonasana', 'Extended Triangle', 5, 'Hold the front big toe, top arm up, chest open. Gaze to the raised hand.'],
+  ['0150', 'Utthita Parsvakonasana', 'Extended Side Angle', 5, 'Front knee bent, hand down by the foot, top arm over the ear. Gaze to the top hand.'],
+  ['0160', 'Parivrtta Parsvakonasana', 'Revolved Side Angle', 5, 'Twist, opposite arm outside the front knee, top arm over the ear. Gaze up.'],
+  ['0170', 'Prasarita Padottanasana A', 'Wide-Legged Forward Fold A', 5, 'Feet wide, palms flat between the feet, crown toward the floor.'],
+  ['0180', 'Prasarita Padottanasana B', 'Wide-Legged Forward Fold B', 5, 'Hands on the hips, fold forward, crown toward the floor.'],
+  ['0190', 'Prasarita Padottanasana C', 'Wide-Legged Forward Fold C', 5, 'Interlace the hands behind you, fold, arms over the head.'],
+  ['0200', 'Prasarita Padottanasana D', 'Wide-Legged Forward Fold D', 5, 'Hook the big toes, fold, elbows wide.'],
+  ['0210', 'Parsvottanasana', 'Intense Side Stretch', 5, 'Reverse prayer behind the back, fold over the front leg. Gaze to the big toe.'],
+  ['0220', 'Utthita Hasta Padangusthasana A', 'Extended Hand-to-Big-Toe A', 5, 'Hold the big toe, leg straight forward, stand tall. Gaze to the toe.'],
+  ['0230', 'Utthita Hasta Padangusthasana B', 'Extended Hand-to-Big-Toe B', 5, 'Open the leg to the side. Gaze over the opposite shoulder.'],
+  ['0240', 'Utthita Hasta Padangusthasana C', 'Extended Hand-to-Big-Toe C', 5, 'Bring the leg back to the front and fold, chin toward the shin.'],
+  ['0250', 'Utthita Hasta Padangusthasana D', 'Extended Hand-to-Big-Toe D', 5, 'Hands on the hips, hold the leg up without support. Gaze to the toe.'],
+  ['0260', 'Ardha Baddha Padmottanasana', 'Half Bound Lotus Standing Forward Fold', 5, 'Half lotus, bind the foot behind the back, fold forward. Gaze to the nose.'],
+  ['0270', 'Dandasana', 'Staff Pose', 5, 'Sit tall, legs straight and together, hands beside the hips. Gaze to the nose.'],
+  ['0280', 'Paschimottanasana A', 'Seated Forward Bend A', 5, 'Hold the big toes, fold forward over the legs. Gaze to the toes.'],
+  ['0290', 'Paschimottanasana B', 'Seated Forward Bend B', 5, 'Hold the sides of the feet, fold forward. Gaze to the toes.'],
+  ['0300', 'Paschimottanasana C', 'Seated Forward Bend C', 5, 'Hold a wrist beyond the feet, fold forward. Gaze to the toes.'],
+  ['0310', 'Purvottanasana', 'Upward Plank', 5, 'Hands behind, lift the hips, soles to the floor, head back. Gaze to the nose.'],
+  ['0320', 'Ardha Baddha Padma Paschimottanasana', 'Half Bound Lotus Seated Forward Fold', 5, 'Half lotus, bind, fold over the straight leg. Gaze to the toes.'],
+  ['0330', 'Triang Mukhaikapada Paschimottanasana', 'Three-Limbed Forward Bend', 5, 'One leg folded back, fold over the straight leg. Gaze to the toes.'],
+  ['0340', 'Janu Sirsasana A', 'Head-to-Knee A', 5, 'Heel to the inner thigh, knee wide, fold over the straight leg. Gaze to the toes.'],
+  ['0350', 'Janu Sirsasana B', 'Head-to-Knee B', 5, 'Sit on the heel, knee at a narrower angle, fold forward. Gaze to the toes.'],
+  ['0360', 'Janu Sirsasana C', 'Head-to-Knee C', 5, 'Toes pressed into the floor, heel by the navel, fold forward. Gaze to the toes.'],
+  ['0370', 'Marichyasana A', "Marichi's Pose A", 5, 'One knee up, wrap the arm around the shin, bind behind, fold forward. Gaze to the toes.'],
+  ['0380', 'Marichyasana B', "Marichi's Pose B", 5, 'Half lotus, other knee up, bind behind, fold forward. Gaze to the nose.'],
+  ['0390', 'Marichyasana C', "Marichi's Pose C", 5, 'Knee up, twist toward it, elbow outside the knee, bind. Gaze over the shoulder.'],
+  ['0400', 'Marichyasana D', "Marichi's Pose D", 5, 'Half lotus, other knee up, twist and bind. Gaze over the shoulder.'],
+  ['0410', 'Navasana', 'Boat Pose', 5, 'Balance on the sit bones, legs up and straight, arms forward. Gaze to the toes.'],
+  ['0420', 'Bhujapidasana', 'Shoulder Pressure', 5, 'Legs over the arms, ankles crossed, lower the chin toward the floor. Gaze to the nose.'],
+  ['0430', 'Kurmasana', 'Tortoise Pose', 5, 'Legs wide, arms under the knees, chest to the floor. Gaze between the eyebrows.'],
+  ['0440', 'Supta Kurmasana', 'Sleeping Tortoise', 5, 'Cross the feet behind the head, bind the hands behind the back. Gaze between the eyebrows.'],
+  ['0450', 'Garbha Pindasana', 'Embryo in the Womb', 5, 'Lotus, arms through the legs, hands to the ears. Then roll around in a circle.'],
+  ['0460', 'Kukkutasana', 'Rooster Pose', 5, 'Arms through the lotus, palms down, lift up. Gaze to the nose.'],
+  ['0470', 'Baddha Konasana A', 'Bound Angle A', 5, 'Soles together, open the feet like a book, fold forward. Gaze to the nose.'],
+  ['0480', 'Baddha Konasana B', 'Bound Angle B', 5, 'Round the back, head toward the feet. Gaze to the nose.'],
+  ['0490', 'Upavistha Konasana A', 'Seated Wide Angle A', 5, 'Legs wide, hold the outer feet, chest to the floor. Gaze up.'],
+  ['0500', 'Upavistha Konasana B', 'Seated Wide Angle B', 5, 'Balance on the sit bones, legs wide and lifted, holding the feet. Gaze up.'],
+  ['0510', 'Supta Konasana', 'Reclining Angle', 5, 'Roll back, toes to the floor behind you, legs wide, hold the big toes. Gaze to the nose.'],
+  ['0520', 'Supta Padangusthasana A', 'Reclining Big Toe A', 5, 'Lie down, lift one leg, hold the big toe, chin to the shin. Gaze to the toe.'],
+  ['0530', 'Supta Padangusthasana B', 'Reclining Big Toe B', 5, 'Open the leg out to the side. Gaze over the opposite shoulder.'],
+  ['0540', 'Ubhaya Padangusthasana', 'Both Big Toes', 5, 'Roll up and balance, legs straight, holding both big toes. Gaze up.'],
+  ['0550', 'Urdhva Mukha Paschimottanasana', 'Upward Seated Forward Bend', 5, 'Hold the outer feet, legs straight up, draw the chest to the legs. Gaze up.'],
+  ['0560', 'Setu Bandhasana', 'Bridge Pose', 5, 'Heels together, crown on the floor, arms crossed, lift the hips. Gaze to the nose.'],
+  ['0570', 'Urdhva Dhanurasana', 'Upward Bow', 5, 'Hands by the ears, press up into a full backbend. Gaze to the nose.'],
+  ['0580', 'Salamba Sarvangasana', 'Shoulderstand', 10, 'Lift the legs and hips, hands support the back, body straight. Gaze to the toes.'],
+  ['0590', 'Halasana', 'Plow Pose', 8, 'Lower the toes behind the head, clasp the hands. Gaze to the nose.'],
+  ['0600', 'Karnapidasana', 'Ear Pressure', 8, 'Bend the knees down beside the ears. Gaze to the nose.'],
+  ['0610', 'Urdhva Padmasana', 'Upward Lotus', 8, 'Lotus in shoulderstand, hands under the knees, arms straight. Gaze to the nose.'],
+  ['0620', 'Pindasana', 'Embryo in Shoulderstand', 8, 'Fold the lotus down, wrap the arms around the legs. Gaze to the nose.'],
+  ['0630', 'Matsyasana', 'Fish Pose', 8, 'Roll down in lotus, arch the back, crown down, hold the feet. Gaze to the nose.'],
+  ['0640', 'Uttana Padasana', 'Extended Leg Pose', 8, 'Straighten the legs to 45 degrees, palms together toward the feet. Gaze to the nose.'],
+  ['0650', 'Sirsasana A', 'Headstand A', 15, 'Forearms down, fingers interlaced, crown down, legs straight up. Gaze to the nose.'],
+  ['0660', 'Sirsasana B', 'Half Headstand', 10, 'Lower the straight legs to horizontal and hold. Gaze to the nose.'],
+  ['0670', 'Balasana', "Child's Pose", 5, 'Sit back on the heels, forehead down, arms by the sides.'],
+  ['0680', 'Baddha Padmasana', 'Bound Lotus', 10, 'Full lotus, cross the arms behind, hold the big toes. Gaze to the nose.'],
+  ['0690', 'Yoga Mudra', 'Sealed Yoga Pose', 10, 'Keep the bind and fold forward, forehead to the floor.'],
+  ['0700', 'Padmasana', 'Lotus Pose', 10, 'Sit tall in lotus, hands on the knees in jnana mudra. Gaze to the nose.'],
+  ['0710', 'Utpluthih', 'Uprooting', 10, 'Hands beside the hips, lift the lotus off the floor. Gaze to the nose.'],
+  ['0720', 'Savasana', 'Corpse Pose', 20, 'Lie down, let the breath go free, rest completely.'],
+  // Optional warm-up (seated). Until their images exist, a similar pose stands in (STAND_IN below).
+  ['0001', 'Sukhasana', 'Easy Pose', 6, 'Sit cross-legged, spine tall, hands on the knees. Soft gaze.'],
+  ['0002', 'Urdhva Hasta Sukhasana', 'Seated Arms Up', 5, 'Sweep the arms up overhead, palms facing.'],
+  ['0003', 'Sukhasana Bitilasana', 'Seated Cow', 5, 'Hands on the knees, open the chest, lift the gaze.'],
+  ['0004', 'Sukhasana Marjaryasana', 'Seated Cat', 5, 'Round the back, chin toward the chest.'],
+  ['0005', 'Parsva Sukhasana', 'Seated Side Bend', 3, 'One hand down beside you, the other arm over the head, lean gently.'],
+  ['0006', 'Parivrtta Sukhasana', 'Seated Twist', 3, 'Hand to the opposite knee, other hand behind, turn gently. Neck relaxed.'],
+  ['0007', 'Adho Mukha Sukhasana', 'Seated Forward Fold', 3, 'Walk the hands forward, let the back and head soften.']
+].map(([id, sk, en, hold, guide, say]) => [id, {
+  id, sanskrit: sk, english: en, hold, guidance: guide, sayEn: say,
+  image: `images/${id}M_${sk}_${en} _guidance.webp`
+}]));
+const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690' };
+Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
+
+/* SEQUENCES — lists of steps that point into the catalog.
+     m: 'inhale' | 'exhale'  one-breath vinyasa movement
+     (no m)                  held for the pose's breath count
+     e: 'exhale'             held pose entered on an exhale (e.g. Downward Dog in Surya A)
+     v: vinyasa count        s: 'R' | 'L' side (L shows the image mirrored) */
+const H = (p, extra = {}) => ({ p, ...extra });
+const SUN_A = [
+  H('0020', { v: 1, m: 'inhale' }), H('0030', { v: 2, m: 'exhale' }), H('0040', { v: 3, m: 'inhale' }),
+  H('0050', { v: 4, m: 'exhale', t: 'Jump back' }), H('0060', { v: 5, m: 'inhale' }), H('0070', { v: 6, e: 'exhale' }),
+  H('0040', { v: 7, m: 'inhale', t: 'Jump forward' }), H('0030', { v: 8, m: 'exhale' }), H('0020', { v: 9, m: 'inhale' }),
+  H('0010', { m: 'exhale' })
+];
+const SUN_B = [
+  H('0080', { v: 1, m: 'inhale' }), H('0030', { v: 2, m: 'exhale' }), H('0040', { v: 3, m: 'inhale' }),
+  H('0050', { v: 4, m: 'exhale', t: 'Jump back' }), H('0060', { v: 5, m: 'inhale' }), H('0070', { v: 6, m: 'exhale' }),
+  H('0090', { v: 7, m: 'inhale', s: 'R' }), H('0050', { v: 8, m: 'exhale', t: 'Step back' }), H('0060', { v: 9, m: 'inhale' }),
+  H('0070', { v: 10, m: 'exhale' }), H('0090', { v: 11, m: 'inhale', s: 'L' }), H('0050', { v: 12, m: 'exhale', t: 'Step back' }),
+  H('0060', { v: 13, m: 'inhale' }), H('0070', { v: 14, e: 'exhale' }), H('0040', { v: 15, m: 'inhale', t: 'Jump forward' }),
+  H('0030', { v: 16, m: 'exhale' }), H('0080', { v: 17, m: 'inhale' }), H('0010', { m: 'exhale' })
+];
+const both = id => [H(id, { s: 'R' }), H(id, { s: 'L' })];
+
+/* Vinyasa building blocks.
+   Jump back: (lift up on the inhale that ends the pose) exhale Chaturanga, inhale Up Dog, exhale Down Dog.
+   Jump through: the next seated pose is entered on an inhale (e: 'inhale'). */
+// t: the transition's name, shown as a badge and spoken ("Jump back, exhale").
+const jumpBack = (t = 'Jump back') => [H('0050', { m: 'exhale', t }), H('0060', { m: 'inhale', t: 'Up dog' }), H('0070', { m: 'exhale', t: 'Down dog' })];
+const JUMP_BACK = jumpBack();
+// say: a voice-only transition said as the pose starts ("Turn to the other side"). It changes no timing.
+// Samasthitih → Down Dog (counts 1–6), and Down Dog → Samasthitih (jump forward, rise, stand).
+const TO_FLOOR = [
+  H('0020', { v: 1, m: 'inhale' }), H('0030', { v: 2, m: 'exhale' }), H('0040', { v: 3, m: 'inhale' }),
+  H('0050', { v: 4, m: 'exhale', t: 'Jump back' }), H('0060', { v: 5, m: 'inhale' }), H('0070', { v: 6, m: 'exhale' })
+];
+const TO_STANDING = [H('0040', { m: 'inhale', t: 'Jump forward' }), H('0030', { m: 'exhale' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })];
+
+// Standing poses: no jump-backs between them; each returns to Samasthitih.
+const STANDING_POSES = [
+  H('0110', { say: 'Feet hip-width apart' }), H('0120', { say: 'Hands under the feet' }),
+  H('0140', { s: 'R', say: 'Jump out' }), H('0140', { s: 'L', say: 'Turn to the other side' }),
+  H('0130', { s: 'R', say: 'Turn and twist' }), H('0130', { s: 'L', say: 'Twist to the other side' }),
+  H('0150', { s: 'R', say: 'Jump out wide' }), H('0150', { s: 'L', say: 'Turn to the other side' }),
+  H('0160', { s: 'R', say: 'Turn and twist' }), H('0160', { s: 'L', say: 'Twist to the other side' }),
+  H('0170', { say: 'Jump out wide, feet parallel' }), H('0180', { say: 'Hands to the waist' }),
+  H('0190', { say: 'Interlace the hands behind you' }), H('0200', { say: 'Hold the big toes' }),
+  H('0210', { s: 'R', say: 'Turn, hands in reverse prayer' }), H('0210', { s: 'L', say: 'Turn to the other side' }),
+  ...['R', 'L'].flatMap(s => [
+    H('0220', { s, say: s === 'R' ? 'Back to the front, lift the leg' : 'Other leg' }),
+    H('0230', { s, say: 'Open the leg to the side' }),
+    H('0240', { s, say: 'Back to the centre, fold' }),
+    H('0250', { s, say: 'Hands on the hips, hold the leg up' })
+  ]),
+  H('0260', { s: 'R', say: 'Half lotus, bind the foot' }), H('0260', { s: 'L', say: 'Other side' })
+];
+// Utkatasana: full vinyasa from standing (Sapta = Utkatasana), then back to Down Dog.
+const UTKATASANA = [
+  ...TO_FLOOR,
+  H('0080', { v: 7, e: 'inhale' }),
+  H('0030', { v: 8, m: 'exhale' }), H('0040', { v: 9, m: 'inhale' }),
+  H('0050', { v: 10, m: 'exhale', t: 'Jump back' }), H('0060', { v: 11, m: 'inhale' }), H('0070', { v: 12, m: 'exhale' })
+];
+// Virabhadrasana: Warrior I right/left, Warrior II left/right, then the jump back.
+const WARRIORS = [
+  H('0090', { v: 7, e: 'inhale', s: 'R', say: 'Right foot forward, arms up' }), H('0090', { v: 8, s: 'L', say: 'Turn to the other side' }),
+  H('0100', { v: 9, s: 'L', say: 'Open the arms' }), H('0100', { v: 10, s: 'R', say: 'Turn to the other side' }),
+  H('0050', { v: 11, m: 'exhale', t: 'Jump back' }), H('0060', { v: 12, m: 'inhale' }), H('0070', { v: 13, m: 'exhale' })
+];
+const through = (id, s) => H(id, { e: 'inhale', t: 'Jump through', ...(s ? { s } : {}) });
+// Seated: jump through into each pose, jump back after it (and after each side).
+const SEATED_POSES = [
+  through('0270'), H('0280', { say: 'Hold the big toes, fold' }), H('0290', { say: 'Change the grip' }), H('0300', { say: 'Change the grip' }), ...JUMP_BACK,
+  through('0310'), ...JUMP_BACK,
+  ...['R', 'L'].flatMap(s => [through('0320', s), ...JUMP_BACK]),
+  ...['R', 'L'].flatMap(s => [through('0330', s), ...JUMP_BACK]),
+  // Janu Sirsasana A–C and Marichyasana A–D: right side, jump back, left side, jump back.
+  ...['0340', '0350', '0360', '0370', '0380', '0390', '0400'].flatMap(id => ['R', 'L'].flatMap(s => [through(id, s), ...JUMP_BACK])),
+  // Navasana: five rounds with a lift-up between them, then one jump back.
+  through('0410'), ...Array.from({ length: 4 }, () => [H('0410', { m: 'exhale', t: 'Lift up' }), H('0410', { e: 'inhale', t: 'Back to boat' })]).flat(), ...JUMP_BACK,
+  // Bhujapidasana and Kurmasana: jump the feet around the arms from Down Dog.
+  H('0420', { e: 'inhale', t: 'Jump around the arms' }), ...JUMP_BACK,
+  // Kurmasana flows into Supta Kurmasana; one jump back after both.
+  H('0430', { e: 'inhale', t: 'Jump around the arms' }), H('0440', { say: 'Cross the feet behind the head, bind the hands' }), ...jumpBack('Lift up, jump back'),
+  // Pairs that run together: Garbha Pindasana → Kukkutasana, Baddha Konasana A/B, Upavistha Konasana A/B.
+  H('0450', { e: 'inhale', t: 'Jump through', say: 'Lotus, arms through the legs' }), H('0460', { say: 'Roll around nine times, then come up' }), ...JUMP_BACK,
+  through('0470'), H('0480', { say: 'Round the back' }), ...JUMP_BACK,
+  through('0490'), H('0500', { say: 'Come up and balance' }), ...JUMP_BACK,
+  H('0510', { e: 'inhale', t: 'Jump through', say: 'Lie down, roll back' }), ...jumpBack('Roll up, jump back'),
+  // Supta Padangusthasana: right A, right B, left A, left B, then Chakrasana back to Chaturanga.
+  H('0520', { e: 'inhale', t: 'Jump through', s: 'R', say: 'Lie down, lift the leg' }), H('0530', { s: 'R', say: 'Open the leg to the side' }),
+  H('0520', { s: 'L', say: 'Other leg' }), H('0530', { s: 'L', say: 'Open the leg to the side' }), ...jumpBack('Chakrasana, roll back'),
+  H('0540', { e: 'inhale', t: 'Jump through', say: 'Lie down, roll up and balance' }), ...JUMP_BACK,
+  H('0550', { e: 'inhale', t: 'Jump through', say: 'Lie down, roll up, legs to the sky' }), ...JUMP_BACK,
+  H('0560', { e: 'inhale', t: 'Jump through', say: 'Lie down, heels together, lift the hips' }), ...JUMP_BACK
+];
+// Finishing: backbends, closing forward bend, inversions, lotus sequence. Savasana comes after standing up.
+const FINISHING = [
+  // Urdhva Dhanurasana three times: lie down, push up, lower, push up again.
+  H('0570', { e: 'inhale', t: 'Lie down, push up' }),
+  ...Array.from({ length: 2 }, () => [H('0570', { m: 'exhale', t: 'Lower down' }), H('0570', { e: 'inhale', t: 'Push up' })]).flat(),
+  ...JUMP_BACK,
+  through('0280'), ...JUMP_BACK,
+  // Shoulderstand group runs straight through, then roll back and jump back.
+  H('0580', { e: 'inhale', t: 'Lie down, lift up' }), H('0590', { say: 'Lower the toes behind the head' }), H('0600', { say: 'Bend the knees to the ears' }),
+  H('0610', { say: 'Back up, legs in lotus' }), H('0620', { say: 'Fold the lotus down' }), H('0630', { say: 'Roll down, arch the back' }),
+  H('0640', { say: 'Straighten the legs' }), ...jumpBack('Chakrasana, roll back'),
+  // Headstand A, half headstand, child's pose.
+  H('0650', { e: 'inhale', t: 'Come to the head' }), H('0660', { say: 'Lower the legs halfway' }), H('0670', { say: 'Come down, rest' }), ...JUMP_BACK,
+  // Bound lotus, Yoga Mudra, Padmasana, Utpluthih, then the last vinyasa.
+  H('0680', { e: 'inhale', t: 'Jump through', say: 'Lotus, bind behind' }), H('0690', { say: 'Keep the bind, fold forward' }),
+  H('0700', { say: 'Sit up, hands on the knees' }), H('0710', { say: 'Hands down, lift up' }), ...jumpBack('Swing back')
+];
+const SAVASANA = [H('0720', { t: 'Lie down' })];
+/* Optional warm-up: seated, then down to the mat, then standing, ending in Samasthitih ready for Sun A.
+   pace: breath-length multiplier, easing from slow to the chosen tempo.   n: breaths for this step. */
+const WARMUP = [
+  H('0001', { pace: 1.4, say: 'Welcome. Sit cross-legged, spine tall. Begin the ujjayi breath, long and even' }),
+  ...Array.from({ length: 4 }, () => [H('0002', { m: 'inhale', t: 'Arms up', pace: 1.3 }), H('0001', { m: 'exhale', t: 'Hands to the knees', pace: 1.3 })]).flat(),
+  ...Array.from({ length: 4 }, () => [H('0003', { m: 'inhale', t: 'Open the chest', pace: 1.2 }), H('0004', { m: 'exhale', t: 'Round the back', pace: 1.2 })]).flat(),
+  H('0001', { n: 4, pace: 1.15, say: 'Shoulder rolls. Inhale up, exhale back and down. Then let the head circle slowly' }),
+  H('0005', { s: 'R', pace: 1.1, say: 'Inhale, arm up. Exhale, lean over' }), H('0005', { s: 'L', pace: 1.1, say: 'Other side' }),
+  H('0006', { s: 'R', pace: 1.05, say: 'Inhale, lengthen. Exhale, turn gently' }), H('0006', { s: 'L', pace: 1.05, say: 'Other side' }),
+  H('0007', { say: 'Walk the hands forward, soften the back' }),
+  H('0670', { n: 5, say: 'Come onto the knees, rest' }),
+  H('0070', { n: 8, say: 'Tuck the toes, lift up. Pedal the feet' }),
+  H('0060', { n: 3, say: 'Gently, roll the shoulders back' }),
+  H('0070', { n: 3, say: 'Back to Down Dog' }),
+  H('0030', { n: 5, say: 'Walk the feet to the hands. Soft knees, hold the elbows, sway' }),
+  H('0010', { n: 5, say: 'Roll up slowly. Feet together, steady breath' }),
+  ...Array.from({ length: 3 }, () => [
+    H('0020', { m: 'inhale', t: 'Arms up' }), H('0030', { m: 'exhale', t: 'Fold' }), H('0040', { m: 'inhale', t: 'Lengthen' }),
+    H('0030', { m: 'exhale', t: 'Fold' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })
+  ]).flat()
+];
+const SEQUENCES = {
+  full:     { name: 'Primary series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...SEATED_POSES, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
+  sunA:     { name: 'Surya Namaskara A', parts: () => rounds(SUN_A, S.roundsA) },
+  sunB:     { name: 'Surya Namaskara B', parts: () => rounds(SUN_B, S.roundsB) },
+  standing: { name: 'Standing sequence', parts: () => [...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...TO_STANDING] },
+  seated:   { name: 'Seated sequence', parts: () => [...TO_FLOOR, ...SEATED_POSES, ...TO_STANDING] },
+  finishing: { name: 'Finishing sequence', parts: () => [...TO_FLOOR, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
+  warmup:   { name: 'Warm-up only', parts: () => WARMUP }
+};
+// The warm-up switch plays it before sequences that start with Sun A.
+const WARMUP_BEFORE = ['full', 'sunA'];
+const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA].flat();
+const rounds = (seq, n) => Array.from({ length: n }, () => seq).flat();
+
+// Expand the chosen sequence into the runtime list the engine walks through.
+let POSES = [];
+function buildSequence() {
+  // Open in Samasthitih, or with the warm-up (which ends in Samasthitih).
+  const parts = SEQUENCES[S.sequence].parts();
+  const steps = S.sequence === 'warmup' ? parts
+    : S.warmup && WARMUP_BEFORE.includes(S.sequence) ? [...WARMUP, ...parts]
+    : [H('0010'), ...parts];
+  // Breath must alternate across steps. A held pose breathes in pairs that begin with the
+  // opposite of whatever came just before it (its entry breath, or the previous step's last half).
+  let prevEnd = 'exhale';
+  POSES = steps.map(st => {
+    const c = CATALOG[st.p];
+    const p = { ...c, hold: st.m ? undefined : (st.n || c.hold), movement: st.m, enter: st.e, vinyasa: st.v, side: st.s, cue: st.t, lead: st.say, pace: st.pace || 1 };
+    if (p.movement) prevEnd = p.movement;
+    else { p.first = opp(p.enter || prevEnd); prevEnd = opp(p.first); }
+    return p;
+  });
+}
+const opp = ph => ph === 'inhale' ? 'exhale' : 'inhale';
+const sideWord = s => s === 'R' ? 'right side' : s === 'L' ? 'left side' : '';
+
+/* Sanskrit counting: [display, phonetic for English voices] */
+const SK_NUM = [null,
+  ['Ekam','Aykum'], ['Dve','Dvay'], ['Trini','Treenee'], ['Chatvari','Chutvaaree'], ['Pancha','Puncha'],
+  ['Shat','Shut'], ['Sapta','Supta'], ['Ashtau','Ushtow'], ['Nava','Nuhva'], ['Dasha','Dusha'],
+  ['Ekadasha','Ayka dusha'], ['Dvadasha','Dvaa dusha'], ['Trayodasha','Trayo dusha'], ['Chaturdasha','Chatur dusha'], ['Panchadasha','Puncha dusha'],
+  ['Shodasha','Sho dusha'], ['Saptadasha','Supta dusha'], ['Ashtadasha','Ushta dusha'], ['Ekonavimshatih','Ayko nuh vimshatee'], ['Vimshatih','Vimshatee'],
+  ['Ekavimshatih','Ayka vimshatee'], ['Dvavimshatih','Dvaa vimshatee'], ['Trayovimshatih','Trayo vimshatee'], ['Chaturvimshatih','Chatur vimshatee'], ['Panchavimshatih','Puncha vimshatee']
+];
+const EN_NUM = ['', 'one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty','twenty one','twenty two','twenty three','twenty four','twenty five','twenty six','twenty seven','twenty eight','twenty nine','thirty'];
+
+const $ = id => document.getElementById(id);
+// Image files follow NNNNM_... (male) / NNNNF_... (female). Missing female files fall back to male.
+const imgSrc = p => encodeURI(p.image.replace(/^(images\/\d+)[MF]_/, `$1${S.imageSet}_`));
+const maleSrc = p => encodeURI(p.image.replace(/^(images\/\d+)[MF]_/, '$1M_'));
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName !== 'IMG') return;
+  if (img.dataset.fallback && !img.src.endsWith(img.dataset.fallback)) {
+    img.src = img.dataset.fallback;
+    if (S.imageSet === 'F') $('imgHint').textContent = 'Female images not added yet — showing male for now';
+  } else if (img.dataset.standIn && !img.src.endsWith(img.dataset.standIn)) {
+    img.src = img.dataset.standIn;   // a warm-up pose whose own image isn't made yet
+  }
+}, true);
+// Images show the right side; the left side is the same picture mirrored.
+const setImg = (el, p) => { el.dataset.fallback = maleSrc(p); el.dataset.standIn = p.standIn ? encodeURI(p.standIn) : ''; el.src = imgSrc(p); el.classList.toggle('flip', p.side === 'L'); };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------------- Settings (persisted) ---------------- */
+const DEFAULTS = {
+  sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: false,
+  cueStyle: 'off', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
+  breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
+  sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: false
+};
+const STORE = 'ashtangaCues.settings.v2';
+// Storage can be missing or throw (e.g. inside a sandboxed frame): fall back to defaults.
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
+if (saved.voiceVol === undefined) delete saved.cueVol;   // settings from before the 25% default: take the new default
+if ((saved.schema || 0) < 3) { delete saved.voiceVol; delete saved.voiceURI; }  // new 75% call-out default + curated voice list
+if ((saved.schema || 0) < 4) { delete saved.voiceGender; delete saved.voiceURI; } // Neerja becomes the default voice
+if ((saved.schema || 0) < 5) { delete saved.voiceGender; delete saved.voiceURI; delete saved.cueStyle; } // male voice + no breath sound by default
+saved.schema = 5;
+const S = Object.assign({}, DEFAULTS, saved);
+if (Object.keys(S.holds).some(k => /M$/.test(k))) S.holds = {};   // old per-file keys from the 3-pose test
+Object.values(CATALOG).forEach(c => { if (S.holds[c.id]) c.hold = S.holds[c.id]; });
+if (!SEQUENCES[S.sequence]) S.sequence = DEFAULTS.sequence;
+if (!['ocean', 'drone', 'shishi', 'bell', 'words', 'off'].includes(S.cueStyle)) S.cueStyle = DEFAULTS.cueStyle;  // e.g. a saved, removed "tone"
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* not stored */ } };
+
+const CUE_HINTS = {
+  ocean: 'A soft ujjayi-like wash that swells on the inhale and recedes on the exhale',
+  drone: 'A low, continuous “Om” hum that opens up on the inhale and settles on the exhale',
+  shishi: 'Japanese bamboo fountain: water trickles in as you inhale, the bamboo tips with a hollow “tok” as you exhale',
+  bell: 'A quiet chime at the start of each inhale (higher) and exhale (lower)',
+  words: '“Inhale / exhale” spoken, with varied wording',
+  off: 'No breath sound — the ring on screen still shows the rhythm'
+};
+
+function bindSetup() {
+  document.querySelectorAll('input[data-key]').forEach(cb => {
+    cb.checked = !!S[cb.dataset.key];
+    cb.addEventListener('change', () => { S[cb.dataset.key] = cb.checked; save(); syncSetup(); });
+  });
+  document.querySelectorAll('[data-seg]').forEach(seg => {
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      S[seg.dataset.seg] = b.dataset.val; save(); syncSetup();
+      if (seg.dataset.seg === 'voiceGender') { S.voiceURI = ''; save(); populateVoices(); previewVoice(); }
+      if (seg.dataset.seg === 'imageSet') { $('imgHint').textContent = 'Shown in the pose illustrations'; renderPoseList(); }
+    });
+  });
+  $('cueStyle').value = S.cueStyle;
+  $('cueStyle').addEventListener('change', () => { S.cueStyle = $('cueStyle').value; save(); syncSetup(); previewBreath(); });
+  $('cueVol').value = S.cueVol;
+  $('cueVol').addEventListener('input', () => { S.cueVol = +$('cueVol').value; if (master) master.gain.value = S.cueVol; save(); });
+  $('cuePreview').addEventListener('click', previewBreath);
+  $('rate').value = S.rate; $('pitch').value = S.pitch; $('voiceVol').value = S.voiceVol;
+  $('voiceVol').addEventListener('change', () => { S.voiceVol = +$('voiceVol').value; save(); previewVoice(); });
+  $('rate').addEventListener('change', () => { S.rate = +$('rate').value; save(); previewVoice(); });
+  $('pitch').addEventListener('change', () => { S.pitch = +$('pitch').value; save(); previewVoice(); });
+  $('voiceSel').addEventListener('change', () => { S.voiceURI = $('voiceSel').value; save(); pickVoice(); previewVoice(); });
+  $('voicePreview').addEventListener('click', previewVoice);
+  $('micSens').value = S.micSens;
+  $('micSens').addEventListener('input', () => { S.micSens = +$('micSens').value; save(); });
+  $('micTestBtn').addEventListener('click', toggleMicTest);
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    S.breathSecs = Math.min(15, Math.max(2, S.breathSecs + +b.dataset.step)); save(); syncSetup();
+  }));
+  $('poseList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-pose]'); if (!b) return;
+    const c = CATALOG[b.dataset.pose];
+    c.hold = Math.min(30, Math.max(1, c.hold + +b.dataset.d));
+    S.holds[c.id] = c.hold; save(); renderPoseList(); updateSeqMeta();
+  });
+  $('seqSel').innerHTML = Object.entries(SEQUENCES).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('');
+  $('seqSel').value = S.sequence;
+  $('seqSel').addEventListener('change', () => { S.sequence = $('seqSel').value; save(); updateSeqMeta(); });
+  document.querySelectorAll('[data-rounds]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.rounds; S[k] = Math.min(10, Math.max(1, S[k] + +b.dataset.d)); save(); syncSetup();
+  }));
+  syncSetup(); renderPoseList(); updateSeqMeta();
+}
+
+// "Surya Namaskara A · 51 steps · about 6 min" on the home screen
+function updateSeqMeta() {
+  buildSequence();
+  const secs = Math.round(POSES.reduce((n, p) => n + halvesFor(p) * halfOf(p), 0));
+  $('seqMeta').textContent = `${POSES.length} steps · about ${secs < 90 ? secs + ' s' : Math.round(secs / 60) + ' min'}`;
+}
+
+// Pages inside a sandboxed frame (e.g. a claude.ai link) may be refused the mic or wake lock.
+const policy = document.permissionsPolicy || document.featurePolicy;
+const allows = f => { try { return !policy || policy.allowsFeature(f); } catch (e) { return true; } };
+const MIC_ALLOWED = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && allows('microphone');
+
+/* Keep the screen on: the Wake Lock API where allowed, otherwise a tiny muted looping video
+   (a playing video keeps phones awake). Only held while a practice is running. */
+const wake = { lock: null, video: null, timer: null };
+async function wakeOn() {
+  if (!S.keepAwake) return;
+  try {
+    if ('wakeLock' in navigator && allows('screen-wake-lock')) {
+      wake.lock = await navigator.wakeLock.request('screen');
+      wake.lock.addEventListener('release', () => { wake.lock = null; });
+      return;
+    }
+  } catch (e) { wake.lock = null; }
+  try {
+    if (!wake.video) {
+      const c = document.createElement('canvas'); c.width = c.height = 2;
+      const g = c.getContext('2d');
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+      v.srcObject = c.captureStream(1);
+      document.body.appendChild(v);
+      wake.video = v;
+      let t = 0; wake.timer = setInterval(() => { g.fillStyle = (t++ % 2) ? '#fff' : '#fefefe'; g.fillRect(0, 0, 2, 2); }, 1000);
+    }
+    await wake.video.play();
+  } catch (e) { /* nothing more we can do */ }
+}
+function wakeOff() {
+  if (wake.lock) { wake.lock.release().catch(() => {}); wake.lock = null; }
+  if (wake.video) wake.video.pause();
+}
+// The browser drops a wake lock when the page is hidden; take it again on return.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.running && !wake.lock) wakeOn();
+});
+
+function syncSetup() {
+  document.querySelectorAll('[data-seg]').forEach(seg =>
+    [...seg.children].forEach(c => c.classList.toggle('on', c.dataset.val === S[seg.dataset.seg])));
+  $('countLangRow').hidden = !S.count;
+  $('cueHint').textContent = CUE_HINTS[S.cueStyle];
+  $('cueVolRow').hidden = S.cueStyle === 'off' || S.cueStyle === 'words';
+  $('breathSecs').textContent = S.breathSecs.toFixed(1) + ' s';
+  $('modeHint').textContent = S.mode === 'auto' ? 'Moves on with your breathing pace' : 'Tap Next whenever you are ready';
+  if (!MIC_ALLOWED && S.source === 'mic') S.source = 'timer';
+  const micBtn = document.querySelector('[data-seg="source"] [data-val="mic"]');
+  micBtn.disabled = !MIC_ALLOWED;
+  micBtn.title = MIC_ALLOWED ? '' : 'The microphone is blocked on this page';
+  const mic = S.source === 'mic';
+  $('sourceHint').textContent = !MIC_ALLOWED ? 'Paces breaths at a fixed tempo · mic not available on this link' : mic
+    ? 'Listens for your breath and moves on when you do'
+    : 'Paces breaths at a fixed tempo';
+  $('micSensRow').hidden = !mic; $('micTestRow').hidden = !mic;
+  $('breathSecsHint').textContent = mic ? 'Only used to size the breath ring' : 'One full inhale + exhale';
+  if (!mic && micTest.on) toggleMicTest();
+  $('roundsA').textContent = S.roundsA; $('roundsB').textContent = S.roundsB;
+  updateSeqMeta();
+}
+
+// Breath counts are stored per pose. List every pose that is ever held.
+function renderPoseList() {
+  const held = new Set(['0010', ...ALL_STEPS.filter(st => !st.m).map(st => st.p)]);
+  $('poseList').innerHTML = Object.values(CATALOG).filter(c => held.has(c.id)).map(c => `
+    <div class="pose-row">
+      <img src="${imgSrc(c)}" data-fallback="${maleSrc(c)}" alt="" loading="lazy">
+      <div class="names"><div>${c.sanskrit}</div><div>${c.english}</div></div>
+      <div class="stepper"><button type="button" data-pose="${c.id}" data-d="-1" aria-label="Fewer breaths">−</button><output>${c.hold}</output><button type="button" data-pose="${c.id}" data-d="1" aria-label="More breaths">+</button></div>
+    </div>`).join('');
+}
+
+/* ---------------- Voice ---------------- */
+const synth = window.speechSynthesis;
+let voice = null;
+const FEMALE = /zira|aria|jenny|michelle|ana\b|sonia|libby|maisie|neerja|hazel|susan|heera|kalpana|swara|emma|\bava|samantha|karen|moira|tessa|veena|natasha|clara|catherine|female/i;
+const MALE = /david|mark|guy|ryan|prabhat|george|christopher|eric|brian|andrew|roger|steffan|thomas|william|daniel|alex|fred|rishi|madhur|ravi|hemant|liam|\bmale/i;
+const genderOf = v => FEMALE.test(v.name) ? 'female' : MALE.test(v.name) ? 'male' : 'unknown';
+
+/* Curated list: at most 15 voices, best first. Indian voices lead because they
+   pronounce Sanskrit naturally; then the calmest Edge neural voices. */
+const CURATED = [
+  { name: 'Neerja',  label: 'Neerja · Indian English',    g: 'female' },
+  { name: 'Prabhat', label: 'Prabhat · Indian English',   g: 'male' },
+  { name: 'Swara',   label: 'Swara · Hindi',              g: 'female' },
+  { name: 'Madhur',  label: 'Madhur · Hindi',             g: 'male' },
+  { name: 'Ava',     label: 'Ava · American, warm',       g: 'female' },
+  { name: 'Andrew',  label: 'Andrew · American, warm',    g: 'male' },
+  { name: 'Emma',    label: 'Emma · American, soft',      g: 'female' },
+  { name: 'Brian',   label: 'Brian · American, calm',     g: 'male' },
+  { name: 'Jenny',   label: 'Jenny · American',           g: 'female' },
+  { name: 'Guy',     label: 'Guy · American',             g: 'male' },
+  { name: 'Sonia',   label: 'Sonia · British',            g: 'female' },
+  { name: 'Ryan',    label: 'Ryan · British',             g: 'male' },
+  { name: 'Libby',   label: 'Libby · British',            g: 'female' },
+  { name: 'Natasha', label: 'Natasha · Australian',       g: 'female' },
+  { name: 'William', label: 'William · Australian',       g: 'male' }
+];
+const MAX_VOICES = 15;
+
+// Each curated entry → the best installed match (prefer Natural/Online, avoid "Multilingual").
+function curatedVoices(all) {
+  return CURATED.map(c => {
+    const re = new RegExp(`\\b${c.name}(Multilingual)?\\b`, 'i');
+    const hits = all.filter(v => re.test(v.name))
+      .sort((a, b) => (/multilingual/i.test(a.name) - /multilingual/i.test(b.name))
+                   || (/natural|online/i.test(b.name) - /natural|online/i.test(a.name)));
+    return hits[0] ? { voice: hits[0], label: c.label, g: c.g } : null;
+  }).filter(Boolean);
+}
+
+function populateVoices() {
+  const all = synth ? synth.getVoices() : [];
+  let list = curatedVoices(all);
+  const phone = list.length < 3;
+  // Phones and other browsers without the curated voices: offer only English / Hindi voices
+  // installed on the device (network and novelty voices are often silent on phones).
+  if (phone) {
+    const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+    const rank = v => (/^en-IN|^hi/i.test(v.lang) ? 0 : /^en-(GB|US|AU)/i.test(v.lang) ? 1 : 2) + (v.localService ? 0 : 3);
+    const seen = new Set();
+    const extra = all.filter(v => /^(en|hi)([-_]|$)/i.test(v.lang) && !NOVELTY.test(v.name))
+      .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+      .filter(v => { const k = v.name + v.lang; if (seen.has(k)) return false; seen.add(k); return true; })
+      .map(v => ({ voice: v, label: `${v.name.replace(/^(Microsoft|Google) /, '').replace(/ - .*$/, '').replace(/ Online \(Natural\)/, '')} (${v.lang})`, g: genderOf(v) }));
+    list = list.concat(extra);
+  }
+  let shown = phone ? list : list.filter(l => l.g === S.voiceGender || l.g === 'unknown');
+  if (!shown.length) shown = list;
+  shown = shown.slice(0, MAX_VOICES);
+  // "Phone default" never names a voice, so it always speaks.
+  $('voiceSel').innerHTML = (phone ? '<option value="">Phone default (most reliable)</option>' : '') +
+    shown.map(l => `<option value="${l.voice.voiceURI}">${l.label}</option>`).join('');
+  if (S.voiceURI && shown.some(l => l.voice.voiceURI === S.voiceURI)) $('voiceSel').value = S.voiceURI;
+  else if (phone) $('voiceSel').value = '';
+  else {
+    const neerja = shown.find(l => /neerja/i.test(l.voice.name));
+    const def = neerja || shown[0];
+    if (def) $('voiceSel').value = def.voice.voiceURI;
+  }
+  $('voiceNote').hidden = !phone;
+  $('voiceNote').textContent = 'Showing the English voices on this device. If one stays silent, pick "Phone default", or install more voices in your phone\'s text-to-speech settings.';
+  $('voiceGenderRow') && ($('voiceGenderRow').hidden = phone);
+  pickVoice();
+}
+function pickVoice() {
+  const all = synth ? synth.getVoices() : [];
+  voice = all.find(v => v.voiceURI === $('voiceSel').value) || null;
+}
+if (synth) { populateVoices(); synth.onvoiceschanged = populateVoices; }
+
+// Indian English / Hindi voices read the transliteration directly; others get a phonetic spelling.
+const indianVoice = () => voice && /-(IN)$|^hi/i.test(voice.lang);
+const skWord = (display, phon) => indianVoice() ? display : phon;
+const skPose = p => skWord(p.sanskrit, p.sayEn || p.sanskrit);
+const countWord = n => S.countLang === 'sanskrit' && SK_NUM[n] ? skWord(...SK_NUM[n]) : EN_NUM[n] || String(n);
+const countDisplay = n => S.countLang === 'sanskrit' && SK_NUM[n] ? SK_NUM[n][0] : String(n);
+
+function say(text, { soft = false, interrupt = false, show = true } = {}) {
+  if (!synth || !text) return;
+  if (interrupt) synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
+  u.rate = S.rate * (soft ? 0.95 : 1);
+  u.volume = (soft ? 0.6 : 1) * S.voiceVol;
+  u.pitch = S.pitch;
+  synth.speak(u);
+}
+// Soft cues are dropped rather than queued if an announcement is still talking,
+// so they never drift out of step with the breath.
+function sayCue(text) { if (synth && !synth.speaking) say(text, { soft: true }); }
+function previewVoice() { say(`${skWord('Ekam', 'Aykum')}, inhale. ${skPose(CATALOG['0020'])}.`, { interrupt: true }); }
+
+/* ---------------- Breath sounds (Web Audio, no files) ---------------- */
+let ac = null, master = null, noiseBuf = null;
+function audio() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.connect(ac.destination);
+    // Brown-ish noise for the ocean breath
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); let last = 0;
+    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = last * 3.5; }
+  }
+  if (ac.state === 'suspended') ac.resume();
+  master.gain.value = S.cueVol;
+  return ac;
+}
+
+function playOcean(phase, dur) {
+  const a = audio(), t = a.currentTime, d = dur * 0.95;
+  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+  const [f0, f1] = phase === 'inhale' ? [300, 1300] : [1200, 260];
+  bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d);
+  const g = a.createGain(); const peak = 0.9;
+  g.gain.setValueAtTime(0.0001, t);
+  if (phase === 'inhale') { g.gain.linearRampToValueAtTime(peak, t + d * 0.65); g.gain.linearRampToValueAtTime(0.0001, t + d); }
+  else { g.gain.linearRampToValueAtTime(peak, t + d * 0.25); g.gain.linearRampToValueAtTime(0.0001, t + d); }
+  src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + d + 0.05);
+}
+
+function playBell(phase) {
+  const a = audio(), t = a.currentTime;
+  const base = phase === 'inhale' ? 528 : 396, vol = phase === 'inhale' ? 1 : 0.7;
+  [[1, 0.25, 3.5], [2.76, 0.09, 2], [5.4, 0.04, 1.2], [8.93, 0.02, 0.8]].forEach(([m, amp, decay]) => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.value = base * m;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    o.connect(g).connect(master); o.start(t); o.stop(t + decay + 0.05);
+  });
+}
+
+/* Om drone: two slightly detuned saws + a sub, through a resonant low-pass that
+   gives an "oh → mm" vowel colour. It runs continuously during practice; each
+   breath only swells or settles it. */
+let drone = null;
+function droneStart() {
+  const a = audio(); if (drone) return;
+  const out = a.createGain(); out.gain.value = 0.0001;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 3;
+  lp.connect(out).connect(master);
+  const oscs = [[110, 'sawtooth', 0.16], [110.6, 'sawtooth', 0.12], [55, 'sine', 0.45], [165, 'sine', 0.04]].map(([f, type, amp]) => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = amp;
+    o.connect(g).connect(lp); o.start(); return o;
+  });
+  out.gain.linearRampToValueAtTime(0.3, a.currentTime + 1.5);
+  drone = { out, lp, oscs };
+}
+function droneSwell(phase, dur) {
+  if (!drone) droneStart();
+  const t = ac.currentTime, d = dur * 0.9, g = drone.out.gain, f = drone.lp.frequency;
+  g.cancelScheduledValues(t); f.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t); f.setValueAtTime(f.value, t);
+  if (phase === 'inhale') { g.linearRampToValueAtTime(0.55, t + d); f.exponentialRampToValueAtTime(950, t + d); }
+  else { g.linearRampToValueAtTime(0.25, t + d); f.exponentialRampToValueAtTime(360, t + d); }
+}
+function droneStop() {
+  if (!drone) return;
+  const t = ac.currentTime, g = drone.out.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + 1.2);
+  drone.oscs.forEach(o => o.stop(t + 1.3));
+  drone = null;
+}
+
+/* Shishi-odoshi (bamboo water fountain).
+   Inhale: water trickles into the bamboo (a stream of small bubble "plinks").
+   Exhale: the full bamboo tips, pours out, and knocks the stone — "tok". */
+function playBubble(a, t, amp) {
+  const o = a.createOscillator(), g = a.createGain();
+  const f = 900 + Math.random() * 1400, d = 0.03 + Math.random() * 0.04;
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + d);   // bubbles rise in pitch
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
+}
+function playTrickle(dur) {
+  const a = audio(), t0 = a.currentTime, end = t0 + dur * 0.9;
+  // Soft water bed
+  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.2;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.12, t0 + 0.4); g.gain.linearRampToValueAtTime(0.0001, end);
+  src.connect(bp).connect(g).connect(master); src.start(t0); src.stop(end + 0.05);
+  // Droplets: sparse at first, denser as the bamboo fills
+  let t = t0 + 0.1;
+  while (t < end) {
+    const fill = (t - t0) / (end - t0);
+    playBubble(a, t, 0.05 + Math.random() * 0.06);
+    t += 0.05 + Math.random() * (0.22 - fill * 0.14);
+  }
+}
+function playTok(a, t) {
+  // Hollow bamboo knock: a short click into two resonant bamboo modes
+  const click = a.createBufferSource(); click.buffer = noiseBuf;
+  const cg = a.createGain(); cg.gain.setValueAtTime(0.9, t); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+  [[520, 18, 0.9], [1180, 14, 0.35]].forEach(([f, q, amp]) => {
+    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    const g = a.createGain(); g.gain.value = amp * 4;
+    click.connect(cg).connect(bp).connect(g).connect(master);
+  });
+  click.start(t); click.stop(t + 0.05);
+  const o = a.createOscillator(), og = a.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(640, t); o.frequency.exponentialRampToValueAtTime(470, t + 0.12);
+  og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.45, t + 0.003); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(og).connect(master); o.start(t); o.stop(t + 0.25);
+}
+function playPourAndTok(dur) {
+  const a = audio(), t = a.currentTime;
+  // Water pouring out as the bamboo tips
+  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(1600, t); bp.frequency.exponentialRampToValueAtTime(700, t + 0.6);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + 0.75);
+  // The empty bamboo swings back and knocks the stone
+  playTok(a, t + 0.45);
+}
+function playShishi(phase, dur) { phase === 'inhale' ? playTrickle(dur) : playPourAndTok(dur); }
+
+const BREATH_WORDS = {
+  inhale: ['Inhale', 'Breathe in', 'Long inhale', 'And in'],
+  exhale: ['Exhale', 'Breathe out', 'Slowly exhale', 'And out']
+};
+function breathSound(phase, dur, { allowWords = true } = {}) {
+  // When following the mic, the practitioner's breath is the cue: no breath sounds
+  // that the mic could mistake for breathing. The drone stays, but steady.
+  if (S.source === 'mic' && !micTest.on && state.running) {
+    if (S.cueStyle === 'drone') droneStart();
+    return;
+  }
+  switch (S.cueStyle) {
+    case 'ocean': return playOcean(phase, dur);
+    case 'drone': return droneSwell(phase, dur);
+    case 'shishi': return playShishi(phase, dur);
+    case 'bell': return playBell(phase);
+    case 'words': if (allowWords) sayCue(S.vary ? pick(BREATH_WORDS[phase]) : BREATH_WORDS[phase][0]); return;
+  }
+}
+function previewBreath() {
+  const half = S.breathSecs / 2;
+  if (S.cueStyle === 'words') { say('Inhale', { soft: true, interrupt: true }); setTimeout(() => say('Exhale', { soft: true }), half * 1000); return; }
+  breathSound('inhale', half);
+  setTimeout(() => breathSound('exhale', half), half * 1000);
+  if (S.cueStyle === 'drone') setTimeout(() => { if (!state.running) droneStop(); }, half * 2000 + 300);
+}
+
+/* ---------------- Microphone breath detection ----------------
+   Ujjayi breath is an audible, noise-like sound on both inhale and exhale,
+   with a short quiet gap at each turn. We band-pass the mic, track the noise
+   floor, and treat each "sound → quiet" segment as one half-breath.
+   Inhale/exhale is inferred by alternation (the sequence fixes the phase),
+   so a missed breath can be fixed by tapping the ring. */
+const mic = { stream: null, analyser: null, data: null, loop: null, lvl: 0, floor: null,
+              active: false, aboveSince: 0, belowSince: 0, segStart: 0, mutedUntil: 0, wasSpeaking: false,
+              onStart: null, onEnd: null };
+
+async function micStart() {
+  const a = audio();
+  if (mic.stream) return true;
+  try {
+    mic.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false }  // noise suppression would remove the breath itself
+    });
+  } catch (e) { return false; }
+  const src = a.createMediaStreamSource(mic.stream);
+  const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 250;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000;
+  mic.analyser = a.createAnalyser(); mic.analyser.fftSize = 1024;
+  src.connect(hp).connect(lp).connect(mic.analyser);
+  mic.data = new Float32Array(mic.analyser.fftSize);
+  mic.floor = null; mic.active = false; mic.aboveSince = mic.belowSince = 0;
+  mic.loop = setInterval(micTick, 30);
+  return true;
+}
+function micStop() {
+  clearInterval(mic.loop);
+  if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+  mic.stream = null; mic.active = false;
+}
+function micThresholds() {
+  const factor = 1.6 + (1 - S.micSens) * 4.4;          // sensitivity 1 → 1.6× floor, 0 → 6× floor
+  return { on: mic.floor * factor, off: mic.floor * (1 + (factor - 1) * 0.55) };
+}
+function micTick() {
+  if (!mic.analyser || (ac && ac.state !== 'running')) return;
+  mic.analyser.getFloatTimeDomainData(mic.data);
+  let sum = 0; for (const x of mic.data) sum += x * x;
+  const rms = Math.sqrt(sum / mic.data.length) + 1e-6;
+  mic.lvl = mic.lvl * 0.6 + rms * 0.4;
+  // Noise floor: follows quiet quickly, creeps up slowly.
+  if (mic.floor === null) mic.floor = mic.lvl;
+  else if (mic.lvl < mic.floor) mic.floor = mic.floor * 0.9 + mic.lvl * 0.1;
+  else if (!mic.active) mic.floor = mic.floor * 0.998 + mic.lvl * 0.002;
+
+  // Don't listen to our own voice.
+  const now = performance.now(), speaking = synth && synth.speaking;
+  if (mic.wasSpeaking && !speaking) mic.mutedUntil = now + 450;
+  mic.wasSpeaking = speaking;
+  const muted = speaking || now < mic.mutedUntil;
+
+  const { on, off } = micThresholds();
+  if (!mic.active) {
+    if (mic.lvl > on && !muted) {
+      if (!mic.aboveSince) mic.aboveSince = now;
+      if (now - mic.aboveSince > 180) { mic.active = true; mic.segStart = mic.aboveSince; mic.belowSince = 0; mic.onStart && mic.onStart(); }
+    } else mic.aboveSince = 0;
+  } else {
+    if (mic.lvl < off) {
+      if (!mic.belowSince) mic.belowSince = now;
+      if (now - mic.belowSince > 220) {
+        mic.active = false; mic.aboveSince = 0;
+        const dur = mic.belowSince - mic.segStart;
+        if (dur >= 450 && mic.onEnd) mic.onEnd(dur);
+      }
+    } else mic.belowSince = 0;
+  }
+  updateMeters(on);
+}
+function updateMeters(on) {
+  const pct = Math.min(100, (mic.lvl / (on * 2)) * 100);   // threshold sits at the 50% mark
+  $('meterFill').style.width = pct + '%';
+  $('meterFill').classList.toggle('on', mic.active);
+  if (state.running && S.source === 'mic') {
+    $('micStatus').textContent = mic.active ? '🎙 breath heard' : (synth && synth.speaking ? '🎙 paused while speaking' : '🎙 listening…');
+    $('micStatus').classList.toggle('on', mic.active);
+  }
+}
+
+const micTest = { on: false, count: 0 };
+async function toggleMicTest() {
+  if (micTest.on) {
+    micTest.on = false; micStop();
+    $('micTestBtn').textContent = '🎙 Test mic'; $('meterFill').style.width = '0';
+    return;
+  }
+  $('micTestStatus').textContent = 'Asking for microphone access…';
+  if (!(await micStart())) { $('micTestStatus').textContent = 'Microphone access was blocked. Allow it in the browser’s address bar, then try again.'; return; }
+  micTest.on = true; micTest.count = 0;
+  $('micTestBtn').textContent = '■ Stop';
+  $('micTestStatus').textContent = 'Stay quiet for a second while it learns the room, then breathe.';
+  mic.onStart = () => {};
+  mic.onEnd = dur => {
+    micTest.count++;
+    $('micTestStatus').textContent = `Heard ${micTest.count} half-breath${micTest.count === 1 ? '' : 's'} · last ${(dur / 1000).toFixed(1)} s. Each inhale and each exhale should count once.`;
+  };
+}
+
+/* ---------------- Call-out composition ---------------- */
+function poseCallouts(p) {
+  // A movement lasts half a breath (~2.5 s): say only what fits. The count and breath
+  // ("Ekam, inhale") when counting is on, otherwise one short name. Guidance stays on screen.
+  if (p.movement) {
+    // Named transitions are always announced: "Jump back, exhale" / "Dasa, jump back, exhale".
+    if (p.cue) return [`${S.count && p.vinyasa ? countWord(p.vinyasa) + ', ' : ''}${p.cue}, ${p.movement}`];
+    if (S.count && p.vinyasa) return [`${countWord(p.vinyasa)}, ${p.movement}`];
+    if (S.english) return [p.english];
+    if (S.sanskrit) return [skPose(p)];
+    return S.cueStyle === 'words' ? [BREATH_WORDS[p.movement][0]] : [];
+  }
+  // Each item: { key, text }. Order is the traditional one unless "vary" is on.
+  const items = [];
+  const nameSk = skPose(p);
+  const br = p.movement || p.enter;
+  if (S.count && p.vinyasa) {
+    const w = countWord(p.vinyasa);
+    const withBr = br ? `${w}, ${br}` : w;
+    items.push({ key: 'count', text: S.vary && br ? pick([withBr, w, `${w}. ${br === 'inhale' ? 'Breathe in' : 'Breathe out'}`]) : withBr });
+  }
+  const side = p.side ? `, ${sideWord(p.side)}` : '';
+  if (S.sanskrit) items.push({ key: 'sanskrit', text: (S.vary ? pick([nameSk, `Now, ${nameSk}`]) : nameSk) + (S.english ? '' : side) });
+  if (S.english) items.push({ key: 'english', text: (S.vary ? pick([p.english, `Now, ${p.english}`, `Moving into ${p.english}`, `Come into ${p.english}`]) : p.english) + side });
+  if (side && !S.sanskrit && !S.english) items.push({ key: 'side', text: sideWord(p.side) });
+  if (S.guidance) items.push({ key: 'guidance', text: p.guidance });
+
+  let chosen = items;
+  if (S.vary && items.length > 1) {
+    const k = 1 + Math.floor(Math.random() * Math.min(3, items.length));  // 1..3 items
+    chosen = shuffle(items).slice(0, k);
+  }
+  // A movement still needs to say which breath if nothing else did.
+  if (p.movement && !chosen.some(c => c.key === 'count' || c.key === 'guidance') && S.cueStyle === 'words') {
+    chosen.push({ key: 'breath', text: S.vary ? pick(BREATH_WORDS[p.movement]) : BREATH_WORDS[p.movement][0] });
+  }
+  // A jump through is always said first, whatever else is chosen.
+  if (p.cue) chosen = [{ key: 'cue', text: `${p.cue}, ${p.enter || 'inhale'}` }, ...chosen.filter(c => c.key !== 'count')];
+  // A spoken transition ("Turn to the other side") always comes next, before the pose name.
+  if (p.lead) chosen.splice(p.cue || chosen[0]?.key === 'count' ? 1 : 0, 0, { key: 'lead', text: p.lead });
+  // Only the first item may start with "Now, " so it never repeats.
+  return chosen.map((c, i) => i > 0 ? c.text.replace(/^Now, /, '') : c.text);
+}
+
+// On-screen caption shows real spellings, not the phonetic ones sent to the voice.
+function displayText(s) {
+  Object.values(CATALOG).forEach(p => { if (p.sayEn) s = s.split(p.sayEn).join(p.sanskrit); });
+  SK_NUM.forEach(n => { if (n) s = s.replace(new RegExp(`\\b${n[1]}\\b`, 'g'), n[0]); });
+  return s;
+}
+
+function nextCallout(n) {
+  const names = [];
+  if (S.sanskrit) names.push(skPose(n));
+  if (S.english) names.push(n.english);
+  if (!names.length) names.push(skPose(n));
+  let name = (S.vary ? pick(names) : names[0]) + (n.side ? `, ${sideWord(n.side)}` : '');
+  if (n.cue && n.movement) name = n.cue.toLowerCase();                 // "Next, jump back"
+  else if (n.cue) name = `${n.cue.toLowerCase()} to ${name}`;          // "Next, jump through to Dandasana"
+  return S.vary ? pick([`Next, ${name}`, `Coming up, ${name}`, `Prepare for ${name}`, `Then ${name}`]) : `Next, ${name}`;
+}
+
+/* ---------------- Practice engine ----------------
+   Time is split into half-breaths (inhale / exhale), each breathSecs / 2.
+   A held pose of N breaths = 2N half-breaths. A movement = 1 half-breath. */
+const state = { idx: 0, half: 0, elapsed: 0, paused: false, waiting: false, timer: null, last: 0, startedAt: 0, running: false };
+// A pose with `enter` starts with one entry breath (e.g. exhale into Downward Dog), then holds.
+const offOf = p => p.enter ? 1 : 0;
+const halvesFor = p => p.movement ? 1 : p.hold * 2 + offOf(p);
+// Seconds in one half-breath for this step (the warm-up starts slower and eases to the set tempo).
+const halfOf = p => S.breathSecs / 2 * ((p && p.pace) || 1);
+const isEntryHalf = (p, half) => !!p.enter && half === 0;
+const phaseOf = (p, half) => p.movement ? p.movement : isEntryHalf(p, half) ? p.enter
+  : ((half - offOf(p)) % 2 === 0 ? (p.first || 'inhale') : opp(p.first || 'inhale'));
+const firstHalfOfBreath = (p, half) => (half - offOf(p)) % 2 === 0;
+const breathOf = (p, half) => Math.floor(Math.max(0, half - offOf(p)) / 2) + 1;
+const nameWithSide = p => p.side ? `${p.english} · ${p.side === 'R' ? 'right' : 'left'}` : p.english;
+
+async function startPractice() {
+  audio();                              // unlock audio on the Start tap
+  wakeOn();                             // must start inside the tap, before any await
+  if (micTest.on) toggleMicTest();
+  buildSequence();
+  const useMic = S.source === 'mic';
+  let micBlocked = false;
+  if (useMic && !(await micStart())) {
+    micBlocked = true;   // no alert(): it is ignored in sandboxed frames
+    S.source = 'timer'; save(); syncSetup();
+  }
+  if (S.source === 'mic') {
+    mic.onStart = () => { if (state.running && !state.paused && !state.waiting) state.elapsed = 0; };
+    mic.onEnd = () => { if (state.running && !state.paused && !state.waiting) completeHalf(0); };
+  }
+  $('micStatus').hidden = S.source !== 'mic';
+  $('micStatus').textContent = '🎙 listening…';
+  $('ring').classList.toggle('tappable', S.source === 'mic');
+  $('ring').title = S.source === 'mic' ? 'Tap if a breath was missed' : '';
+  if (S.cueStyle === 'drone') droneStart();
+  state.running = true;
+  state.startedAt = Date.now();
+  show('practice');
+  state.paused = false; $('pauseBtn').textContent = 'Pause';
+  state.last = performance.now();
+  clearInterval(state.timer);
+  state.timer = setInterval(tick, 50);
+  enterPose(0);
+  if (micBlocked) $('readyNote').textContent = 'Microphone unavailable here — following the timer';
+}
+
+function enterPose(i) {
+  state.idx = i; state.half = 0; state.elapsed = 0; state.waiting = false;
+  const p = POSES[i], n = POSES[i + 1];
+  setImg($('curImg'), p); $('curImg').alt = p.english;
+  $('curSk').textContent = p.sanskrit;
+  $('curEn').textContent = nameWithSide(p);
+  $('curGuide').textContent = p.guidance;
+  $('curGuide').classList.remove('open');
+  $('curGuide').hidden = !S.guidance;
+  $('vinyasaBadge').hidden = !p.vinyasa && !p.cue && !p.lead;
+  const vText = p.vinyasa ? `${SK_NUM[p.vinyasa] ? SK_NUM[p.vinyasa][0] + ' ' : ''}(${p.vinyasa})` : '';
+  const how = p.cue || p.lead;
+  $('vinyasaBadge').textContent = how ? `${how}${vText ? ' · ' + vText : ''}` : vText ? `Vinyasa · ${vText}` : '';
+  $('vinyasaBadge').classList.toggle('jump', !!how);
+  $('poseCount').textContent = `${i + 1} / ${POSES.length}`;
+  $('progressBar').style.width = `${(i / POSES.length) * 100}%`;
+  $('prevBtn').disabled = i === 0;
+  $('readyNote').textContent = '';
+  if (n) {
+    $('nextCard').style.visibility = 'visible';
+    setImg($('nextImg'), n);
+    $('nextName').textContent = n.sanskrit;
+    $('nextEn').textContent = nameWithSide(n);
+    $('nextMeta').textContent = (n.cue ? n.cue + ' · ' : '') + (n.movement ? `1 ${n.movement}` : `${n.hold} breaths`);
+  } else {
+    $('nextCard').style.visibility = 'hidden';
+  }
+  const lines = poseCallouts(p);
+  $('spoken').textContent = lines.length ? '🔈 ' + displayText(lines.join(' · ')) : '';
+  say(lines.join('. '), { interrupt: true });
+  onHalfStart(p, true);
+  render();
+}
+
+function tick() {
+  const now = performance.now(), dt = (now - state.last) / 1000; state.last = now;
+  if (state.paused || state.waiting) return;
+  const halfDur = halfOf(POSES[state.idx]);
+  if (S.source === 'mic') {
+    // The breath drives progress; time only animates the ring while a breath is heard.
+    if (mic.active) state.elapsed += dt;
+    return render();
+  }
+  state.elapsed += dt;
+  if (state.elapsed >= halfDur) return completeHalf(state.elapsed - halfDur);
+  render();
+}
+
+function completeHalf(carry) {
+  const p = POSES[state.idx];
+  state.elapsed = carry;
+  state.half++;
+  if (state.half >= halvesFor(p)) {
+    state.half = halvesFor(p);
+    if (S.mode === 'auto') return advance(1);
+    state.waiting = true;
+    $('readyNote').textContent = 'Stay as long as you like — tap Next when ready';
+    return render();
+  }
+  onHalfStart(p, false);
+  render();
+}
+
+function stopPractice() {
+  state.running = false;
+  wakeOff();
+  clearInterval(state.timer);
+  if (synth) synth.cancel();
+  droneStop();
+  if (S.source === 'mic') micStop();
+}
+
+function onHalfStart(p, isEntry) {
+  const ph = phaseOf(p, state.half), halfDur = halfOf(p);
+  if (p.movement) { breathSound(ph, halfDur, { allowWords: false }); return; }
+
+  if (isEntryHalf(p, state.half)) { breathSound(ph, halfDur, { allowWords: false }); return; }
+  const breathNo = breathOf(p, state.half);
+  const isLast = breathNo === p.hold;
+  let spokeSomething = false;
+  if (firstHalfOfBreath(p, state.half) && S.count && !(isEntry && !p.enter)) {
+    // In vary mode, occasionally skip a count so it isn't metronomic.
+    if (!S.vary || Math.random() < 0.75) { sayCue(countWord(breathNo)); spokeSomething = true; }
+  }
+  if (!firstHalfOfBreath(p, state.half) && isLast && S.next && POSES[state.idx + 1]) {
+    sayCue(nextCallout(POSES[state.idx + 1])); spokeSomething = true;
+  }
+  breathSound(ph, halfDur, { allowWords: !spokeSomething && !isEntry });
+}
+
+function render() {
+  const p = POSES[state.idx];
+  const total = halvesFor(p), halfDur = halfOf(p);
+  const frac = state.waiting ? 1 : Math.min(1, state.elapsed / halfDur);
+  const ph = state.waiting ? (p.movement || 'exhale') : phaseOf(p, state.half);
+
+  const breathNo = Math.min(p.hold || 1, breathOf(p, state.half));
+  const entry = !state.waiting && isEntryHalf(p, state.half);
+  const oneBreath = p.movement || (entry && p.enter);
+  // A named transition ("Jump back") takes the big word; the breath moves to the line below.
+  $('phaseWord').textContent = state.waiting ? 'Hold' : (oneBreath && p.cue) ? p.cue : (ph === 'inhale' ? 'Inhale' : 'Exhale');
+  $('phaseSub').textContent = oneBreath
+    ? (p.cue ? `One ${oneBreath}${p.vinyasa ? ' · vinyasa ' + p.vinyasa : ''}` : p.vinyasa ? `Vinyasa ${p.vinyasa} — one ${oneBreath}` : `One ${oneBreath}`)
+    : state.waiting ? 'Breathe freely' : `Breath ${breathNo} of ${p.hold}`;
+  $('skCount').textContent = S.count && S.countLang === 'sanskrit'
+    ? (oneBreath ? (SK_NUM[p.vinyasa] ? SK_NUM[p.vinyasa][0] : '') : state.waiting ? '' : SK_NUM[breathNo] ? SK_NUM[breathNo][0] : '')
+    : '';
+
+  if (oneBreath) {
+    $('breathsLeft').textContent = p.movement ? '½' : p.hold;
+    $('breathsLbl').textContent = p.movement ? 'one ' + p.movement : `${oneBreath}, then hold`;
+  } else {
+    const left = state.waiting ? 0 : p.hold - (breathNo - 1);
+    $('breathsLeft').textContent = left;
+    $('breathsLbl').textContent = left === 1 ? 'breath left' : 'breaths left';
+  }
+
+  const done = (state.half + frac) / total;
+  $('arc').setAttribute('stroke-dashoffset', (314.16 * (1 - Math.min(1, done))).toFixed(1));
+  const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * t);
+  const vol = ph === 'inhale' ? ease(frac) : 1 - ease(frac);
+  $('core').setAttribute('r', (22 + vol * 22).toFixed(1));
+  $('core').setAttribute('fill', ph === 'inhale' ? '#d7e3e7' : 'var(--accent-soft)');
+  $('arc').setAttribute('stroke', ph === 'inhale' ? 'var(--inhale)' : 'var(--exhale)');
+}
+
+function advance(dir) {
+  const i = state.idx + dir;
+  if (i < 0) return;
+  if (i >= POSES.length) return finish();
+  enterPose(i);
+}
+
+function finish() {
+  stopPractice();
+  say('Practice complete.');
+  const secs = Math.round((Date.now() - state.startedAt) / 1000);
+  $('doneMeta').textContent = `${POSES.length} poses · ${Math.floor(secs / 60)}m ${secs % 60}s`;
+  $('progressBar').style.width = '100%';
+  show('done');
+}
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); }
+
+$('startBtn').addEventListener('click', startPractice);
+$('openSettings').addEventListener('click', () => show('settings'));
+$('closeSettings').addEventListener('click', () => { if (micTest.on) toggleMicTest(); show('setup'); });
+$('curGuide').addEventListener('click', () => $('curGuide').classList.toggle('open'));
+$('nextBtn').addEventListener('click', () => advance(1));
+$('prevBtn').addEventListener('click', () => advance(-1));
+$('pauseBtn').addEventListener('click', () => {
+  state.paused = !state.paused;
+  $('pauseBtn').textContent = state.paused ? 'Resume' : 'Pause';
+  if (synth) state.paused ? synth.pause() : synth.resume();
+  if (ac) state.paused ? ac.suspend() : ac.resume();
+});
+$('exitBtn').addEventListener('click', () => { stopPractice(); show('setup'); });
+// In mic mode, tapping the ring counts a breath the mic missed.
+$('ring').addEventListener('click', () => {
+  if (state.running && S.source === 'mic' && !state.paused && !state.waiting) completeHalf(0);
+});
+$('againBtn').addEventListener('click', () => show('setup'));
+document.addEventListener('keydown', e => {
+  if (!$('practice').classList.contains('active')) return;
+  if (e.key === 'ArrowRight') advance(1);
+  if (e.key === 'ArrowLeft') advance(-1);
+  if (e.key === ' ') { e.preventDefault(); $('pauseBtn').click(); }
+});
+
+bindSetup();
+</script>
+</body>
+</html>
