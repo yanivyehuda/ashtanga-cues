@@ -189,6 +189,8 @@
           <div class="segmented" data-seg="source"><button type="button" data-val="timer">Timer</button><button type="button" data-val="mic">My breath</button></div></div>
         <div class="row"><div>Breath</div>
           <div class="stepper"><button type="button" data-step="-0.5" aria-label="Shorter breath">−</button><output id="breathSecs"></output><button type="button" data-step="0.5" aria-label="Longer breath">+</button></div></div>
+        <div class="row"><div>Images</div>
+          <div class="segmented" data-seg="imageSet"><button type="button" data-val="F">Female</button><button type="button" data-val="M">Male</button></div></div>
         <div class="row"><div>Sound</div>
           <div style="display:flex;gap:6px;align-items:center">
             <select id="cueStyle">
@@ -260,12 +262,12 @@
       <div class="group-title">Practice</div>
       <div class="group">
         <div class="row"><div><div class="label">Practitioner images</div><div class="hint" id="imgHint">Shown in the pose illustrations</div></div>
-          <div class="segmented" data-seg="imageSet"><button type="button" data-val="M">Male</button><button type="button" data-val="F">Female</button></div></div>
+          <div class="segmented" data-seg="imageSet"><button type="button" data-val="F">Female</button><button type="button" data-val="M">Male</button></div></div>
       </div>
 
       <div class="group-title">Warm-up</div>
       <div class="group">
-        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 7 min: seated stretches, then Down Dog, then standing. Plays before the full series and Surya A</div></div>
+        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 8 min: seated stretches, cat/cow on hands and knees, then Down Dog, then standing. Plays before the full series and Surya A</div></div>
           <label class="switch"><input type="checkbox" data-key="warmup"><span class="slider"></span></label></div>
       </div>
 
@@ -435,12 +437,14 @@ const CATALOG = Object.fromEntries([
   ['0004', 'Sukhasana Marjaryasana', 'Seated Cat', 5, 'Round the back, chin toward the chest.'],
   ['0005', 'Parsva Sukhasana', 'Seated Side Bend', 3, 'One hand down beside you, the other arm over the head, lean gently.'],
   ['0006', 'Parivrtta Sukhasana', 'Seated Twist', 3, 'Hand to the opposite knee, other hand behind, turn gently. Neck relaxed.'],
-  ['0007', 'Adho Mukha Sukhasana', 'Seated Forward Fold', 3, 'Walk the hands forward, let the back and head soften.']
+  ['0007', 'Adho Mukha Sukhasana', 'Seated Forward Fold', 3, 'Walk the hands forward, let the back and head soften.'],
+  ['0008', 'Bitilasana', 'Cow Pose', 5, 'Hands and knees: belly drops, chest forward, gaze up.'],
+  ['0009', 'Marjaryasana', 'Cat Pose', 5, 'Hands and knees: round the back, press the floor away, chin in.']
 ].map(([id, sk, en, hold, guide, say]) => [id, {
   id, sanskrit: sk, english: en, hold, guidance: guide, sayEn: say,
   image: `images/${id}M_${sk}_${en} _guidance.webp`
 }]));
-const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690' };
+const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690', '0008': '0003', '0009': '0004' };
 Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 
 /* SEQUENCES — lists of steps that point into the catalog.
@@ -565,7 +569,10 @@ const WARMUP = [
   H('0005', { s: 'R', pace: 1.1, say: 'Inhale, arm up. Exhale, lean over' }), H('0005', { s: 'L', pace: 1.1, say: 'Other side' }),
   H('0006', { s: 'R', pace: 1.05, say: 'Inhale, lengthen. Exhale, turn gently' }), H('0006', { s: 'L', pace: 1.05, say: 'Other side' }),
   H('0007', { say: 'Walk the hands forward, soften the back' }),
-  H('0670', { n: 5, say: 'Come onto the knees, rest' }),
+  ...Array.from({ length: 5 }, (_, i) => [
+    H('0008', { m: 'inhale', t: 'Cow', pace: 1.2, say: i ? undefined : 'Come onto hands and knees, wrists under the shoulders. Inhale, belly down, chest forward' }),
+    H('0009', { m: 'exhale', t: 'Cat', pace: 1.2, say: i ? undefined : 'Exhale, round the back' })]).flat(),
+  H('0670', { n: 5, say: 'Sit back to the heels, rest' }),
   H('0070', { n: 8, say: 'Tuck the toes, lift up. Pedal the feet' }),
   H('0060', { n: 3, say: 'Gently, roll the shoulders back' }),
   H('0070', { n: 3, say: 'Back to Down Dog' }),
@@ -631,13 +638,13 @@ document.addEventListener('error', e => {
   if (img.tagName !== 'IMG') return;
   if (img.dataset.fallback && !img.src.endsWith(img.dataset.fallback)) {
     img.src = img.dataset.fallback;
-    if (S.imageSet === 'F') $('imgHint').textContent = 'Female images not added yet — showing male for now';
+    if (S.imageSet === 'F') $('imgHint').textContent = 'Some female images are still being made — those show male for now';
   } else if (img.dataset.standIn && !img.src.endsWith(img.dataset.standIn)) {
     img.src = img.dataset.standIn;   // a warm-up pose whose own image isn't made yet
   }
 }, true);
 // Images show the right side; the left side is the same picture mirrored.
-const setImg = (el, p) => { el.dataset.fallback = maleSrc(p); el.dataset.standIn = p.standIn ? encodeURI(p.standIn) : ''; el.src = imgSrc(p); el.classList.toggle('flip', p.side === 'L'); };
+const setImg = (el, p) => { el.dataset.fallback = maleSrc(p); el.dataset.standIn = p.standIn ? imgSrc({ image: p.standIn }) : ''; el.src = imgSrc(p); el.classList.toggle('flip', p.side === 'L'); };
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
