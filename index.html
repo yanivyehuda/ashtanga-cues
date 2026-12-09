@@ -108,12 +108,18 @@
   .pose-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   /* The image takes whatever height is left, so the screen never scrolls. */
   .stage { position: relative; flex: 1 1 auto; min-height: 120px; background: #f6f2e9; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  /* The figure fills the stage, anchored to the top; the name (bottom-left) and the next pose (bottom-right) sit over its lower edge. */
+  #practice { --nx-w: clamp(92px, 26vw, 130px); }
+  .stage { container-type: size; }
+  /* Square drawings: grow to the stage height, up to 118% of its width (trims only the empty side margins). */
+  .stage img#curImg { position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+                      width: min(100cqh, 118cqw); height: min(100cqh, 118cqw); object-fit: contain; }
   .vinyasa-badge { position: absolute; top: 10px; left: 10px; background: rgba(43,39,35,.85); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
-  .pose-names { text-align: center; flex: none; }
-  .pose-names .sk { font-family: Georgia, serif; font-size: 23px; line-height: 1.2; }
-  .pose-names .en { color: var(--muted); font-size: 14px; }
-  .guidance { font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink); margin-top: 4px; cursor: pointer;
+  .pose-names { position: absolute; left: 12px; bottom: 10px; right: calc(var(--nx-w) + 22px); text-align: left;
+                background: rgba(246,242,233,.88); border-radius: 10px; padding: 2px 6px; }
+  .pose-names .sk { font-family: Georgia, serif; font-size: 22px; line-height: 1.2; }
+  .pose-names .en { color: var(--muted); font-size: 13px; }
+  .guidance { font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink); flex: none; cursor: pointer;
               display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .guidance.open { -webkit-line-clamp: unset; }
   .breath-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
@@ -130,13 +136,13 @@
   .breath-ring .count { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .breath-ring .count b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
   .breath-ring .count span { font-size: 9px; color: var(--muted); margin-top: 1px; }
-  .next { display: flex; align-items: center; gap: 12px; flex: none; font-size: 13px; color: var(--muted);
-          background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px 6px 6px; }
-  .next img { width: clamp(72px, 12vh, 110px); height: clamp(72px, 12vh, 110px); object-fit: contain; background: #fff; border-radius: 10px; flex: none; }
-  .next .nx { flex: 1; min-width: 0; display: grid; gap: 1px; }
-  .next .lb { font-size: 11px; letter-spacing: .02em; }
-  .next .nm { color: var(--ink); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .next .en, .next .mt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next { position: absolute; right: 8px; bottom: 8px; width: var(--nx-w); display: flex; flex-direction: column; gap: 3px;
+          font-size: 11px; color: var(--muted); background: rgba(250,248,243,.95); border: 1px solid var(--line); border-radius: 12px; padding: 5px; }
+  .next img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
+  .next .nx { min-width: 0; display: grid; gap: 0; padding: 0 2px; }
+  .next .lb, .next .nm, .next .en { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next .nm { color: var(--ink); font-size: 13px; }
+  .next .en { display: none; }
   .ready-note { text-align: center; font-size: 12px; color: var(--accent); flex: none; }
   .ready-note:empty { display: none; }
   .controls { display: flex; gap: 8px; flex: none; }
@@ -147,7 +153,7 @@
 
   /* Very short screens (landscape phones): tighten further */
   @media (max-height: 600px) {
-    .pose-names .sk { font-size: 19px; } .guidance { display: none; }
+    .pose-names .sk { font-size: 18px; } .guidance { display: none; } #practice { --nx-w: 84px; }
     .breath-ring { width: 60px; height: 60px; } .controls button { padding: 10px; }
   }
 
@@ -299,14 +305,22 @@
     <div class="stage">
       <img id="curImg" alt="">
       <div class="vinyasa-badge" id="vinyasaBadge" hidden></div>
+      <div class="pose-names">
+        <div class="sk" id="curSk"></div>
+        <div class="en" id="curEn"></div>
+      </div>
+      <div class="next" id="nextCard">
+        <img id="nextImg" alt="">
+        <div class="nx">
+          <div class="lb">Next · <span id="nextMeta"></span></div>
+          <div class="nm" id="nextName"></div>
+          <div class="en" id="nextEn"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="pose-names">
-      <div class="sk" id="curSk"></div>
-      <div class="en" id="curEn"></div>
-      <div class="guidance" id="curGuide" title="Tap to show all"></div>
-      <div id="spoken"></div>
-    </div>
+    <div class="guidance" id="curGuide" title="Tap to show all"></div>
+    <div id="spoken"></div>
 
     <div class="breath-panel">
       <div class="phase" id="phase">
@@ -322,16 +336,6 @@
           <circle id="core" cx="55" cy="55" r="26" fill="var(--accent-soft)"/>
         </svg>
         <div class="count"><b id="breathsLeft">5</b><span id="breathsLbl">breaths left</span></div>
-      </div>
-    </div>
-
-    <div class="next" id="nextCard">
-      <img id="nextImg" alt="">
-      <div class="nx">
-        <div class="lb">Next</div>
-        <div class="nm" id="nextName"></div>
-        <div class="en" id="nextEn"></div>
-        <div class="mt" id="nextMeta"></div>
       </div>
     </div>
 
@@ -1512,7 +1516,8 @@ function enterPose(i) {
     setImg($('nextImg'), n);
     $('nextName').textContent = n.sanskrit;
     $('nextEn').textContent = nameWithSide(n);
-    $('nextMeta').textContent = (n.cue ? n.cue + ' · ' : '') + (n.movement ? `1 ${n.movement}` : `${n.hold} breaths`);
+    $('nextMeta').textContent = n.movement ? `1 ${n.movement}` : `${n.hold} breaths`;
+    $('nextCard').title = (n.cue ? n.cue + ' · ' : '') + nameWithSide(n);
   } else {
     $('nextCard').style.visibility = 'hidden';
   }
