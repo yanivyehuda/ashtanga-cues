@@ -481,6 +481,25 @@ const CATALOG = Object.fromEntries([
   ['2100', 'Ardha Pincha Mayurasana', 'Dolphin', 5, 'Forearms down, hips high like Down Dog, walk the feet in.'],
   ['2110', 'Hanumanasana', 'Front Splits', 5, 'From low lunge, slide the front heel forward, hips square, sink down.'],
   ['2120', 'Svarga Dvijasana', 'Bird of Paradise', 5, 'Bind under the lifted leg, stand up on one leg, straighten the leg to the side.'],
+  ['2130', 'Urdhva Prasarita Eka Padasana', 'Standing Splits', 5, 'Fold forward on one leg, hands down, lift the other leg straight up behind.'],
+  ['2140', 'Pasasana', 'Noose Pose', 5, 'Squat, feet together, twist, wrap the arms around the shins and bind behind.'],
+  ['2150', 'Krounchasana', 'Heron Pose', 5, 'One leg folded back, hold the other foot, lift the straight leg up toward the face.'],
+  ['2160', 'Parivrtta Surya Yantrasana', 'Compass Pose', 5, 'Seated, leg behind the shoulder, hold the foot overhead, straighten the leg, turn up.'],
+  ['2170', 'Lolasana', 'Pendant Pose', 3, 'Kneel, ankles crossed, hands down, lift the knees and swing between the arms.'],
+  ['2180', 'Salamba Sirsasana II', 'Tripod Headstand', 5, 'Hands and crown make a triangle, knees on the elbows, then legs straight up.'],
+  ['2190', 'Eka Pada Koundinyasana II', 'Flying Splits', 5, 'Front leg over the arm, back leg long behind, lean forward and lift both feet.'],
+  ['2200', 'Eka Pada Galavasana', 'Flying Pigeon', 5, 'Ankle over the opposite knee, shin on the arms, lean forward, extend the back leg.'],
+  ['2210', 'Mayurasana', 'Peacock Pose', 5, 'Fingers back, elbows into the belly, lean forward, body straight and level.'],
+  ['2220', 'Tolasana', 'Scale Pose', 3, 'Full lotus, hands beside the hips, press down and lift everything off the floor.'],
+  ['2230', 'Visvamitrasana', 'Visvamitra Pose', 5, 'Side plank, front leg over the shoulder, hold the foot and straighten the leg up.'],
+  ['2240', 'Vrschikasana', 'Scorpion Pose', 3, 'From forearm stand, bend the knees and lower the feet toward the head.'],
+  ['2250', 'Karandavasana', 'Duck Pose', 3, 'From forearm stand, fold the legs in lotus and lower them onto the upper arms.'],
+  ['2260', 'Bhekasana', 'Frog Pose', 5, 'Belly down, bend the knees, press the feet down beside the hips, lift the chest.'],
+  ['2270', 'Laghu Vajrasana', 'Little Thunderbolt', 5, 'Kneel, hands on the ankles, lower the crown of the head to the floor.'],
+  ['2280', 'Kapotasana', 'Kneeling Pigeon', 5, 'Kneel, arch all the way back, hands to the heels, head to the feet.'],
+  ['2290', 'Eka Pada Urdhva Dhanurasana', 'One-Legged Wheel', 3, 'From wheel, lift one leg straight up, hips high.'],
+  ['2300', 'Anuvittasana', 'Standing Backbend', 3, 'Feet hip-width, hands on the hips or up, lift the chest and arch back.'],
+  ['2310', 'Eka Pada Sirsasana', 'Leg Behind Head', 5, 'Seated, lift one leg behind the head, hands in prayer, sit tall.'],
   // Optional warm-up (seated). Until their images exist, a similar pose stands in (STAND_IN below).
   ['0001', 'Sukhasana', 'Easy Pose', 6, 'Sit cross-legged, spine tall, hands on the knees. Soft gaze.'],
   ['0002', 'Urdhva Hasta Sukhasana', 'Seated Arms Up', 5, 'Sweep the arms up overhead, palms facing.'],
@@ -502,7 +521,10 @@ const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700
   '1100': '0060', '1110': '0060', '1120': '0060', '1130': '0570', '1140': '0390', '1150': '0720', '1160': '0520',
   '1170': '0070', '1180': '0050', '1190': '0050', '1200': '0080', '1230': '0001',
   '2010': '0460', '2020': '0460', '2030': '0420', '2040': '0420', '2050': '0220', '2060': '0570', '2070': '0330',
-  '2080': '0650', '2090': '0650', '2100': '0070', '2110': '0090', '2120': '0220' };
+  '2080': '0650', '2090': '0650', '2100': '0070', '2110': '0090', '2120': '0220',
+  '2130': '0030', '2140': '0390', '2150': '0330', '2160': '0340', '2170': '0710', '2180': '0650', '2190': '0420',
+  '2200': '0460', '2210': '0050', '2220': '0710', '2230': '0150', '2240': '0650', '2250': '0610', '2260': '0060',
+  '2270': '0570', '2280': '0570', '2290': '0570', '2300': '0020', '2310': '0340' };
 Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 
 /* SEQUENCES — lists of steps that point into the catalog.
@@ -744,44 +766,108 @@ const VINYASA_60 = [
   H('0580', { n: 15, say: 'Lie down, lift into shoulderstand' }), H('0590', { n: 8, say: 'Lower the toes behind the head. Plow' }),
   ...COOL_DOWN(60)
 ];
-const ADVANCED = [
-  ...rounds(SUN_A, 3), ...rounds(SUN_B, 2),
+/* Advanced: one arc from heat to peak, in blocks. The full flow plays every block; the two halves
+   share the opening (sun salutations) and each keep the blocks that prepare their own peaks. */
+const ADV_SUN = [...rounds(SUN_A, 3), ...rounds(SUN_B, 2)];
+// Standing balance: each pose lifts the leg higher than the last. Ends standing.
+const ADV_STANDING = [
   ...TO_FLOOR, ...sides(s => warriorFlow(s, true)),
   ...STEP_UP,
-  ...sides(s => [H('2050', { s, say: s === 'R' ? 'Hold the left foot, kick it back, reach forward. Dancer' : 'Other side' })]),
-  ...sides(s => [H('2120', { s, say: s === 'R' ? 'Bind under the right leg, stand up, open it to the side. Bird of paradise' : 'Other side' })]),
-  H('1090', { say: 'Feet wide, squat down. Garland' }),
-  ...Array.from({ length: 2 }, (_, i) => [
-    H('2010', { e: 'inhale', say: i ? 'Once more. Crow' : 'Hands down, knees high on the arms, lean forward, lift the feet. Crow' }),
-    H('1090', { m: 'exhale', t: 'Feet down' })]).flat(),
-  ...sides(s => [H('2020', { s, say: s === 'R' ? 'Twist right, left knee on the right arm, lift. Side crow' : 'Other side' })]),
-  H('2030', { say: 'Shoulders behind the knees, sit back onto the arms, straighten the legs. Firefly' }),
-  H('2040', { e: 'inhale', s: 'R', say: 'Sit. Right leg over the right arm, cross the ankles, lean, extend. Eight angle' }),
-  H('2040', { s: 'L', say: 'Other side' }),
+  ...sides(s => [H('1030', { s, say: s === 'R' ? 'Hinge forward, lift the left leg back. Warrior three' : 'Other side' })]),
+  ...sides(s => [H('2130', { s, say: s === 'R' ? 'Hands down, lift the left leg straight up. Standing splits' : 'Other side' })]),
+  ...sides(s => [H('2050', { s, say: s === 'R' ? 'Come up. Hold the left foot, kick it back, reach forward. Dancer' : 'Other side' })]),
+  ...sides(s => [H('2120', { s, say: s === 'R' ? 'Bind under the right leg, stand up, open it to the side. Bird of paradise' : 'Other side' })])
+];
+// Squat and bound twist, from standing.
+const ADV_SQUAT = [
+  H('1090', { say: 'Feet wide, squat down, palms together. Garland' }),
+  ...sides(s => [H('2140', { s, say: s === 'R' ? 'Feet together, twist right, wrap the arms and bind. Noose' : 'Other side' })])
+];
+// Hips and hamstrings on the floor, then the splits from a lunge. Ends in Down Dog.
+const ADV_HIPS = [
+  H('0270', { n: 2, say: 'Sit down, legs long' }),
+  ...sides(s => [H('2150', { s, say: s === 'R' ? 'Fold the left leg back, hold the right foot, lift it to the face. Heron' : 'Other side' })]),
+  ...sides(s => [H('2160', { s, e: s === 'R' ? 'inhale' : undefined, say: s === 'R' ? 'Right leg behind the right shoulder, hold the foot, straighten, turn up. Compass' : 'Other side' })]),
   ...jumpBack('Lift up, jump back'),
-  ...sides(s => [
-    H('1190', { m: 'inhale', s, t: 'Side plank' }),
-    H('2060', { e: 'exhale', s, say: 'Step the top foot back, lift the hips, reach over. Wild thing' }),
-    ...BACK_TO_DOG]),
-  ...sides(s => pigeon(s, true)),
   ...sides(s => [
     H('1170', { m: 'inhale', s, t: 'Leg up' }), H('1010', { m: 'exhale', s, t: 'Step forward, knee down' }),
     H('1010', { s, n: 3, say: 'Sink the hips. Low lunge' }),
     H('2110', { e: 'inhale', s, say: 'Slide the front heel forward, hips square. Splits' }),
-    H('1010', { m: 'exhale', s, t: 'Back to lunge' }), ...BACK_TO_DOG]),
-  H('0670', { n: 3, say: 'Knees down, rest' }),
-  H('1130', { say: 'Kneel up, hands to the heels. Camel' }),
-  H('0565', { say: 'Lie down, lift the hips. Bridge' }),
-  ...Array.from({ length: 2 }, (_, i) => H('0570', { say: i ? 'Once more. Wheel' : 'Hands by the ears, press up. Wheel' })),
-  H('0670', { n: 3, say: 'Rest' }),
+    H('1010', { m: 'exhale', s, t: 'Back to lunge' }), ...BACK_TO_DOG])
+];
+// Arm balances, easiest to hardest, starting from a squat. Ends in Down Dog.
+const ADV_ARM = [
+  H('1090', { n: 2, say: 'Walk the feet in, squat down. Garland' }),
+  ...Array.from({ length: 2 }, (_, i) => [
+    H('2010', { e: 'inhale', say: i ? 'Once more. Crow' : 'Hands down, knees high on the arms, lean forward, lift the feet. Crow' }),
+    H('1090', { m: 'exhale', t: 'Feet down' })]).flat(),
+  H('2180', { e: 'inhale', say: 'Crown down, hands in a triangle, knees to the elbows, legs up. Tripod headstand' }),
+  H('2010', { e: 'exhale', say: 'Lower the knees onto the arms, lift the head. Crow from headstand' }),
+  H('1090', { m: 'inhale', t: 'Feet down' }),
+  ...sides(s => [H('2020', { s, say: s === 'R' ? 'Twist right, left knee on the right arm, lift. Side crow' : 'Other side' })]),
+  ...sides(s => [H('2190', { s, say: s === 'R' ? 'From side crow, straighten the top leg forward, the other back. Flying splits' : 'Other side' })]),
+  ...sides(s => [H('2200', { s, say: s === 'R' ? 'Right ankle over the left knee, shin on the arms, lean, lift the left leg back. Flying pigeon' : 'Other side' })]),
+  H('2030', { say: 'Shoulders behind the knees, sit back onto the arms, straighten the legs. Firefly' }),
+  H('2040', { s: 'R', say: 'Sit. Right leg over the right arm, cross the ankles, lean, extend. Eight angle' }),
+  H('2040', { s: 'L', say: 'Other side' }),
+  ...jumpBack('Lift up, jump back'),
+  H('2210', { e: 'inhale', say: 'Knees down, fingers back, elbows into the belly, lean forward. Peacock' }),
+  H('2170', { e: 'exhale', say: 'Kneel, cross the ankles, hands by the knees, lift and swing. Pendant' }),
+  H('2220', { e: 'inhale', say: 'Sit in lotus, hands beside the hips, press and lift. Scale' }),
+  ...jumpBack('Lift up, jump back')
+];
+// Side plank variations. Ends in Down Dog.
+const ADV_SIDE = sides(s => [
+  H('1190', { m: 'inhale', s, t: 'Side plank' }),
+  H('2060', { e: 'exhale', s, say: 'Step the top foot back, lift the hips, reach over. Wild thing' }),
+  H('1190', { m: 'inhale', s, t: 'Back to side plank' }),
+  H('2230', { e: 'exhale', s, say: 'Top leg over the shoulder, hold the foot, straighten it up. Visvamitra' }),
+  ...BACK_TO_DOG]);
+// Inversions while still fresh; Scorpion begins the backbend. Ends in Child's Pose.
+const ADV_INVERT = [
   H('2100', { say: 'Forearms down, hips high, walk the feet in. Dolphin' }),
   H('2080', { say: 'Kick up into forearm stand, use a wall if needed' }),
+  H('2240', { say: 'Bend the knees, lower the feet toward the head. Scorpion' }),
+  H('0670', { n: 3, say: 'Come down, rest' }),
+  H('2250', { say: 'Optional. Forearm stand, legs in lotus, lower them onto the arms. Karandavasana' }),
   H('0670', { n: 3, say: 'Come down, rest' }),
   H('2090', { say: 'Hands down, kick up into handstand, at a wall if needed' }),
-  H('0670', { n: 5, say: 'Come down, rest' }),
-  H('0280', { n: 10, say: 'Sit, legs long, fold forward' }),
+  H('0670', { n: 5, say: 'Come down, rest' })
+];
+// Backbends, deeper each step: belly, kneeling, from the floor, from standing. Starts and ends in Down Dog
+// (the drop-back ends standing, then sits).
+const ADV_BACKBENDS = [
+  H('1180', { m: 'inhale', t: 'Forward to plank' }), H('0050', { m: 'exhale', t: 'Lower all the way down' }),
+  H('2260', { e: 'inhale', say: 'Bend the knees, hands on the feet, press them down beside the hips. Frog' }),
+  H('0670', { e: 'exhale', n: 2, say: 'Release, push back to child pose' }),
+  H('1130', { e: 'inhale', say: 'Kneel up, hands to the heels. Camel' }),
+  H('2270', { say: 'Hands on the ankles, lower the crown to the floor. Little thunderbolt' }),
+  H('2280', { say: 'Arch further, walk the hands to the feet. Kapotasana' }),
+  H('0670', { n: 3, say: 'Sit back, rest' }),
+  H('0070', { e: 'exhale', n: 2, say: 'Tuck the toes, lift into Down dog' }),
+  ...sides(s => pigeon(s, true)),
+  H('0565', { e: 'inhale', say: 'Sit, lie down, lift the hips. Bridge' }),
+  ...Array.from({ length: 2 }, (_, i) => H('0570', { say: i ? 'Once more. Wheel' : 'Hands by the ears, press up. Wheel' })),
+  ...sides(s => [H('2290', { s, say: s === 'R' ? 'From wheel, lift the right leg straight up' : 'Other leg' })]),
+  H('0670', { n: 3, say: 'Lower down, rest' }),
+  H('0010', { e: 'exhale', n: 2, say: 'Stand up, feet hip-width apart' }),
+  H('2300', { e: 'inhale', say: 'Hands to the chest, lift and arch back. Use a wall or a teacher' }),
+  H('0570', { e: 'exhale', say: 'Keep arching, drop back to wheel' }),
+  H('2300', { m: 'inhale', t: 'Rock up to standing' }), H('0010', { m: 'exhale' })
+];
+// Counter pose, deep hips, rest.
+const ADV_CLOSE = [
+  H('0270', { n: 2, say: 'Sit down, legs long' }),
+  ...sides(s => [H('2310', { s, say: s === 'R' ? 'Optional. Lift the right leg behind the head, hands in prayer' : 'Other side' })]),
+  H('0280', { n: 10, say: 'Legs long, fold forward' }),
   ...COOL_DOWN(40)
 ];
+const ADVANCED = [...ADV_SUN, ...ADV_STANDING, ...ADV_SQUAT, ...ADV_HIPS, ...ADV_ARM, ...ADV_SIDE, ...ADV_INVERT,
+  ...BACK_TO_DOG, ...ADV_BACKBENDS, ...ADV_CLOSE];
+const ADVANCED_A = [...ADV_SUN, ...ADV_STANDING, ...ADV_SQUAT, ...ADV_ARM, ...ADV_SIDE, ...ADV_INVERT,
+  H('0280', { n: 10, say: 'Sit, legs long, fold forward' }), ...COOL_DOWN(30)];
+const ADVANCED_B = [...ADV_SUN, ...TO_FLOOR, ...sides(s => warriorFlow(s, true)), ...STEP_UP,
+  ...ADV_SQUAT, ...ADV_HIPS, ...ADV_BACKBENDS, ...ADV_CLOSE];
 const SEQUENCES = {
   full:    { style: 'ashtanga', name: 'Primary series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...SEATED_POSES, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
   sunA:     { style: 'ashtanga', name: 'Surya Namaskara A', parts: () => rounds(SUN_A, S.roundsA) },
@@ -791,14 +877,16 @@ const SEQUENCES = {
   finishing: { style: 'ashtanga', name: 'Finishing sequence', parts: () => [...TO_FLOOR, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
   vin30:    { style: 'vinyasa', name: 'Vinyasa flow · 30 min', parts: () => VINYASA_30 },
   vin60:    { style: 'vinyasa', name: 'Vinyasa flow · 60 min', parts: () => VINYASA_60 },
-  advanced: { style: 'advanced', name: 'Advanced poses', parts: () => ADVANCED },
+  advanced: { style: 'advanced', name: 'Advanced flow (full)', parts: () => ADVANCED },
+  advA:     { style: 'advanced', name: 'Arm balances & inversions', parts: () => ADVANCED_A },
+  advB:     { style: 'advanced', name: 'Backbends & hips', parts: () => ADVANCED_B },
   warmup:   { style: '*', name: 'Warm-up only', parts: () => WARMUP }
 };
 const STYLE_DEFAULT = { ashtanga: 'sunA', vinyasa: 'vin30', advanced: 'advanced' };
 const inStyle = (k, style) => SEQUENCES[k] && (SEQUENCES[k].style === style || SEQUENCES[k].style === '*');
 // The warm-up switch plays it before sequences that start with Sun A, and before every Vinyasa and Advanced session.
-const WARMUP_BEFORE = ['full', 'sunA', 'vin30', 'vin60', 'advanced'];
-const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED].flat();
+const WARMUP_BEFORE = ['full', 'sunA', 'vin30', 'vin60', 'advanced', 'advA', 'advB'];
+const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B].flat();
 
 // Expand the chosen sequence into the runtime list the engine walks through.
 let POSES = [];
