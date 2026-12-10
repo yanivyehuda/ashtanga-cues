@@ -1295,7 +1295,14 @@ const isHard = id => META[id].lvl === 3 || (META[id].lvl === 2 && META[id].cats.
 /* ---------- My flows ----------
    A flow: { id, name, trans: 'none'|'vinyasa'|'rest', warmup, savasana, steps: [{ p, n, s: 'B'|'R'|'L' }] }
    n = breaths (rounds for a sun salutation); s = both sides, right only or left only. */
-const FLOW_STORE = 'ashtangaCues.flows.v1';
+// Saved data moved from the old app name (ashtangaCues.*) to yogaCues.*: copy once, then drop the old keys.
+try {
+  for (const k of ['flows.v1', 'settings.v2', 'lab.v1']) {
+    const old = localStorage.getItem('ashtangaCues.' + k);
+    if (old != null) { if (localStorage.getItem('yogaCues.' + k) == null) localStorage.setItem('yogaCues.' + k, old); localStorage.removeItem('ashtangaCues.' + k); }
+  }
+} catch (e) { /* private mode */ }
+const FLOW_STORE = 'yogaCues.flows.v1';
 function cleanFlow(f) {
   return {
     id: String(f.id || Date.now().toString(36)), name: String(f.name || 'My flow').slice(0, 40),
@@ -1461,7 +1468,7 @@ const DEFAULTS = {
   breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
   style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true, labTol: '15'
 };
-const STORE = 'ashtangaCues.settings.v2';
+const STORE = 'yogaCues.settings.v2';
 // Storage can be missing or throw (e.g. inside a sandboxed frame): fall back to defaults.
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
@@ -2567,7 +2574,7 @@ window.addEventListener('hashchange', () => { const f = parseFlowLink(location.h
    then a hold of N breaths, then the next pose. The camera and pose detection are a DEMO for now:
    the "camera" shows the pose picture with its skeleton (landmarks.json, detected from our own images)
    and plays made-up corrections taken from the pose's guidance. */
-const LAB_KEY = 'ashtangaCues.lab.v1';
+const LAB_KEY = 'yogaCues.lab.v1';
 const LAB = Object.assign({ cat: 'standing', lvl: 0, breaths: 0, voice: true, camera: true, off: [] }, (() => { try { return JSON.parse(localStorage.getItem(LAB_KEY)) || {}; } catch (e) { return {}; } })());
 if (!LAB.v2) { LAB.breaths = 0; LAB.v2 = 1; }   // 0 = each pose's own breath count (Settings → Breaths per pose)
 const labN = id => LAB.breaths || (CATALOG[id] && CATALOG[id].hold) || 5;
