@@ -292,6 +292,8 @@
   .lab-sum img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
   .lab-sum .names { flex: 1; min-width: 0; font-size: 14px; }
   .lab-sum .names small { display: block; font-size: 12px; color: var(--muted); }
+  .lab-sum .lab-fix { display: block; margin-top: 2px; font-size: 13px; color: var(--accent); font-weight: 600; }
+  .lab-sum .lab-fix.soft { color: var(--muted); font-weight: 400; }
   .lab-score { font-size: 18px; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
   .lab-demo { font-size: 12px; color: var(--accent); background: #fff6f0; border: 1px solid #ecd3c4; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; line-height: 1.4; }
 </style>
@@ -1466,13 +1468,14 @@ const DEFAULTS = {
   sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: false,
   cueStyle: 'off', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
   breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
-  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true, labTol: '15'
+  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true, labTol: '5p'
 };
 const STORE = 'yogaCues.settings.v2';
 // Storage can be missing or throw (e.g. inside a sandboxed frame): fall back to defaults.
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
-if (saved.voiceVol === undefined) delete saved.cueVol;   // settings from before the 25% default: take the new default
+if (!saved.labTolV) { delete saved.labTol; saved.labTolV = 1; }   // Pose Lab tolerance default changed to 5%
+if (saved.voiceVol === undefined) delete saved.cueVol;  // settings from before the 25% default: take the new default
 if ((saved.schema || 0) < 3) { delete saved.voiceVol; delete saved.voiceURI; }  // new 75% call-out default + curated voice list
 if ((saved.schema || 0) < 4) { delete saved.voiceGender; delete saved.voiceURI; } // Neerja becomes the default voice
 if ((saved.schema || 0) < 5) { delete saved.voiceGender; delete saved.voiceURI; delete saved.cueStyle; } // male voice + no breath sound by default
@@ -2710,8 +2713,8 @@ const FEAT = [['knee', 'L', [23, 25, 27]], ['knee', 'R', [24, 26, 28]], ['hip', 
 const FW = { knee: 1.5, hip: 1.5, elbow: 0.5, arm: 1, torso: 2, spread: 1 };
 const MID = { kneeL: 25, kneeR: 26, hipL: 23, hipR: 24, elbowL: 13, elbowR: 14, armL: 11, armR: 12 };
 const GOT_IT = 0.95, GOT_IT_SECS = 2, HOLD_MIN = 0.85;   // "got it" = match ≥95 for 2 s; the breath count pauses below 85
-// Free margin per joint, from Settings → Pose Lab → Tolerance: 15°, or 5% / 1% of a half turn (180°)
-const labTol = () => ({ '5p': 9, '1p': 1.8 })[S.labTol] || 15;
+// Free margin per joint, from Settings → Pose Lab → Tolerance: 15°, or 5% (default) / 1% of a half turn (180°)
+const labTol = () => ({ '15': 15, '5p': 9, '1p': 1.8 })[S.labTol] || 9;
 const FALL = 35;                 // degrees: free tolerance, then the score falls to 0 over FALL more
 function angle2(A, B, C, asp) {
   const u = [(A.x - B.x) * asp, A.y - B.y], w = [(C.x - B.x) * asp, C.y - B.y];
@@ -2890,7 +2893,7 @@ function labLearn() {
   lab.phase = 'learn'; lab.t = 0; lab.ready = false; lab.readyT = 0; lab.lastSpoke = -99; lab.spokenAt = {};
   lab.refFeat = refFeatures(it.id);
   lab.L.score = null; lab.L.handSince = 0;
-  lab.cur = { id: it.id, side: it.side, fixes: labCorrections(info), start: 0, score: 0, best: 0, holdSum: 0, holdN: 0, cues: {}, reached: false };
+  lab.cur = { id: it.id, side: it.side, fixes: labCorrections(info), start: 0, score: 0, best: 0, holdSum: 0, holdN: 0, cues: {}, need: {}, needHold: {}, reached: false };
   labStageLayout();
   $('labBadge').innerHTML = live ? '<span class="dot"></span>Camera · learn the pose' : 'Learn the pose';
   labShowFigure(); labDrawSkeleton();
@@ -2928,11 +2931,17 @@ function labHold() {
 }
 function labFinishPose(skipped) {
   const c = lab.cur;
-  const top = Object.entries(c.cues || {}).sort((a, b) => b[1] - a[1])[0];
+  const topOf = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0];
+  // What to improve: a joint still off while holding (ignore tiny blips, under ~1 s of a clear miss);
+  // otherwise what had to be fixed on the way into the pose.
+  const hold = topOf(c.needHold), entry = topOf(c.need) || topOf(c.cues);
+  const fixKind = hold && hold[1] >= 5 ? 'hold' : entry ? 'entry' : '';
+  const top = fixKind === 'hold' ? hold : entry;
   const score = skipped ? 0 : lab.mode === 'live' ? Math.round(100 * (c.holdN ? c.holdSum / c.holdN : c.best)) : c.score;
   lab.results.push({ id: c.id, side: c.side, skipped, reached: c.reached || lab.mode !== 'live',
     secs: c.reachSecs != null ? c.reachSecs : c.start ? (Date.now() - c.start) / 1000 : 0, score,
-    fix: lab.mode === 'live' ? (top ? top[0] : '') : (c.fixes[0] && c.fixes[0].text) });
+    fix: lab.mode === 'live' ? (top ? top[0] : '') : (c.fixes[0] && c.fixes[0].text),
+    fixKind: lab.mode === 'live' ? fixKind : 'hold' });
   if (lab.i + 1 >= lab.queue.length) return labEnd();
   lab.i++; labLearn();
 }
@@ -2969,6 +2978,11 @@ function labTickLive() {
   let problem = '';
   if (!fresh || !L.body) problem = 'Step into view, 2–3 m from the phone';
   else if (!L.frameOk) problem = L.feetOut ? 'Step back so your feet are in the picture' : L.headOut ? 'Step back so your head is in the picture' : 'Move so your whole body is in the picture';
+  // For the summary: how far each joint stays from the picture, while getting in and while holding
+  if (!problem && L.cmp && (lab.phase === 'adjust' || lab.phase === 'hold')) {
+    const bag = lab.phase === 'hold' ? c.needHold : c.need;
+    for (const r of L.cmp.rows) if (r.s < 0.95) { const cue = cueFor(r); if (cue) bag[cue] = (bag[cue] || 0) + r.w * (1 - r.s); }
+  }
   if (lab.phase === 'adjust') {
     c.best = Math.max(c.best, score);
     labSetRing(score, lab.refFeat ? Math.round(score * 100) : '–', 'match');
@@ -3063,8 +3077,9 @@ function labEnd() {
   $('labDoneMeta').textContent = `${done.filter(r => r.reached).length} of ${lab.results.length} poses held · ${Math.floor(secs / 60)}m ${secs % 60}s`;
   $('labSum').innerHTML = lab.results.map(r => {
     const info = CATALOG[r.id];
-    const note = r.skipped ? 'Skipped' : !r.reached ? `Not matched in time${r.fix ? ` · worked on: ${esc(r.fix)}` : ''}`
-      : `In the pose after ${Math.round(r.secs)} s${r.fix ? ` · worked on: ${esc(r.fix)}` : ''}`;
+    const note = (r.skipped ? 'Skipped' : !r.reached ? 'Not matched in time' : `In the pose after ${Math.round(r.secs)} s`)
+      + (r.skipped ? '' : `<span class="lab-fix${r.fixKind === 'hold' || !r.reached ? '' : ' soft'}">${!r.fix ? 'Well aligned. Keep it up'
+        : r.fixKind === 'hold' || !r.reached ? `To improve: ${esc(r.fix)}` : `Getting in: ${esc(r.fix)}, then well held`}</span>`);
     return `<li>${imgTag(info, r.side === 'L' ? 'flip' : '')}<div class="names">${esc(info.english)}${r.side ? ` · ${sideWord(r.side)}` : ''}
       <small>${note}</small></div><div class="lab-score">${r.skipped ? '–' : r.score}</div></li>`;
   }).join('');
