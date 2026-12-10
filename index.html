@@ -285,6 +285,13 @@
   .stage.live img#curImg { inset: 10px 10px auto auto; width: 34%; height: auto; aspect-ratio: 1; background: #f6f2e9; border-radius: 12px;
                            border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); z-index: 3; }
   .stage.live .lab-score-live:not(:empty) { display: block; }
+  /* The small corner picture: bigger, and its pencil lines darkened so it reads from 2 m */
+  .stage.live:not(.refbig) img#curImg, .stage.live:not(.refbig) #posSkel { width: 42%; }
+  .lab-stage.live:not(.learn) .fig { width: 42%; }
+  /* Corner picture cropped to the body: the SVG draws the picture itself, so hide the plain one */
+  .stage.live.cropped:not(.refbig) img#curImg { visibility: hidden; }
+  .stage.live.cropped:not(.refbig) #posSkel { overflow: hidden; background: #f6f2e9; border: 2px solid #fff; border-radius: 12px;
+                                              box-shadow: 0 2px 8px rgba(0,0,0,.35); z-index: 4; }
   /* Bold stick figure over the pose picture (same box as #curImg) */
   #posSkel { display: none; position: absolute; pointer-events: none; overflow: visible; }
   .stage.live #posSkel { display: block; inset: 10px 10px auto auto; width: 34%; aspect-ratio: 1; border: 2px solid transparent; box-sizing: content-box; z-index: 4; }
@@ -2180,23 +2187,50 @@ function posStop() {
   if (!pos.on && !$('practice').querySelector('.stage').contains($('labCam'))) return;
   pos.on = false; labStopCamera(); lab.phase = ''; lab.refFeat = null;
   $('labStage').prepend($('labCam')); $('labCam').hidden = true;
-  $('practice').querySelector('.stage').classList.remove('live', 'refbig');
-  $('posScore').innerHTML = ''; $('posSkel').innerHTML = '';
+  $('practice').querySelector('.stage').classList.remove('live', 'refbig', 'cropped');
+  $('posScore').innerHTML = ''; $('posSkel').innerHTML = ''; $('posSkel').setAttribute('viewBox', '0 0 1 1');
 }
+// Redraw the cropped corner picture once the pose picture (or its fallback) has loaded.
+$('curImg').addEventListener('load', () => { if (pos.on && POSES[state.idx]) posDrawRef(POSES[state.idx]); });
 // The pose picture's skeleton as a bold stick figure (blue = left side, orange = right), joints to fix in red.
 const REF_EDGES = [[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12],[11,15],[12,16]];
 const REF_LEFT = new Set([1,3,5,7,9,11,13,15]);
-function posDrawRef(p, bad) {
+// Shown in steps (practice only): nothing at first; joints after 2 spoken corrections; joints + lines after 4.
+function posDrawRef(p, bad = pos.bad || []) {
   const svg = $('posSkel'), L = LANDMARKS || {};
-  const pts = pos.on && p && (L[p.id + S.imageSet] || L[p.id + 'M']);
+  const pts = pos.on && p && refPts(p.id);
+  pos.bad = bad;
   svg.classList.toggle('flip', !!p && p.side === 'L');
+  const stage = $('practice').querySelector('.stage');
+  const corner = stage.classList.contains('live') && !stage.classList.contains('refbig');
+  stage.classList.remove('cropped');
+  svg.setAttribute('viewBox', '0 0 1 1');
   if (!pts) { svg.innerHTML = ''; return; }
-  const seen = i => pts[i] && pts[i][2] >= 0.3, w = 0.022, ln = (a, b, col, sw, op = 1) =>
+  const seen = i => pts[i] && pts[i][2] >= 0.3;
+  // The small corner picture is cropped and zoomed to the body (the picture is drawn inside this SVG).
+  let s = '', zoom = 1;
+  if (corner) {
+    const vis = pts.filter((q, i) => i <= 16 && seen(i));
+    if (vis.length >= 4) {
+      const xs = vis.map(q => q[0]), ys = vis.map(q => q[1]);
+      // the points stop at the wrists, ankles and nose: leave room for the hands, feet and head
+      let x0 = Math.min(...xs) - 0.07, x1 = Math.max(...xs) + 0.07, y0 = Math.min(...ys) - 0.09, y1 = Math.max(...ys) + 0.06;
+      const side = Math.min(1, Math.max(0.45, Math.max(x1 - x0, y1 - y0) * 1.04));
+      const cx = Math.min(1 - side / 2, Math.max(side / 2, (x0 + x1) / 2)), cy = Math.min(1 - side / 2, Math.max(side / 2, (y0 + y1) / 2));
+      svg.setAttribute('viewBox', `${(cx - side / 2).toFixed(4)} ${(cy - side / 2).toFixed(4)} ${side.toFixed(4)} ${side.toFixed(4)}`);
+      zoom = side;
+      s += `<image href="${esc($('curImg').currentSrc || $('curImg').src)}" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid meet"/>`;
+      stage.classList.add('cropped');
+    }
+  }
+  if (!pos.level) { svg.innerHTML = s; return; }
+  const w = 0.022 * zoom, ln = (a, b, col, sw, op = 1) =>
     `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${op}"/>`;
-  let s = '';
-  for (const [a, b] of REF_EDGES) if (seen(a) && seen(b)) s += ln(a, b, '#2b2723', w * 1.6, 0.5);
-  for (const [a, b] of REF_EDGES) if (seen(a) && seen(b))
-    s += ln(a, b, REF_LEFT.has(a) && REF_LEFT.has(b) ? '#2f8fd8' : !REF_LEFT.has(a) && !REF_LEFT.has(b) ? '#f08a24' : '#ffffff', w);
+  if (pos.level >= 2)   // lines stay light so the drawing underneath stays readable
+    for (const [a, b] of REF_EDGES) if (seen(a) && seen(b))
+      s += ln(a, b, REF_LEFT.has(a) && REF_LEFT.has(b) ? '#2f8fd8' : !REF_LEFT.has(a) && !REF_LEFT.has(b) ? '#f08a24' : '#ffffff', w * 0.45, 0.55);
+  for (let i = 1; i <= 12; i++) if (seen(i) && !bad.includes(i))
+    s += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${w * 0.95}" fill="${REF_LEFT.has(i) ? '#2f8fd8' : '#f08a24'}" stroke="#fff" stroke-width="${w * 0.3}"/>`;
   if (seen(0)) s += `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${w * 1.6}" fill="#fff" stroke="#2b2723" stroke-width="${w * 0.3}"/>`;
   for (const i of bad) if (seen(i)) s += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${w * (bad.length > 2 ? 1.5 : 1.9)}" fill="#ff3b1f" stroke="#fff" stroke-width="${w * 0.4}"/>`;
   svg.innerHTML = s;
@@ -2204,10 +2238,11 @@ function posDrawRef(p, bad) {
 // Picture big while getting into the pose (and for movements); camera big while holding. Tap the stage to swap.
 function posLayout(p) {
   const camBig = pos.reached && !pos.blocked && !p.movement && !!lab.refFeat;
-  $('practice').querySelector('.stage').classList.toggle('refbig', camBig === !!pos.swap);
+  const stage = $('practice').querySelector('.stage'), big = camBig === !!pos.swap;
+  if (stage.classList.contains('refbig') !== big) { stage.classList.toggle('refbig', big); posDrawRef(p); }   // re-crop for the new size
 }
 function posEnter(p) {
-  Object.assign(pos, { reached: false, force: false, guideAgain: false, swap: false, badKey: '', good: 0, waitT: 0, away: 0, blocked: false, title: '', msg: '', cue: '', cueSince: 0, clock: 0, lastSpoke: -99, spokenAt: {} });
+  Object.assign(pos, { reached: false, force: false, guideAgain: false, swap: false, badKey: '', bad: [], cycles: 0, level: 0, good: 0, waitT: 0, away: 0, blocked: false, title: '', msg: '', cue: '', cueSince: 0, clock: 0, lastSpoke: -99, spokenAt: {} });
   if (!pos.on) return;
   lab.refFeat = p.movement ? null : refFeatures(p.id);
   lab.L.score = null;
@@ -2225,9 +2260,16 @@ function posHelp(p, cue, rows) {
     pos.guideAgain = true; pos.lastSpoke = pos.clock; say(p.guidance); return;
   }
   if (!cue) return;
-  if (posSay(cue, urgent ? 3.5 : 6, urgent ? 7 : 12) || !urgent) return;
-  const next = rows.filter(r => r.s < 0.9).sort((a, b) => (a.s - b.s) || (b.w - a.w)).map(cueFor).find(c => c && c !== cue);
-  if (next) posSay(next, 3.5, 7);
+  let spoke = posSay(cue, urgent ? 3.5 : 6, urgent ? 7 : 12);
+  if (!spoke && urgent) {
+    const next = rows.filter(r => r.s < 0.9).sort((a, b) => (a.s - b.s) || (b.w - a.w)).map(cueFor).find(c => c && c !== cue);
+    if (next) spoke = posSay(next, 3.5, 7);
+  }
+  if (spoke) {   // each spoken correction is one cycle: after 2 show the joints, after 4 the lines too
+    pos.cycles++;
+    const lv = pos.cycles >= 4 ? 2 : pos.cycles >= 2 ? 1 : 0;
+    if (lv !== pos.level) { pos.level = lv; posDrawRef(p); }
+  }
 }
 // Returns true while the breath count must wait.
 function posGate(p, dt) {
@@ -2897,8 +2939,14 @@ function featuresOf(P, asp) {
   }
   return f;
 }
+// A picture's body points. A missing female picture shows the male one, so it uses his points;
+// an entry saved as null means the points for that picture are switched off (they couldn't be found reliably).
+function refPts(id) {
+  const L = LANDMARKS || {}, k = id + S.imageSet;
+  return k in L ? L[k] : L[id + 'M'] || null;
+}
 function refFeatures(id) {
-  const L = LANDMARKS || {}, pts = L[id + S.imageSet] || L[id + 'M'];
+  const pts = refPts(id);
   if (!pts) return null;
   return featuresOf(i => { const k = KI[i]; if (k == null) return null; const p = pts[k]; return { x: p[0], y: p[1], v: p[2] }; }, 1);
 }
@@ -2969,10 +3017,12 @@ function labDrawLive(lm, W, H) {
     for (const i of ids) if (marks[i] !== 'bad' && !(marks[i] === 'warn' && st === 'good')) marks[i] = st;
   }
   const lw = Math.max(3, W / 200), vis = i => (lm[i].visibility ?? 1) >= LV;
+  const level = lab.phase === 'practice' ? pos.level : 2;   // practice shows your skeleton in the same steps
+  if (!level) return;
   g.lineCap = 'round';
-  for (const [a, b] of LIVE_CONN) {
+  if (level >= 2) for (const [a, b] of LIVE_CONN) {
     if (!vis(a) || !vis(b)) continue;
-    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = lw;
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = lw * 0.6;
     g.beginPath(); g.moveTo(lm[a].x * W, lm[a].y * H); g.lineTo(lm[b].x * W, lm[b].y * H); g.stroke();
   }
   for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
@@ -3034,7 +3084,7 @@ function labStageLayout() {
 }
 function labDrawSkeleton(bad = []) {
   const it = lab.item, L = LANDMARKS || {};
-  const pts = L[it.id + S.imageSet] || L[it.id + 'M'];
+  const pts = refPts(it.id);
   const svg = $('labSkel');
   if (!pts || lab.phase === 'learn' || lab.mode === 'live') { svg.innerHTML = ''; return !!pts; }
   const badSet = new Set(bad), sw = 0.008;
