@@ -230,6 +230,67 @@
   .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--paper);
            padding: 8px 14px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; }
+
+  /* ---------- Pose Lab ---------- */
+  .home-foot.two { display: flex; gap: 8px; }
+  .home-foot.two .secondary { flex: 1; padding: 15px 8px; }
+  .home-foot.two .primary { flex: 1.6; }
+  .lab-intro { font-size: 13px; color: var(--muted); line-height: 1.4; margin: 0 0 8px; flex: none; }
+  .lab-list { list-style: none; margin: 0; padding: 0; }
+  .lab-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; cursor: pointer; }
+  .lab-item img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+  .lab-item .names { flex: 1; min-width: 0; }
+  .lab-item .names div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lab-item .sk { font-size: 14px; } .lab-item .en { font-size: 12px; color: var(--muted); }
+  .lab-item input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .lab-item.off { opacity: .5; }
+  .lab-opts { margin: 4px 0 10px; } .lab-opts > .row { padding: 8px 0; } .lab-opts > .row + .row { border-top: 1px solid var(--line); }
+  .lab-sel { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+  .lab-sel button { border: none; background: none; color: var(--accent); font-size: 12px; cursor: pointer; padding: 2px 4px; }
+  #labRun { gap: 8px; }
+  .lab-stage { position: relative; flex: 1 1 auto; min-height: 140px; background: #f6f2e9; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .lab-stage .fig { position: absolute; inset: 0; }
+  .lab-stage .fig img, .lab-stage .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .lab-stage.cam { background: #2b2723; }
+  .lab-stage.cam .fig img { opacity: .55; filter: grayscale(.4) contrast(1.05); }
+  .lab-badge { position: absolute; top: 10px; left: 10px; font-size: 12px; padding: 4px 10px; border-radius: 20px; background: rgba(43,39,35,.85); color: #fff; z-index: 2; }
+  .lab-stage.cam .lab-badge { background: #b3412e; }
+  .lab-badge .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #fff; margin-right: 6px; vertical-align: 1px; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  /* Live camera: during "learn" the picture is big and the camera is a small window (top-right);
+     afterwards the camera is big and the correct picture sits in the small window. */
+  .lab-stage .cam { position: absolute; inset: 0; background: #2b2723; }
+  .lab-stage .cam video, .lab-stage .cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+  .lab-stage.live.learn .cam { inset: 10px 10px auto auto; width: 34%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; border: 2px solid #fff;
+                               box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 3; }
+  .lab-stage.live.learn .cam video, .lab-stage.live.learn .cam canvas { object-fit: cover; }
+  .lab-stage.live:not(.learn) .fig { inset: 10px 10px auto auto; width: 36%; aspect-ratio: 1; background: #f6f2e9; border-radius: 12px; overflow: hidden;
+                                     border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); z-index: 3; }
+  .lab-stage.live:not(.learn) { background: #2b2723; }
+  .lab-stage.live:not(.learn) .lab-badge { display: none; }
+  .lab-stage.live:not(.learn) .cam video, .lab-stage.live:not(.learn) .cam canvas { object-fit: cover; }
+  .lab-score-live { display: none; position: absolute; top: 10px; left: 10px; z-index: 4; min-width: 92px; padding: 8px 12px 6px; text-align: center;
+                    border-radius: 14px; background: rgba(30,27,24,.72); font: 700 60px/1 system-ui, -apple-system, sans-serif;
+                    color: #fff; font-variant-numeric: tabular-nums; }
+  .lab-score-live small { display: block; font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .9; margin-top: 2px; }
+  .lab-score-live.good { color: #7ee08a; } .lab-score-live.mid { color: #ffd27a; } .lab-score-live.bad { color: #ff8a70; }
+  .lab-stage.live:not(.learn) .lab-score-live { display: block; }
+  .lab-names { position: absolute; left: 12px; bottom: 10px; right: 12px; background: rgba(246,242,233,.9); border-radius: 10px; padding: 3px 8px; z-index: 2; }
+  .lab-names .sk { font-family: Georgia, serif; font-size: 21px; line-height: 1.2; }
+  .lab-names .en { color: var(--muted); font-size: 13px; }
+  .lab-text { font-size: 14px; line-height: 1.4; min-height: 3.9em; flex: none; text-align: center; }
+  .lab-text.fix { color: var(--accent); font-weight: 600; }
+  .lab-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; height: 86px;
+               background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 8px 16px; }
+  .lab-panel .st { font-family: Georgia, serif; font-size: 22px; line-height: 1.15; }
+  .lab-panel small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .lab-sum { list-style: none; margin: 0; padding: 0; }
+  .lab-sum li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .lab-sum img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+  .lab-sum .names { flex: 1; min-width: 0; font-size: 14px; }
+  .lab-sum .names small { display: block; font-size: 12px; color: var(--muted); }
+  .lab-score { font-size: 18px; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+  .lab-demo { font-size: 12px; color: var(--accent); background: #fff6f0; border: 1px solid #ecd3c4; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -300,7 +361,7 @@
       </div>
     </div>
 
-    <div class="home-foot"><button class="primary" id="startBtn">Start</button></div>
+    <div class="home-foot two"><button type="button" class="secondary" id="labOpen">◎ Pose Lab</button><button class="primary" id="startBtn">Start</button></div>
   </section>
 
   <!-- ============ SETTINGS ============ -->
@@ -357,6 +418,12 @@
       <div class="group">
         <div class="row"><div><div class="label">Practitioner images</div><div class="hint" id="imgHint">Shown in the pose illustrations</div></div>
           <div class="segmented" data-seg="imageSet"><button type="button" data-val="F">Female</button><button type="button" data-val="M">Male</button></div></div>
+      </div>
+
+      <div class="group-title">Pose Lab</div>
+      <div class="group">
+        <div class="row"><div><div class="label">Tolerance</div><div class="hint" id="labTolHint"></div></div>
+          <div class="segmented" data-seg="labTol"><button type="button" data-val="15">15°</button><button type="button" data-val="5p">5%</button><button type="button" data-val="1p">1%</button></div></div>
       </div>
 
       <div class="group-title">Warm-up</div>
@@ -483,6 +550,67 @@
     <div class="scroll-body"><div class="pose-grid" id="poseGrid"></div></div>
     <div class="flow-foot"><button type="button" class="primary" id="pickerDone">Done</button></div>
   </section>
+  <!-- ============ POSE LAB ============ -->
+  <section class="screen" id="lab">
+    <div class="screen-head">
+      <button type="button" class="icon-btn" id="labBack" aria-label="Back">←</button>
+      <h2 style="margin:0;font-size:22px;flex:1">Pose Lab</h2>
+    </div>
+    <p class="lab-intro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.</p>
+    <div class="cat-chips" id="labCats"></div>
+    <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Beginner</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button></div>
+    <div class="scroll-body">
+      <div class="lab-sel"><span id="labCount"></span><span><button type="button" id="labAll">Select all</button><button type="button" id="labNone">None</button></span></div>
+      <ul class="lab-list" id="labList"></ul>
+      <div class="card lab-opts">
+        <div class="row"><div>Hold for<div class="hint">Breaths once you match the pose. “Pose” uses each pose’s count from Settings</div></div>
+          <div class="stepper"><button type="button" id="labBrMinus" aria-label="Fewer breaths">−</button><output id="labBreaths"></output><button type="button" id="labBrPlus" aria-label="More breaths">+</button></div></div>
+        <div class="row"><div>Use the camera<div class="hint">Place the phone 2–3 m away, sideways to you. Nothing is recorded or sent</div></div>
+          <label class="switch"><input type="checkbox" id="labCamOn"><span class="slider"></span></label></div>
+        <div class="row"><div>Spoken corrections</div>
+          <label class="switch"><input type="checkbox" id="labVoice"><span class="slider"></span></label></div>
+      </div>
+    </div>
+    <div class="flow-foot"><button type="button" class="primary" id="labStart">Start</button></div>
+  </section>
+
+  <section class="screen" id="labRun">
+    <div class="topbar">
+      <button type="button" class="icon-btn" id="labExit" aria-label="End">✕</button>
+      <div class="progress"><div id="labProg"></div></div>
+      <span class="pose-count" id="labPos"></span>
+    </div>
+    <div class="lab-stage" id="labStage">
+      <span class="lab-badge" id="labBadge"></span>
+      <div class="lab-score-live" id="labScore"></div>
+      <div class="cam" id="labCam" hidden><video id="labVideo" playsinline muted autoplay></video><canvas id="labCanvas"></canvas></div>
+      <div class="fig" id="labFig"><img id="labImg" alt=""><svg id="labSkel" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="lab-names"><div class="sk" id="labSk"></div><div class="en" id="labEn"></div></div>
+    </div>
+    <div class="lab-text" id="labText"></div>
+    <div class="lab-panel">
+      <div><div class="st" id="labState"></div><small id="labSub"></small></div>
+      <div class="breath-ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#e7e0d2" stroke-width="6"/>
+        <circle id="labArc" cx="40" cy="40" r="34" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 40 40)"/></svg>
+        <div class="count"><b id="labNum"></b><span id="labNumLbl"></span></div></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="labPrev">‹ Picture</button>
+      <button type="button" class="main" id="labMain">I'm ready</button>
+      <button type="button" id="labSkip">Skip ›</button>
+    </div>
+  </section>
+
+  <section class="screen" id="labDone">
+    <div class="screen-head"><h2 style="margin:0;font-size:22px;flex:1">Pose Lab summary</h2></div>
+    <div class="scroll-body">
+      <div class="lab-demo" id="labDemoNote">Demo: the camera isn’t connected yet, so these scores and corrections are made up to show how the summary will look.</div>
+      <p class="hint" id="labDoneMeta" style="margin:0 0 6px"></p>
+      <ul class="lab-sum" id="labSum"></ul>
+    </div>
+    <div class="flow-foot"><button type="button" class="secondary" id="labAgain">Practise again</button><button type="button" class="primary" id="labHome">Home</button></div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -1328,7 +1456,7 @@ const DEFAULTS = {
   sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: false,
   cueStyle: 'off', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
   breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
-  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true
+  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true, labTol: '15'
 };
 const STORE = 'ashtangaCues.settings.v2';
 // Storage can be missing or throw (e.g. inside a sandboxed frame): fall back to defaults.
@@ -1432,6 +1560,8 @@ function updateSeqMeta() {
 // Pages inside a sandboxed frame (e.g. a claude.ai link) may be refused the mic or wake lock.
 const policy = document.permissionsPolicy || document.featurePolicy;
 const allows = f => { try { return !policy || policy.allowsFeature(f); } catch (e) { return true; } };
+// Features switched off for now (the user asked 2026-12-10). Set to true to bring them back.
+const FEATURES = { share: false, myBreath: false };
 const MIC_ALLOWED = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && allows('microphone');
 
 /* Keep the screen on: the Wake Lock API where allowed, otherwise a tiny muted looping video
@@ -1477,13 +1607,17 @@ function syncSetup() {
   $('cueHint').textContent = CUE_HINTS[S.cueStyle];
   $('cueVolRow').hidden = S.cueStyle === 'off' || S.cueStyle === 'words';
   $('breathSecs').textContent = S.breathSecs.toFixed(1) + ' s';
+  $('labTolHint').textContent = { '15': 'Relaxed: each joint may be 15° off the picture',
+    '5p': 'Firm: each joint within 5% (about 9°) of the picture', '1p': 'Exact: within 1% (about 2°). Hard; needs good light and a steady phone' }[S.labTol] || '';
   $('modeHint').textContent = S.mode === 'auto' ? 'Moves on with your breathing pace' : 'Tap Next whenever you are ready';
-  if (!MIC_ALLOWED && S.source === 'mic') S.source = 'timer';
+  const micOk = MIC_ALLOWED && FEATURES.myBreath;
+  if (!micOk && S.source === 'mic') S.source = 'timer';
   const micBtn = document.querySelector('[data-seg="source"] [data-val="mic"]');
-  micBtn.disabled = !MIC_ALLOWED;
-  micBtn.title = MIC_ALLOWED ? '' : 'The microphone is blocked on this page';
+  micBtn.disabled = !micOk;
+  micBtn.title = !FEATURES.myBreath ? 'Coming soon' : MIC_ALLOWED ? '' : 'The microphone is blocked on this page';
   const mic = S.source === 'mic';
-  $('sourceHint').textContent = !MIC_ALLOWED ? 'Paces breaths at a fixed tempo · mic not available on this link' : mic
+  $('sourceHint').textContent = !FEATURES.myBreath ? 'Paces breaths at a fixed tempo · My breath is coming soon'
+    : !MIC_ALLOWED ? 'Paces breaths at a fixed tempo · mic not available on this link' : mic
     ? 'Listens for your breath and moves on when you do'
     : 'Paces breaths at a fixed tempo';
   $('micSensRow').hidden = !mic; $('micTestRow').hidden = !mic;
@@ -1493,6 +1627,7 @@ function syncSetup() {
   const custom = S.style === 'custom', has = custom && !!(SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow);
   $('flowActions').hidden = !custom;
   ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; });
+  if (!FEATURES.share) { $('flowShare').disabled = true; $('flowShare').title = 'Coming soon'; }
   updateSeqMeta();
 }
 
@@ -2423,6 +2558,529 @@ $('importYes').addEventListener('click', () => {
 });
 $('importNo').addEventListener('click', () => { incoming = null; $('importCard').hidden = true; clearHash(); });
 window.addEventListener('hashchange', () => { const f = parseFlowLink(location.hash); if (f) { incoming = f; showImport(); show('setup'); } });
+
+/* ---------------- Pose Lab ----------------
+   One pose at a time: picture + spoken guidance, then the camera view with corrections,
+   then a hold of N breaths, then the next pose. The camera and pose detection are a DEMO for now:
+   the "camera" shows the pose picture with its skeleton (landmarks.json, detected from our own images)
+   and plays made-up corrections taken from the pose's guidance. */
+const LAB_KEY = 'ashtangaCues.lab.v1';
+const LAB = Object.assign({ cat: 'standing', lvl: 0, breaths: 0, voice: true, camera: true, off: [] }, (() => { try { return JSON.parse(localStorage.getItem(LAB_KEY)) || {}; } catch (e) { return {}; } })());
+if (!LAB.v2) { LAB.breaths = 0; LAB.v2 = 1; }   // 0 = each pose's own breath count (Settings → Breaths per pose)
+const labN = id => LAB.breaths || (CATALOG[id] && CATALOG[id].hold) || 5;
+const labSave = () => { try { localStorage.setItem(LAB_KEY, JSON.stringify(LAB)); } catch (e) { /* private mode */ } };
+const LAB_CATS = CATS.filter(([k]) => k !== 'flow' && k !== 'rest');
+// landmarks.json: { "0100M": [[x,y,visibility] x 17] } in this order:
+// nose, L/R shoulder, L/R elbow, L/R wrist, L/R hip, L/R knee, L/R ankle, L/R heel, L/R toe
+let LANDMARKS = null;
+const loadLandmarks = () => LANDMARKS ? Promise.resolve(LANDMARKS)
+  : fetch('landmarks.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (LANDMARKS = j));
+const SKEL = [[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12],[11,13],[13,15],[11,15],[12,14],[14,16],[12,16]];
+const JOINTS = { knee: [9, 10], hip: [7, 8], elbow: [3, 4], shoulder: [1, 2], ankle: [11, 12], wrist: [5, 6] };
+const JOINT_WORDS = [[/knee|shin/, 'knee'], [/hip|pelvis|sit bone|seat/, 'hip'], [/arm|elbow|hand|palm|finger/, 'elbow'], [/shoulder|chest|spine|back|torso|neck/, 'shoulder'], [/foot|feet|heel|toe|leg|ankle/, 'ankle']];
+
+function labItems() {
+  return Object.values(CATALOG).sort((a, b) => a.id.localeCompare(b.id)).filter(c => {
+    const m = META[c.id];
+    return m && m.cats.includes(LAB.cat) && (!LAB.lvl || m.lvl === LAB.lvl);
+  });
+}
+function openLab() {
+  $('labCats').innerHTML = LAB_CATS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === LAB.cat ? 'on' : ''}">${l}</button>`).join('');
+  [...$('labLvl').children].forEach(b => b.classList.toggle('on', +b.dataset.val === LAB.lvl));
+  $('labVoice').checked = LAB.voice; $('labCamOn').checked = LAB.camera;
+  renderLab(); show('lab');
+  const on = $('labCats').querySelector('.on'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* old browsers */ }
+  loadLandmarks();
+}
+function renderLab() {
+  const items = labItems(), off = new Set(LAB.off);
+  $('labList').innerHTML = items.length ? items.map(c => {
+    const m = META[c.id];
+    return `<li class="lab-item${off.has(c.id) ? ' off' : ''}" data-id="${c.id}">${imgTag(c)}
+      <div class="names"><div class="sk">${esc(c.sanskrit)}</div><div class="en">${esc(c.english)}${m.sided ? ' · both sides' : ''}<span class="lvl lvl${m.lvl}">${LVL_NAME[m.lvl]}</span></div></div>
+      <input type="checkbox" aria-label="Include ${esc(c.english)}"${off.has(c.id) ? '' : ' checked'}></li>`;
+  }).join('') : '<div class="picker-empty">No poses in this category at this level.</div>';
+  const n = items.filter(c => !off.has(c.id)).length;
+  $('labCount').textContent = `${n} of ${items.length} poses selected`;
+  $('labBreaths').textContent = LAB.breaths || 'Pose';
+  $('labStart').disabled = !n;
+  $('labStart').textContent = n ? `Start · ${n} ${n === 1 ? 'pose' : 'poses'}` : 'Choose at least one pose';
+}
+$('labOpen').addEventListener('click', openLab);
+$('labBack').addEventListener('click', () => show('setup'));
+$('labCats').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cat]'); if (!b) return;
+  LAB.cat = b.dataset.cat; labSave();
+  [...$('labCats').children].forEach(x => x.classList.toggle('on', x === b));
+  try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (err) { /* old browsers */ }
+  renderLab(); $('labList').parentElement.scrollTop = 0;
+});
+$('labLvl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  LAB.lvl = +b.dataset.val; labSave();
+  [...$('labLvl').children].forEach(x => x.classList.toggle('on', x === b));
+  renderLab();
+});
+$('labList').addEventListener('click', e => {
+  const li = e.target.closest('.lab-item'); if (!li) return;
+  const id = li.dataset.id, off = new Set(LAB.off);
+  off.has(id) ? off.delete(id) : off.add(id);
+  LAB.off = [...off]; labSave(); renderLab();
+});
+$('labAll').addEventListener('click', () => { const ids = new Set(labItems().map(c => c.id)); LAB.off = LAB.off.filter(id => !ids.has(id)); labSave(); renderLab(); });
+$('labNone').addEventListener('click', () => { LAB.off = [...new Set([...LAB.off, ...labItems().map(c => c.id)])]; labSave(); renderLab(); });
+$('labBrMinus').addEventListener('click', () => { LAB.breaths = LAB.breaths <= 2 ? 0 : LAB.breaths - 1; labSave(); renderLab(); });
+$('labBrPlus').addEventListener('click', () => { LAB.breaths = LAB.breaths ? Math.min(15, LAB.breaths + 1) : 2; labSave(); renderLab(); });
+$('labVoice').addEventListener('change', () => { LAB.voice = $('labVoice').checked; labSave(); });
+$('labCamOn').addEventListener('change', () => { LAB.camera = $('labCamOn').checked; labSave(); });
+
+/* ----- Running a Pose Lab session ----- */
+// Two modes: 'live' (front camera + MediaPipe pose detection, all on the phone) and 'demo' (no camera:
+// the picture with its skeleton and made-up corrections). Live is hands-free: raise one hand to start a pose.
+const lab = { queue: [], i: 0, phase: '', t: 0, paused: false, timer: null, results: [], item: null, started: 0, mode: 'demo', L: {} };
+const ARC = 213.6;
+function labSpeak(text, onEnd) {
+  if (!synth || !text) { if (onEnd) setTimeout(onEnd, 400); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
+  u.rate = S.rate; u.volume = S.voiceVol; u.pitch = S.pitch;
+  let done = false; const fin = () => { if (!done) { done = true; if (onEnd) onEnd(); } };
+  u.onend = fin; u.onerror = fin;
+  setTimeout(fin, 1500 + text.length * 90);   // some browsers never fire onend
+  synth.speak(u);
+}
+
+/* --- Camera + MediaPipe (loaded only when Pose Lab starts with the camera on) --- */
+const MP_VER = '0.10.14';
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
+const cam = { stream: null, lmk: null, raf: 0, lastVT: -1, W: 0, H: 0 };
+async function labStartCamera() {
+  const video = $('labVideo');
+  const stream = window.__labStream ||   // test hook: a MediaStream to use instead of the camera
+    await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  cam.stream = stream; video.muted = true; video.playsInline = true; video.srcObject = stream;
+  await video.play();
+  if (!cam.lmk) {
+    const { PoseLandmarker, FilesetResolver } = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`);
+    const vision = await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+    const opts = d => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate: d }, runningMode: 'VIDEO', numPoses: 1,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { cam.lmk = await PoseLandmarker.createFromOptions(vision, opts('GPU')); }
+    catch (e) { cam.lmk = await PoseLandmarker.createFromOptions(vision, opts('CPU')); }
+  }
+  cam.lastVT = -1; lab.L = {};
+  cancelAnimationFrame(cam.raf); cam.raf = requestAnimationFrame(labFrame);
+}
+function labStopCamera() {
+  cancelAnimationFrame(cam.raf); cam.raf = 0;
+  if (cam.stream && cam.stream !== window.__labStream) cam.stream.getTracks().forEach(t => t.stop());
+  cam.stream = null; $('labVideo').srcObject = null; lab.L = {};
+  const c = $('labCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
+}
+function labFrame() {
+  cam.raf = requestAnimationFrame(labFrame);
+  const v = $('labVideo');
+  if (!cam.lmk || v.readyState < 2 || v.currentTime === cam.lastVT || !v.videoWidth) return;
+  cam.lastVT = v.currentTime;
+  let res; try { res = cam.lmk.detectForVideo(v, performance.now()); } catch (e) { return; }
+  const lm = (res.landmarks && res.landmarks[0]) || null;
+  cam.W = v.videoWidth; cam.H = v.videoHeight;
+  labAnalyse(lm, cam.W / cam.H);
+  labDrawLive(lm, cam.W, cam.H);
+}
+
+/* --- Comparing the live body with the reference picture ---
+   Both skeletons become joint angles (2D, as the camera sees them); each angle is compared with the
+   picture's, within a tolerance. Left/right are tried both ways, so the side the camera sees doesn't matter. */
+const LV = 0.5;                              // visibility needed to trust a point
+const KI = { 0: 0, 11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 16: 6, 23: 7, 24: 8, 25: 9, 26: 10, 27: 11, 28: 12, 29: 13, 30: 14, 31: 15, 32: 16 };
+const FEAT = [['knee', 'L', [23, 25, 27]], ['knee', 'R', [24, 26, 28]], ['hip', 'L', [11, 23, 25]], ['hip', 'R', [12, 24, 26]],
+  ['elbow', 'L', [11, 13, 15]], ['elbow', 'R', [12, 14, 16]], ['arm', 'L', [23, 11, 13]], ['arm', 'R', [24, 12, 14]]];
+const FW = { knee: 1.5, hip: 1.5, elbow: 0.5, arm: 1, torso: 2, spread: 1 };
+const MID = { kneeL: 25, kneeR: 26, hipL: 23, hipR: 24, elbowL: 13, elbowR: 14, armL: 11, armR: 12 };
+const GOT_IT = 0.95, GOT_IT_SECS = 2, HOLD_MIN = 0.85;   // "got it" = match ≥95 for 2 s; the breath count pauses below 85
+// Free margin per joint, from Settings → Pose Lab → Tolerance: 15°, or 5% / 1% of a half turn (180°)
+const labTol = () => ({ '5p': 9, '1p': 1.8 })[S.labTol] || 15;
+const FALL = 35;                 // degrees: free tolerance, then the score falls to 0 over FALL more
+function angle2(A, B, C, asp) {
+  const u = [(A.x - B.x) * asp, A.y - B.y], w = [(C.x - B.x) * asp, C.y - B.y];
+  const d = Math.hypot(u[0], u[1]) * Math.hypot(w[0], w[1]);
+  return d ? Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / d))) * 180 / Math.PI : null;
+}
+function featuresOf(P, asp) {
+  const f = {}, ok = (...ids) => ids.every(i => P(i) && P(i).v >= LV);
+  for (const [k, s, [a, b, c]] of FEAT) if (ok(a, b, c)) { const v = angle2(P(a), P(b), P(c), asp); if (v != null) f[k + s] = v; }
+  if (ok(11, 12, 23, 24)) {
+    const hx = (P(23).x + P(24).x) / 2 * asp, hy = (P(23).y + P(24).y) / 2, sx = (P(11).x + P(12).x) / 2 * asp, sy = (P(11).y + P(12).y) / 2;
+    f.torso = Math.acos(Math.max(-1, Math.min(1, (hy - sy) / (Math.hypot(sx - hx, sy - hy) || 1)))) * 180 / Math.PI;   // 0 upright, 90 flat, 180 upside down
+  }
+  if (ok(23, 24, 25, 26)) {
+    const u = [(P(25).x - P(23).x) * asp, P(25).y - P(23).y], w = [(P(26).x - P(24).x) * asp, P(26).y - P(24).y];
+    const d = Math.hypot(...u) * Math.hypot(...w);
+    if (d) f.spread = Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / d))) * 180 / Math.PI;
+  }
+  return f;
+}
+function refFeatures(id) {
+  const L = LANDMARKS || {}, pts = L[id + S.imageSet] || L[id + 'M'];
+  if (!pts) return null;
+  return featuresOf(i => { const k = KI[i]; if (k == null) return null; const p = pts[k]; return { x: p[0], y: p[1], v: p[2] }; }, 1);
+}
+const swapSide = k => /L$/.test(k) ? k.slice(0, -1) + 'R' : /R$/.test(k) ? k.slice(0, -1) + 'L' : k;
+function comparePose(live, ref) {
+  let best = null; const TOL = labTol();
+  for (const swap of [false, true]) {
+    let wS = 0, wT = 0, wRef = 0; const rows = [];
+    for (const rk of Object.keys(ref)) {
+      const kind = rk.replace(/[LR]$/, ''), w = FW[kind]; wRef += w;
+      const lk = swap ? swapSide(rk) : rk;
+      if (live[lk] == null) continue;
+      const d = live[lk] - ref[rk];
+      const s = Math.max(0, 1 - Math.max(0, Math.abs(d) - TOL) / FALL);
+      wS += w * s; wT += w;
+      rows.push({ key: lk, kind, side: /L$/.test(lk) ? 'left' : /R$/.test(lk) ? 'right' : '', d, s, w, ref: ref[rk] });
+    }
+    const coverage = wRef ? wT / wRef : 0;
+    const score = wT ? (wS / wT) * Math.min(1, coverage / 0.7) : 0;
+    if (!best || score > best.score) best = { score, coverage, rows };
+  }
+  return best;
+}
+function cueFor(r) {
+  const s = r.side, more = r.d > 0;
+  switch (r.kind) {
+    case 'knee': return more ? `Bend the ${s} knee more` : `Straighten the ${s} leg`;
+    case 'elbow': return more ? `Bend the ${s} elbow more` : `Straighten the ${s} arm`;
+    case 'arm': return more ? `Lower the ${s} arm a little` : `Lift the ${s} arm higher`;
+    case 'hip': return more ? `Fold deeper at the ${s} hip` : `Open the ${s} hip, lengthen the leg away`;
+    case 'torso': return r.ref > 130 ? (more ? 'Stack the legs over the hips' : 'Come further up into the inversion')
+      : more ? 'Lift the chest a little' : 'Fold the torso further forward';
+    case 'spread': return more ? 'Bring the legs a little closer together' : 'Take the legs wider apart';
+  }
+  return '';
+}
+function labAnalyse(lm, asp) {
+  const L = lab.L, now = performance.now();
+  L.at = now;
+  if (!lm) { L.body = false; L.handSince = 0; L.cmp = null; return; }
+  L.body = true;
+  const vis = i => lm[i].visibility ?? 1;
+  const inF = i => vis(i) >= LV && lm[i].x > 0.01 && lm[i].x < 0.99 && lm[i].y > 0.01 && lm[i].y < 0.99;
+  L.frameOk = inF(0) && (inF(27) || inF(28)) && (inF(23) || inF(24));
+  L.feetOut = !(inF(27) || inF(28)); L.headOut = !inF(0);
+  // "Ready" gesture: one hand clearly above the head while the other stays below the shoulders
+  // (so poses with both arms overhead don't trigger it).
+  const up = (w, o, os) => vis(w) >= LV && vis(0) >= LV && lm[w].y < lm[0].y - 0.03 && (vis(o) < LV || lm[o].y > lm[os].y);
+  const hand = up(15, 16, 12) || up(16, 15, 11);
+  L.handSince = hand ? (L.handSince || now) : 0;
+  if (lab.refFeat) {
+    const c = comparePose(featuresOf(i => ({ x: lm[i].x, y: lm[i].y, v: vis(i) }), asp), lab.refFeat);
+    L.score = L.score == null ? c.score : L.score * 0.75 + c.score * 0.25;
+    L.cmp = c;
+  }
+}
+const LIVE_CONN = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
+const MARK_COL = { bad: '#ff5a3c', warn: '#ffd27a', good: '#5cc98a' };
+function labDrawLive(lm, W, H) {
+  const c = $('labCanvas');
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); g.clearRect(0, 0, W, H);
+  if (!lm) return;
+  const marks = {}, cmp = lab.L.cmp;
+  if (cmp && lab.phase !== 'learn') for (const r of cmp.rows) {
+    const st = r.s < 0.5 ? 'bad' : r.s < 0.85 ? 'warn' : 'good';
+    const ids = r.kind === 'torso' ? [11, 12, 23, 24] : r.kind === 'spread' ? [23, 24] : [MID[r.key]];
+    for (const i of ids) if (marks[i] !== 'bad' && !(marks[i] === 'warn' && st === 'good')) marks[i] = st;
+  }
+  const lw = Math.max(3, W / 200), vis = i => (lm[i].visibility ?? 1) >= LV;
+  g.lineCap = 'round';
+  for (const [a, b] of LIVE_CONN) {
+    if (!vis(a) || !vis(b)) continue;
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = lw;
+    g.beginPath(); g.moveTo(lm[a].x * W, lm[a].y * H); g.lineTo(lm[b].x * W, lm[b].y * H); g.stroke();
+  }
+  for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
+    if (!vis(i)) continue;
+    const m = marks[i];
+    g.beginPath(); g.arc(lm[i].x * W, lm[i].y * H, m ? lw * 2.4 : lw * 1.4, 0, Math.PI * 2);
+    g.fillStyle = m ? MARK_COL[m] : '#e8f7ea'; g.fill();
+    g.lineWidth = lw / 2; g.strokeStyle = '#2b2723'; g.stroke();
+  }
+}
+
+/* --- Session flow --- */
+async function startLab() {
+  const off = new Set(LAB.off);
+  lab.queue = labItems().filter(c => !off.has(c.id)).flatMap(c => META[c.id].sided ? [{ id: c.id, side: 'R' }, { id: c.id, side: 'L' }] : [{ id: c.id, side: '' }]);
+  if (!lab.queue.length) return;
+  if (synth) { synth.cancel(); synth.speak(new SpeechSynthesisUtterance(' ')); }   // unlocks speech on iPhone (needs the tap)
+  lab.results = []; lab.i = 0; lab.paused = false; lab.started = Date.now(); lab.phase = 'starting';
+  lab.item = lab.queue[0]; labShowFigure(); labDrawSkeleton();
+  $('labStage').className = 'lab-stage'; $('labCam').hidden = true;
+  $('labBadge').textContent = LAB.camera ? 'Starting the camera…' : 'Demo';
+  $('labText').className = 'lab-text'; $('labText').textContent = LAB.camera ? 'Allow the camera when asked. Pose detection runs on this phone; no video leaves it.' : '';
+  $('labState').textContent = 'Getting ready'; $('labSub').textContent = ''; labSetRing(0, '', '');
+  show('labRun');
+  if (typeof wakeOn === 'function') wakeOn();
+  lab.mode = 'demo';
+  await loadLandmarks();
+  if (LAB.camera) {
+    try { await labStartCamera(); lab.mode = 'live'; }
+    catch (e) { console.warn('Pose Lab camera', e); labStopCamera(); toast('Camera not available — showing the demo instead'); }
+  }
+  if (!$('labRun').classList.contains('active')) { labStopCamera(); return; }   // left while the camera was starting
+  clearInterval(lab.timer); lab.timer = setInterval(labTick, 100);
+  labLearn();
+}
+function labCorrections(info) {
+  const parts = (info.guidance || '').split(/(?<=[.!?])\s+/).map(s => s.trim().replace(/\.$/, '')).filter(s => s && !/^gaze/i.test(s));
+  const picks = parts.slice(0, 2).length ? parts.slice(0, 2) : ['Lengthen through the spine'];
+  return picks.map(text => {
+    const hit = JOINT_WORDS.find(([re]) => re.test(text.toLowerCase()));
+    return { text, joints: JOINTS[hit ? hit[1] : 'shoulder'] };
+  });
+}
+function labShowFigure() {
+  const it = lab.item, info = CATALOG[it.id];
+  $('labImg').src = imgSrc(info); $('labImg').dataset.fallback = maleSrc(info);
+  $('labFig').classList.toggle('flip', it.side === 'L');
+  $('labSk').textContent = info.sanskrit;
+  $('labEn').textContent = info.english + (it.side ? ` · ${sideWord(it.side)}` : '');
+  $('labPos').textContent = `${lab.i + 1} / ${lab.queue.length}`;
+  $('labProg').style.width = `${100 * lab.i / lab.queue.length}%`;
+}
+function labStageLayout() {
+  const st = $('labStage'), live = lab.mode === 'live';
+  st.classList.toggle('live', live);
+  st.classList.toggle('learn', lab.phase === 'learn');
+  st.classList.toggle('cam', !live && lab.phase !== 'learn');
+  $('labCam').hidden = !live;
+}
+function labDrawSkeleton(bad = []) {
+  const it = lab.item, L = LANDMARKS || {};
+  const pts = L[it.id + S.imageSet] || L[it.id + 'M'];
+  const svg = $('labSkel');
+  if (!pts || lab.phase === 'learn' || lab.mode === 'live') { svg.innerHTML = ''; return !!pts; }
+  const badSet = new Set(bad), sw = 0.008;
+  const col = i => badSet.has(i) ? '#ff5a3c' : lab.phase === 'adjust' ? '#ffd27a' : '#7ee08a';
+  const seen = i => pts[i][2] >= 0.3;
+  svg.innerHTML = SKEL.map(([a, b]) => seen(a) && seen(b)
+      ? `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="${badSet.has(a) || badSet.has(b) ? '#ff5a3c' : '#e8f7ea'}" stroke-width="${sw}" stroke-linecap="round" opacity=".9"/>` : '').join('')
+    + pts.map((p, i) => i === 0 || !seen(i) ? '' : `<circle cx="${p[0]}" cy="${p[1]}" r="${badSet.has(i) ? 0.017 : 0.011}" fill="${col(i)}" stroke="#2b2723" stroke-width="0.003"/>`).join('');
+  return true;
+}
+function labSetRing(frac, num, lbl) {
+  $('labArc').setAttribute('stroke-dashoffset', String(ARC * (1 - Math.max(0, Math.min(1, frac)))));
+  $('labNum').textContent = num; $('labNumLbl').textContent = lbl;
+}
+function labLearn() {
+  lab.item = lab.queue[lab.i];
+  const it = lab.item, info = CATALOG[it.id], live = lab.mode === 'live';
+  lab.phase = 'learn'; lab.t = 0; lab.ready = false; lab.readyT = 0; lab.lastSpoke = -99; lab.spokenAt = {};
+  lab.refFeat = refFeatures(it.id);
+  lab.L.score = null; lab.L.handSince = 0;
+  lab.cur = { id: it.id, side: it.side, fixes: labCorrections(info), start: 0, score: 0, best: 0, holdSum: 0, holdN: 0, cues: {}, reached: false };
+  labStageLayout();
+  $('labBadge').innerHTML = live ? '<span class="dot"></span>Camera · learn the pose' : 'Learn the pose';
+  labShowFigure(); labDrawSkeleton();
+  $('labText').className = 'lab-text'; $('labText').textContent = info.guidance;
+  $('labState').textContent = 'Learn';
+  $('labSub').textContent = live ? 'Raise one hand when you’re ready ✋' : 'Listen, then get into the pose';
+  labSetRing(0, live ? '✋' : '', '');
+  $('labMain').textContent = 'I’m ready'; $('labPrev').textContent = 'Hear again'; $('labPrev').disabled = false;
+  const side = it.side ? ` ${sideWord(it.side)}.` : '';
+  const end = live ? 'When you are ready, raise one hand.' : 'When you are ready, get into the pose.';
+  synth && synth.cancel();
+  labSpeak(`${skPose(info)}. ${info.english}.${side} ${info.guidance} ${end}`, () => { if (lab.phase === 'learn' && lab.item === it) lab.ready = true; });
+}
+function labCamera() {
+  lab.phase = 'adjust'; lab.t = 0; lab.fixShown = -1; lab.goodFor = 0; lab.cueKey = ''; lab.cueSince = 0;
+  lab.cur.start = Date.now();
+  labStageLayout();
+  const live = lab.mode === 'live';
+  $('labBadge').innerHTML = live ? '<span class="dot"></span>Camera' : '<span class="dot"></span>Camera · demo';
+  $('labText').className = 'lab-text'; $('labText').textContent = live ? 'Get into the pose. The picture in the corner shows how it should look.' : 'Finding you…';
+  $('labState').textContent = 'Adjust'; $('labSub').textContent = live ? 'Match the picture' : 'Corrections appear as you move';
+  $('labMain').textContent = 'Pause'; $('labPrev').textContent = '‹ Picture';
+  if (live) { synth && synth.cancel(); labSpeak('Get into the pose.'); return; }
+  const has = labDrawSkeleton(lab.cur.fixes.flatMap(f => f.joints));
+  if (!has) $('labText').textContent = 'No skeleton for this picture yet (demo)';
+}
+function labHold() {
+  lab.phase = 'hold'; lab.t = 0; lab.breath = 0; lab.holdT = 0; lab.awayT = 0;
+  lab.cur.reached = true; lab.cur.reachSecs = (Date.now() - lab.cur.start) / 1000;
+  $('labText').className = 'lab-text'; $('labText').textContent = 'Looks good. Stay here and breathe.';
+  $('labState').textContent = 'Hold'; $('labSub').textContent = `${labN(lab.cur.id)} breaths`;
+  labDrawSkeleton([]);
+  const n = labN(lab.cur.id);
+  synth && synth.cancel(); labSpeak(`Got it. Hold for ${EN_NUM[n] || n} breaths.`);
+}
+function labFinishPose(skipped) {
+  const c = lab.cur;
+  const top = Object.entries(c.cues || {}).sort((a, b) => b[1] - a[1])[0];
+  const score = skipped ? 0 : lab.mode === 'live' ? Math.round(100 * (c.holdN ? c.holdSum / c.holdN : c.best)) : c.score;
+  lab.results.push({ id: c.id, side: c.side, skipped, reached: c.reached || lab.mode !== 'live',
+    secs: c.reachSecs != null ? c.reachSecs : c.start ? (Date.now() - c.start) / 1000 : 0, score,
+    fix: lab.mode === 'live' ? (top ? top[0] : '') : (c.fixes[0] && c.fixes[0].text) });
+  if (lab.i + 1 >= lab.queue.length) return labEnd();
+  lab.i++; labLearn();
+}
+function labSayCue(text, gap = 6) {
+  if (!LAB.voice || !text) return;
+  if (lab.clock - lab.lastSpoke < gap || lab.clock - (lab.spokenAt[text] || -99) < 12) return;
+  if (synth && synth.speaking) return;
+  lab.lastSpoke = lab.clock; lab.spokenAt[text] = lab.clock;
+  labSpeak(text);
+}
+function labTick() {
+  if (!$('labRun').classList.contains('active') || lab.paused) return;
+  lab.t += 0.1; lab.clock = (lab.clock || 0) + 0.1;
+  return lab.mode === 'live' ? labTickLive() : labTickDemo();
+}
+function labTickLive() {
+  const c = lab.cur, L = lab.L, now = performance.now();
+  const fresh = L.at && now - L.at < 1500;
+  if (lab.phase === 'learn') {
+    if (!fresh || !L.body) $('labSub').textContent = 'Step into view, 2–3 m away, then raise one hand';
+    else if (!L.frameOk) $('labSub').textContent = L.feetOut ? 'Step back so your feet are in view' : 'Move so your whole body is in view';
+    else $('labSub').textContent = 'Raise one hand when you’re ready ✋';
+    const held = L.handSince ? (now - L.handSince) / 1000 : 0;
+    labSetRing(Math.min(1, held / 0.8), '✋', held ? 'hold it' : '');
+    if (lab.t > 1.5 && held >= 0.8) { L.handSince = 0; labCamera(); }
+    return;
+  }
+  const score = L.score == null ? 0 : L.score;
+  const pct = Math.round(score * 100), sEl = $('labScore');
+  if (!lab.refFeat) { sEl.className = 'lab-score-live'; sEl.innerHTML = ''; }
+  else if (!fresh || !L.body) { sEl.className = 'lab-score-live'; sEl.innerHTML = '–<small>match</small>'; }
+  else { sEl.className = 'lab-score-live ' + (score >= GOT_IT ? 'good' : pct >= 75 ? 'mid' : 'bad'); sEl.innerHTML = `${pct}<small>match</small>`; }
+  // Body visible and fully in the frame?
+  let problem = '';
+  if (!fresh || !L.body) problem = 'Step into view, 2–3 m from the phone';
+  else if (!L.frameOk) problem = L.feetOut ? 'Step back so your feet are in the picture' : L.headOut ? 'Step back so your head is in the picture' : 'Move so your whole body is in the picture';
+  if (lab.phase === 'adjust') {
+    c.best = Math.max(c.best, score);
+    labSetRing(score, lab.refFeat ? Math.round(score * 100) : '–', 'match');
+    if (problem) {
+      lab.goodFor = 0;
+      $('labText').className = 'lab-text fix'; $('labText').textContent = problem;
+      labSayCue(problem, 10);
+    } else if (!lab.refFeat) {
+      // No reference skeleton for this picture: just follow along, hold once you're steady in view.
+      $('labText').className = 'lab-text'; $('labText').textContent = 'Get into the pose like the picture.';
+      lab.goodFor += 0.1; if (lab.goodFor >= 6) return labHold();
+    } else {
+      const worst = (L.cmp ? L.cmp.rows : []).filter(r => r.s < 0.9).sort((a, b) => (a.s - b.s) || (b.w - a.w))[0];
+      const cue = worst ? cueFor(worst) : '';
+      if (cue !== lab.cueKey) { lab.cueKey = cue; lab.cueSince = lab.clock; }
+      if (cue && lab.clock - lab.cueSince >= 1.5) {
+        $('labText').className = 'lab-text fix'; $('labText').textContent = cue;
+        if (!(lab.clock - lab.lastSpoke < 6 || lab.clock - (lab.spokenAt[cue] || -99) < 12)) c.cues[cue] = (c.cues[cue] || 0) + 1;
+        labSayCue(cue);
+      } else if (!cue) { $('labText').className = 'lab-text'; $('labText').textContent = score >= GOT_IT ? 'That’s it. Keep it steady…' : 'Almost. Match the picture.'; }
+      lab.goodFor = score >= GOT_IT ? lab.goodFor + 0.1 : 0;
+      if (lab.goodFor >= GOT_IT_SECS) return labHold();
+    }
+    if (lab.t >= 75) { labSpeak('Let’s move on to the next pose.'); return labFinishPose(false); }
+    return;
+  }
+  if (lab.phase === 'hold') {
+    const per = S.breathSecs, n = labN(lab.cur.id);
+    const inPose = !problem && (!lab.refFeat || score >= HOLD_MIN);
+    if (inPose) { lab.holdT += 0.1; lab.awayT = 0; c.holdSum += score; c.holdN++; } else lab.awayT += 0.1;
+    const b = Math.floor(lab.holdT / per);
+    labSetRing(lab.holdT / (per * n), Math.max(0, n - b), 'breaths left');
+    $('labSub').textContent = inPose ? `Breath ${Math.min(n, b + 1)} of ${n}` : 'Paused: come back into the pose';
+    if (!inPose && lab.awayT > 1) {
+      const worst = (L.cmp ? L.cmp.rows : []).filter(r => r.s < 0.9).sort((a, b) => a.s - b.s)[0];
+      const msg = problem || (worst ? cueFor(worst) : 'Come back into the pose');
+      $('labText').className = 'lab-text fix'; $('labText').textContent = msg;
+      labSayCue(msg, 8);
+    } else if (inPose) { $('labText').className = 'lab-text'; $('labText').textContent = 'Looks good. Stay here and breathe.'; }
+    if (b > lab.breath && b <= n) { lab.breath = b; if (b < n) say(countWord(b), { soft: true }); }
+    if (lab.holdT >= per * n) labWell();
+    return;
+  }
+  if (lab.phase === 'well' && lab.t >= 2.5) labFinishPose(false);
+}
+function labWell() {
+  lab.phase = 'well'; lab.t = 0;
+  $('labState').textContent = 'Well done'; $('labSub').textContent = lab.i + 1 < lab.queue.length ? 'Next pose coming' : 'Last pose';
+  $('labText').className = 'lab-text'; $('labText').textContent = 'Release the pose.';
+  synth && synth.cancel(); labSpeak('Well done. Release.');
+}
+function labTickDemo() {
+  const c = lab.cur;
+  if (lab.phase === 'learn') {
+    if (lab.ready) { lab.readyT += 0.1; if (lab.readyT >= 4) { lab.readyT = 0; labCamera(); } } else lab.readyT = 0;
+    return;
+  }
+  if (lab.phase === 'adjust') {
+    // Demo timeline: one correction at ~1.5 s, a second at ~6 s, "correct" at ~10.5 s.
+    const T = c.fixes.length > 1 ? 10.5 : 6.5;
+    const k = lab.t < 1.5 ? -1 : lab.t < 6 || c.fixes.length < 2 ? 0 : 1;
+    if (k !== lab.fixShown && k >= 0) {
+      lab.fixShown = k; const f = c.fixes[k];
+      $('labText').className = 'lab-text fix'; $('labText').textContent = f.text;
+      labDrawSkeleton(c.fixes.slice(k).flatMap(x => x.joints));
+      if (LAB.voice) { synth && synth.cancel(); labSpeak(f.text); }
+    }
+    c.score = Math.round(40 + 52 * Math.min(1, lab.t / T));
+    labSetRing(c.score / 100, c.score, 'score');
+    if (lab.t >= T) labHold();
+    return;
+  }
+  if (lab.phase === 'hold') {
+    const per = S.breathSecs, n = labN(lab.cur.id);
+    const b = Math.floor(lab.t / per);
+    labSetRing(lab.t / (per * n), Math.max(0, n - b), 'breaths left');
+    $('labSub').textContent = `Breath ${Math.min(n, b + 1)} of ${n}`;
+    if (b > lab.breath && b <= n) { lab.breath = b; if (b < n) say(countWord(b), { soft: true }); }
+    if (lab.t >= per * n) labWell();
+    return;
+  }
+  if (lab.phase === 'well' && lab.t >= 2.5) labFinishPose(false);
+}
+function labEnd() {
+  clearInterval(lab.timer); lab.phase = '';
+  labStopCamera();
+  if (typeof wakeOff === 'function') wakeOff();
+  $('labProg').style.width = '100%';
+  const done = lab.results.filter(r => !r.skipped);
+  const secs = Math.round((Date.now() - lab.started) / 1000);
+  $('labDemoNote').hidden = lab.mode === 'live';
+  $('labDoneMeta').textContent = `${done.filter(r => r.reached).length} of ${lab.results.length} poses held · ${Math.floor(secs / 60)}m ${secs % 60}s`;
+  $('labSum').innerHTML = lab.results.map(r => {
+    const info = CATALOG[r.id];
+    const note = r.skipped ? 'Skipped' : !r.reached ? `Not matched in time${r.fix ? ` · worked on: ${esc(r.fix)}` : ''}`
+      : `In the pose after ${Math.round(r.secs)} s${r.fix ? ` · worked on: ${esc(r.fix)}` : ''}`;
+    return `<li>${imgTag(info, r.side === 'L' ? 'flip' : '')}<div class="names">${esc(info.english)}${r.side ? ` · ${sideWord(r.side)}` : ''}
+      <small>${note}</small></div><div class="lab-score">${r.skipped ? '–' : r.score}</div></li>`;
+  }).join('');
+  if (done.length) labSpeak('Pose Lab complete.');
+  show('labDone');
+}
+function labStop() { clearInterval(lab.timer); lab.phase = ''; labStopCamera(); synth && synth.cancel(); if (typeof wakeOff === 'function') wakeOff(); }
+$('labStart').addEventListener('click', startLab);
+$('labMain').addEventListener('click', () => {
+  if (lab.phase === 'learn') { synth && synth.cancel(); lab.ready = false; labCamera(); return; }
+  if (lab.phase === 'starting') return;
+  lab.paused = !lab.paused;
+  $('labMain').textContent = lab.paused ? 'Resume' : 'Pause';
+  if (synth) lab.paused ? synth.pause() : synth.resume();
+});
+$('labPrev').addEventListener('click', () => {
+  if (lab.phase === 'starting') return;
+  if (lab.paused) { lab.paused = false; synth && synth.resume(); }
+  if (lab.phase === 'learn') { const it = lab.item; synth && synth.cancel(); lab.ready = false;
+    labSpeak(CATALOG[it.id].guidance, () => { if (lab.phase === 'learn' && lab.item === it) lab.ready = true; }); return; }
+  labLearn();
+});
+$('labSkip').addEventListener('click', () => { if (lab.phase === 'starting') return; if (lab.paused) { lab.paused = false; synth && synth.resume(); } synth && synth.cancel(); labFinishPose(true); });
+$('labExit').addEventListener('click', () => { if (lab.results.length) { synth && synth.cancel(); labEnd(); } else { labStop(); show('lab'); } });
+$('labAgain').addEventListener('click', () => { labStop(); openLab(); });
+$('labHome').addEventListener('click', () => { labStop(); show('setup'); });
 
 bindSetup();
 showImport();
