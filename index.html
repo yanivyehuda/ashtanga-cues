@@ -167,6 +167,69 @@
   .done { text-align: center; margin: auto 0; }
   .done h2 { font-size: 30px; margin: 0 0 8px; }
   .done p { color: var(--muted); }
+
+  /* ---------- My flow: home actions, builder, pose picker ---------- */
+  .style-seg button { font-size: 13px; padding: 8px 3px; }
+  .flow-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .flow-actions .small-btn { flex: 1; padding: 5px 4px; font-size: 12px; }
+  .flow-actions .small-btn:disabled, .primary:disabled { opacity: .4; }
+  .import-card { border-color: #dcc0b1; background: #fff6f0; }
+  .screen-head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; flex: none; }
+  .screen-head .title { flex: 1; min-width: 0; font-family: Georgia, serif; font-size: 20px; border: none; border-bottom: 1px solid var(--line);
+                        background: transparent; padding: 4px 2px; color: var(--ink); border-radius: 0; }
+  .screen-head .title:focus { outline: none; border-bottom-color: var(--accent); }
+  .scroll-body { flex: 1; overflow-y: auto; margin: 0 -16px; padding: 0 16px 12px; }
+  .flow-meta { flex: none; margin: 0 0 8px; }
+  .flow-opts > .row { padding: 9px 0; }
+  .flow-list { list-style: none; margin: 0; padding: 0; }
+  .flow-item { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 2px; background: var(--card); border: 1px solid var(--line);
+               border-radius: 12px; margin-bottom: 6px; }
+  .flow-item.dragging { box-shadow: 0 4px 14px rgba(0,0,0,.18); border-color: var(--accent); position: relative; z-index: 3; }
+  .handle { cursor: grab; touch-action: none; padding: 10px 4px; color: var(--muted); font-size: 18px; user-select: none; -webkit-user-select: none; flex: none; }
+  .flow-item img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+  .flow-item .names { flex: 1; min-width: 0; }
+  .flow-item .names div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flow-item .names .sk { font-size: 14px; }
+  .flow-item .names .en { font-size: 12px; color: var(--muted); }
+  .flow-item img { align-self: flex-start; margin-top: 2px; }
+  .fi-row { display: flex; gap: 4px; align-items: center; margin-top: 5px; }
+  .fi-unit { font-size: 11px; color: var(--muted); margin-right: auto; padding-left: 2px; }
+  @media (max-width: 390px) {
+    .fi-unit { font-size: 0; padding: 0; }
+    .flow-item { gap: 6px; } .flow-item img { width: 38px; height: 38px; }
+    .mini { min-width: 26px; padding: 0 4px; } .fi-row { gap: 3px; }
+  }
+  .mini { border: 1px solid var(--line); background: #fff; border-radius: 8px; min-width: 28px; height: 28px; padding: 0 6px; font-size: 13px; cursor: pointer; }
+  .mini:disabled { opacity: .35; }
+  .mini-out { min-width: 22px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .lvl { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-left: 5px; vertical-align: 1px; }
+  .lvl1 { background: #e3ecdf; color: #4f6b45; } .lvl2 { background: #f1e6cf; color: #86652a; } .lvl3 { background: var(--accent-soft); color: var(--accent); }
+  .flow-warn { font-size: 12px; color: var(--accent); background: #fff6f0; border: 1px solid #ecd3c4; border-radius: 10px; padding: 8px 10px; margin: 10px 0 0; line-height: 1.4; }
+  .flow-empty { text-align: center; color: var(--muted); padding: 22px 8px; font-size: 14px; line-height: 1.5; }
+  .flow-from { margin-top: 10px; }
+  .flow-from select { max-width: 200px; }
+  .flow-foot { display: flex; gap: 8px; flex: none; padding-top: 10px; }
+  .flow-foot > * { flex: 1; }
+  .secondary { width: 100%; padding: 15px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 16px; cursor: pointer; }
+  .picker-search { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .cat-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; flex: none; scrollbar-width: none; }
+  .cat-chips::-webkit-scrollbar { display: none; }
+  .cat-chips button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 20px; padding: 6px 12px; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .cat-chips button.on { background: var(--accent-soft); border-color: #dcc0b1; color: var(--accent); }
+  .lvl-seg { margin-bottom: 8px; }
+  .lvl-seg button { flex: 1; }
+  .pose-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pose-card { position: relative; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 5px; text-align: left; cursor: pointer;
+               display: flex; flex-direction: column; gap: 2px; }
+  .pose-card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
+  .pose-card .sk { font-size: 12px; line-height: 1.2; }
+  .pose-card .en { font-size: 11px; color: var(--muted); line-height: 1.2; }
+  .pose-card .lvl { position: absolute; top: 8px; left: 8px; margin: 0; }
+  .pose-card .added { position: absolute; top: 8px; right: 8px; background: var(--ink); color: var(--paper); font-size: 11px; border-radius: 10px; padding: 1px 7px; }
+  .picker-empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 24px 0; font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--paper);
+           padding: 8px 14px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -181,12 +244,27 @@
     </div>
 
     <div class="home-body">
+      <div class="card import-card" id="importCard" hidden>
+        <div class="lbl">Shared flow</div>
+        <div id="importText" style="margin:4px 0 8px;font-size:14px"></div>
+        <div class="row" style="justify-content:flex-start;gap:8px">
+          <button type="button" class="small-btn" id="importYes">Add to My flows</button>
+          <button type="button" class="small-btn" id="importNo">Dismiss</button>
+        </div>
+      </div>
       <div class="card seq">
         <div class="lbl">Style</div>
-        <div class="segmented style-seg" data-seg="style"><button type="button" data-val="ashtanga">Ashtanga</button><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="advanced">Advanced</button></div>
+        <div class="segmented style-seg" data-seg="style"><button type="button" data-val="ashtanga">Ashtanga</button><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="advanced">Advanced</button><button type="button" data-val="custom">My flow</button></div>
         <div class="lbl">Sequence</div>
         <select id="seqSel" class="seq-select" aria-label="Sequence"></select>
         <div class="hint" id="seqMeta"></div>
+        <div class="flow-actions" id="flowActions" hidden>
+          <button type="button" class="small-btn" id="flowNew">+ New</button>
+          <button type="button" class="small-btn" id="flowEdit">Edit</button>
+          <button type="button" class="small-btn" id="flowCopy" aria-label="Duplicate">Copy</button>
+          <button type="button" class="small-btn" id="flowShare">Share</button>
+          <button type="button" class="small-btn" id="flowDel">Delete</button>
+        </div>
       </div>
 
       <div class="card">
@@ -283,7 +361,7 @@
 
       <div class="group-title">Warm-up</div>
       <div class="group">
-        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 8 min: seated stretches, cat/cow and thread the needle on hands and knees, then Down Dog, then standing. Plays before the full series, Surya A, and every Vinyasa and Advanced session</div></div>
+        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 8 min: seated stretches, cat/cow and thread the needle on hands and knees, then Down Dog, then standing. Plays before the full series, Surya A, and every Vinyasa and Advanced session. Each of your own flows has its own warm-up switch</div></div>
           <label class="switch"><input type="checkbox" data-key="warmup"><span class="slider"></span></label></div>
       </div>
 
@@ -365,6 +443,47 @@
     </div>
     <button class="primary" id="againBtn">Back to start</button>
   </section>
+
+  <!-- ============ FLOW BUILDER ============ -->
+  <section class="screen" id="builder">
+    <div class="screen-head">
+      <button class="icon-btn" id="builderBack" aria-label="Back">←</button>
+      <input class="title" id="flowName" maxlength="40" aria-label="Flow name" autocomplete="off">
+    </div>
+    <div class="hint flow-meta" id="flowMeta"></div>
+    <div class="scroll-body" id="builderBody">
+      <div class="group flow-opts">
+        <div class="row"><div><div class="label">Between poses</div><div class="hint" id="transHint"></div></div>
+          <div class="segmented" id="flowTrans"><button type="button" data-val="none">None</button><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="rest">Rest</button></div></div>
+        <div class="row"><div><div class="label">Warm-up first</div><div class="hint">About 8 min of gentle seated and hands-and-knees stretches</div></div>
+          <label class="switch"><input type="checkbox" id="flowWarm"><span class="slider"></span></label></div>
+        <div class="row"><div class="label">End with Savasana</div>
+          <label class="switch"><input type="checkbox" id="flowSava"><span class="slider"></span></label></div>
+      </div>
+      <div class="flow-warn" id="flowWarn" hidden></div>
+      <div class="group-title">Poses · drag ≡ or use ↑ ↓ to reorder</div>
+      <ul class="flow-list" id="flowList"></ul>
+      <div class="flow-empty" id="flowEmpty">No poses yet.<br>Tap <b>+ Add poses</b>, or start from a sequence below.</div>
+      <div class="row flow-from"><div class="hint" style="margin:0">Add all poses of a sequence</div><select id="flowFrom" aria-label="Add all poses of a sequence"></select></div>
+    </div>
+    <div class="flow-foot">
+      <button type="button" class="secondary" id="flowAdd">+ Add poses</button>
+      <button type="button" class="primary" id="flowPlay">▶ Play</button>
+    </div>
+  </section>
+
+  <!-- ============ POSE PICKER ============ -->
+  <section class="screen" id="picker">
+    <div class="screen-head">
+      <button class="icon-btn" id="pickerBack" aria-label="Back to the flow">←</button>
+      <input class="picker-search" id="pickerSearch" type="search" placeholder="Search poses" aria-label="Search poses" autocomplete="off">
+    </div>
+    <div class="cat-chips" id="catChips"></div>
+    <div class="segmented lvl-seg" id="lvlSeg"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Beginner</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button></div>
+    <div class="scroll-body"><div class="pose-grid" id="poseGrid"></div></div>
+    <div class="flow-foot"><button type="button" class="primary" id="pickerDone">Done</button></div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -888,18 +1007,283 @@ const inStyle = (k, style) => SEQUENCES[k] && (SEQUENCES[k].style === style || S
 const WARMUP_BEFORE = ['full', 'sunA', 'vin30', 'vin60', 'advanced', 'advA', 'advB'];
 const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B].flat();
 
+/* ---------- Pose tags for the flow builder ----------
+   id  categories  level (1 beginner, 2 intermediate, 3 advanced)  s = done on each side  position
+   Positions: S standing · D on the hands (Down Dog, plank, lunge) · K kneeling / hands and knees
+              T seated · P on the belly · B on the back · Q squat */
+const META = {};
+`0001 warmup,seated 1 - T
+0002 warmup,seated 1 - T
+0003 warmup 1 - T
+0004 warmup 1 - T
+0005 warmup,seated 1 s T
+0006 warmup,twist 1 s T
+0007 warmup,fold 1 - T
+0008 warmup 1 - K
+0009 warmup 1 - K
+0011 warmup,twist 1 s K
+0012 warmup,twist 1 s K
+0010 standing 1 - S
+0020 standing,flow 1 - S
+0030 standing,fold 1 - S
+0040 standing,flow 1 - S
+0050 flow,arm 2 - D
+0060 flow,backbend 1 - D
+0070 flow 1 - D
+0080 standing 1 - S
+0090 standing 1 s S
+0100 standing 1 s S
+0110 standing,fold 1 - S
+0120 standing,fold 1 - S
+0130 standing,twist 2 s S
+0140 standing 1 s S
+0150 standing 1 s S
+0160 standing,twist 2 s S
+0170 standing,fold 1 - S
+0180 standing,fold 1 - S
+0190 standing,fold 1 - S
+0200 standing,fold 1 - S
+0210 standing,fold 1 s S
+0220 standing,balance 2 s S
+0230 standing,balance 2 s S
+0240 standing,balance,fold 2 s S
+0250 standing,balance 2 s S
+0260 standing,balance,fold,hips 3 s S
+0270 seated 1 - T
+0280 seated,fold 1 - T
+0290 seated,fold 1 - T
+0300 seated,fold 1 - T
+0310 seated,backbend 1 - T
+0320 seated,fold,hips 2 s T
+0330 seated,fold 1 s T
+0340 seated,fold,hips 1 s T
+0350 seated,fold,hips 1 s T
+0360 seated,fold,hips 2 s T
+0370 seated,fold 2 s T
+0380 seated,fold,hips 3 s T
+0390 seated,twist 2 s T
+0400 seated,twist,hips 3 s T
+0410 seated,balance 1 - T
+0420 arm 3 - Q
+0430 seated,fold,hips 3 - T
+0440 seated,fold,hips 3 - T
+0450 seated,hips 3 - T
+0460 arm,hips 3 - T
+0470 seated,hips,fold 1 - T
+0480 seated,hips,fold 1 - T
+0490 seated,fold,hips 1 - T
+0500 seated,balance 2 - T
+0510 lying,fold 2 - B
+0520 lying,fold 1 s B
+0530 lying,hips 1 s B
+0540 seated,balance 2 - T
+0550 seated,balance,fold 2 - T
+0560 lying,backbend 3 - B
+0565 lying,backbend 1 - B
+0570 backbend 2 - B
+0580 inversion 1 - B
+0590 inversion,fold 1 - B
+0600 inversion,fold 2 - B
+0610 inversion,hips 3 - B
+0620 inversion,hips 3 - B
+0630 lying,backbend,hips 2 - B
+0640 lying,backbend 2 - B
+0650 inversion 2 - K
+0660 inversion 3 - K
+0670 rest,fold 1 - K
+0680 seated,hips 2 - T
+0690 seated,fold,hips 2 - T
+0700 seated,hips 2 - T
+0710 arm,hips 2 - T
+0720 rest,lying 1 - B
+1010 hips 1 s D
+1030 standing,balance 2 s S
+1040 standing 1 s S
+1050 standing,balance 2 s S
+1060 standing,balance 1 s S
+1080 hips,fold 1 s D
+1090 hips 1 - Q
+1100 lying,backbend 1 - P
+1110 lying,backbend 1 - P
+1120 lying,backbend 2 - P
+1130 backbend 2 - K
+1140 seated,twist 1 s T
+1150 lying,twist,rest 1 s B
+1160 lying,hips,rest 1 - B
+1170 flow 1 s D
+1180 flow,arm 1 - D
+1190 arm,balance 2 s D
+1200 standing,balance 2 s S
+1230 seated,hips 1 s T
+2010 arm 2 - Q
+2020 arm,twist 3 s Q
+2030 arm 3 - Q
+2040 arm,twist 3 s T
+2050 standing,balance,backbend 2 s S
+2060 backbend,arm 2 s D
+2070 backbend,hips 3 s D
+2080 inversion,arm 3 - D
+2090 inversion,arm 3 - D
+2100 inversion 2 - D
+2110 hips 3 s D
+2120 standing,balance,hips 3 s S
+2130 standing,balance,fold 2 s S
+2140 twist,hips 3 s Q
+2150 seated,fold 2 s T
+2160 seated,hips,twist 3 s T
+2170 arm 3 - K
+2180 inversion 2 - Q
+2190 arm 3 s Q
+2200 arm,hips 3 s Q
+2210 arm 3 - K
+2220 arm,hips 3 - T
+2230 arm,hips,balance 3 s D
+2240 inversion,backbend 3 - D
+2250 inversion,arm,hips 3 - D
+2260 lying,backbend 2 - P
+2270 backbend 3 - K
+2280 backbend 3 - K
+2290 backbend 3 s B
+2300 standing,backbend 2 - S
+2310 seated,hips 3 s T`.split('\n').forEach(l => {
+  const [id, cats, lvl, sided, pos] = l.trim().split(/\s+/);
+  META[id] = { cats: cats.split(','), lvl: +lvl, sided: sided === 's', pos };
+});
+Object.keys(CATALOG).forEach(id => { if (!META[id]) META[id] = { cats: ['standing'], lvl: 1, sided: false, pos: 'S' }; });
+// Whole sun salutations can be added to a flow as one item; their count is rounds, not breaths.
+const SPECIAL = {
+  SUNA: { id: 'SUNA', sanskrit: 'Surya Namaskara A', english: 'Sun Salutation A', image: CATALOG['0020'].image, def: 3, unit: 'rounds' },
+  SUNB: { id: 'SUNB', sanskrit: 'Surya Namaskara B', english: 'Sun Salutation B', image: CATALOG['0080'].image, def: 2, unit: 'rounds' }
+};
+META.SUNA = { cats: ['flow', 'warmup', 'standing'], lvl: 1, sided: false, pos: 'S' };
+META.SUNB = { cats: ['flow', 'standing'], lvl: 1, sided: false, pos: 'S' };
+const poseInfo = id => SPECIAL[id] || CATALOG[id];
+const LVL_NAME = ['', 'Beginner', 'Intermediate', 'Advanced'];
+const isHard = id => META[id].lvl === 3 || (META[id].lvl === 2 && META[id].cats.some(c => c === 'inversion' || c === 'arm' || c === 'backbend'));
+
+/* ---------- My flows ----------
+   A flow: { id, name, trans: 'none'|'vinyasa'|'rest', warmup, savasana, steps: [{ p, n, s: 'B'|'R'|'L' }] }
+   n = breaths (rounds for a sun salutation); s = both sides, right only or left only. */
+const FLOW_STORE = 'ashtangaCues.flows.v1';
+function cleanFlow(f) {
+  return {
+    id: String(f.id || Date.now().toString(36)), name: String(f.name || 'My flow').slice(0, 40),
+    trans: ['none', 'vinyasa', 'rest'].includes(f.trans) ? f.trans : 'none',
+    warmup: !!f.warmup, savasana: f.savasana !== false,
+    steps: (Array.isArray(f.steps) ? f.steps : []).filter(x => x && poseInfo(x.p)).map(x => ({
+      p: x.p, s: ['B', 'R', 'L'].includes(x.s) ? x.s : 'B',
+      n: Math.min(SPECIAL[x.p] ? 10 : 30, Math.max(1, Math.round(+x.n) || (SPECIAL[x.p] ? SPECIAL[x.p].def : CATALOG[x.p].hold)))
+    }))
+  };
+}
+let FLOWS = [];
+try { FLOWS = (JSON.parse(localStorage.getItem(FLOW_STORE) || '[]') || []).map(cleanFlow); } catch (e) { FLOWS = []; }
+const saveFlows = () => { try { localStorage.setItem(FLOW_STORE, JSON.stringify(FLOWS)); } catch (e) { /* not stored */ } };
+
+// Spoken when the body has to change position between two poses.
+const POS_LEAD = { S: 'Come to standing', D: 'Hands down, come onto your hands', K: 'Come to your knees', T: 'Come to sit',
+  P: 'Lie down on your belly', B: 'Lie down on your back', Q: 'Squat down, hands on the floor' };
+// After a vinyasa the body is in Down Dog.
+const FROM_DOG = { D: '', K: 'Knees down', P: 'Lower down onto your belly', B: 'Sit through and lie down on your back', Q: 'Walk the feet to the hands, squat' };
+// The move that starts a jump back, by where the body is.
+const TO_PLANK = { S: 'Step back to plank', D: 'Plank', K: 'Step back to plank', T: 'Lift up, jump back', P: 'Press up to plank', B: 'Roll up, come to plank', Q: 'Jump back to plank' };
+
+/* Turn a flow into player steps. Breath stays alternating: `end` is the half the last step ended on;
+   a held pose without `e` ends on the same half it started after, movements set it. */
+function flowSteps(f, startPos) {
+  const out = [];
+  let pos = startPos || null, end = 'exhale', inDog = false, prevHard = false;
+  const push = st => { out.push(st); if (st.m) end = st.m; else if (st.e) end = st.e; };
+  const toDog = () => {
+    if (pos === 'S') {
+      if (end === 'exhale') push(H('0020', { m: 'inhale', t: 'Arms up' }));
+      push(H('0030', { m: 'exhale', t: 'Fold' })); push(H('0040', { m: 'inhale' }));
+      push(H('0050', { m: 'exhale', t: 'Step back' }));
+    } else {
+      const t = TO_PLANK[pos] || 'Plank';
+      if (end === 'exhale') { push(H('1180', { m: 'inhale', t })); push(H('0050', { m: 'exhale', t: 'Lower' })); }
+      else push(H('0050', { m: 'exhale', t }));
+    }
+    push(H('0060', { m: 'inhale', t: 'Up dog' })); push(H('0070', { m: 'exhale', t: 'Down dog' }));
+    pos = 'D'; inDog = true;
+  };
+  const stepUp = () => {
+    [H('0040', { m: 'inhale', t: 'Step forward' }), H('0030', { m: 'exhale' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })].forEach(push);
+    pos = 'S'; inDog = false;
+  };
+  f.steps.forEach((it, i) => {
+    const m = META[it.p], target = m.pos;
+    if (f.trans === 'rest' && prevHard && it.p !== '0670') { push(H('0670', { n: 3, say: 'Rest in child pose' })); pos = 'K'; }
+    if (f.trans === 'vinyasa' && pos && !(pos === 'S' && target === 'S')) {
+      toDog();
+      if (target === 'S') stepUp();
+    }
+    let entry = {};
+    if (inDog && target === 'T') entry = { e: 'inhale', t: 'Jump through' };
+    else if (inDog && FROM_DOG[target]) entry = { say: FROM_DOG[target] };
+    else if (!inDog && pos !== target && POS_LEAD[target]) entry = { say: POS_LEAD[target] };
+    if (SPECIAL[it.p]) {
+      // A sun salutation starts and ends in Samasthitih on an exhale.
+      if (pos === 'D') { stepUp(); entry = {}; }
+      if (end === 'inhale') push(H('0010', { m: 'exhale', t: 'Stand tall' }));
+      const sun = rounds(it.p === 'SUNA' ? SUN_A : SUN_B, it.n);
+      sun.forEach((st, j) => push(j === 0 && entry.say ? { ...st, say: entry.say } : st));
+    } else {
+      const sides = m.sided ? (it.s === 'B' ? ['R', 'L'] : [it.s]) : [null];
+      sides.forEach((s, j) => push(H(it.p, { n: it.n, ...(s ? { s } : {}), ...(j === 0 ? entry : { say: 'Other side' }) })));
+    }
+    pos = target; inDog = false; prevHard = isHard(it.p);
+  });
+  if (f.savasana && f.steps.length && f.steps[f.steps.length - 1].p !== '0720') {
+    push(H('0720', { t: 'Lie down', say: pos === 'B' ? 'Rest. Let the breath go free' : 'Lie down on your back. Rest' }));
+  }
+  return out;
+}
+
+function registerFlows() {
+  Object.keys(SEQUENCES).filter(k => k.startsWith('my:')).forEach(k => delete SEQUENCES[k]);
+  FLOWS.forEach(f => { SEQUENCES['my:' + f.id] = { style: 'custom', name: f.name, flow: f, parts: () => flowSteps(f, f.warmup ? 'S' : null) }; });
+  STYLE_DEFAULT.custom = FLOWS.length ? 'my:' + FLOWS[0].id : '';
+}
+registerFlows();
+
+// The held poses of a built-in sequence, as flow items (right + left of the same pose become "both sides").
+function posesOf(key) {
+  const out = [];
+  SEQUENCES[key].parts().forEach(st => {
+    if (st === SUN_A[0] || st === SUN_B[0]) {
+      const p = st === SUN_A[0] ? 'SUNA' : 'SUNB', last = out[out.length - 1];
+      if (last && last.p === p && last.run) last.n = Math.min(10, last.n + 1); else out.push({ p, n: 1, s: 'B', run: true });
+      return;
+    }
+    if (SUN_A.includes(st) || SUN_B.includes(st)) return;   // the rest of a sun salutation round
+    if (st.m || st.p === '0010') { if (out.length) out[out.length - 1].run = false; return; }
+    const last = out[out.length - 1];
+    if (last) last.run = false;
+    if (st.s === 'L' && last && last.p === st.p && last.s === 'R') { last.s = 'B'; return; }
+    if (last && last.p === st.p && !st.s && last.s === 'B') return;   // a repeat (e.g. five boats) stays one item
+    out.push({ p: st.p, n: st.n || CATALOG[st.p].hold, s: st.s || 'B' });
+  });
+  return out.map(({ p, n, s }) => ({ p, n, s }));
+}
+
 // Expand the chosen sequence into the runtime list the engine walks through.
 let POSES = [];
-function buildSequence() {
-  // Open in Samasthitih, or with the warm-up (which ends in Samasthitih).
-  const parts = SEQUENCES[S.sequence].parts();
-  const steps = S.sequence === 'warmup' ? parts
-    : S.warmup && WARMUP_BEFORE.includes(S.sequence) ? [...WARMUP, ...parts]
+function buildSequence() { POSES = expandSteps(S.sequence); }
+function expandSteps(key) {
+  const seq = SEQUENCES[key];
+  if (!seq) return [];
+  // Open in Samasthitih, or with the warm-up (which ends in Samasthitih). A flow of your own
+  // opens with its own first pose, and has its own warm-up switch.
+  const parts = seq.parts();
+  const steps = key === 'warmup' ? parts
+    : seq.style === 'custom' ? (seq.flow.warmup && parts.length ? [...WARMUP, ...parts] : parts)
+    : S.warmup && WARMUP_BEFORE.includes(key) ? [...WARMUP, ...parts]
     : [H('0010'), ...parts];
   // Breath must alternate across steps. A held pose breathes in pairs that begin with the
   // opposite of whatever came just before it (its entry breath, or the previous step's last half).
   let prevEnd = 'exhale';
-  POSES = steps.map(st => {
+  return steps.map(st => {
     const c = CATALOG[st.p];
     const p = { ...c, hold: st.m ? undefined : (st.n || c.hold), movement: st.m, enter: st.e, vinyasa: st.v, side: st.s, cue: st.t, lead: st.say, pace: st.pace || 1 };
     if (p.movement) prevEnd = p.movement;
@@ -959,8 +1343,9 @@ saved.schema = 6;
 const S = Object.assign({}, DEFAULTS, saved);
 if (Object.keys(S.holds).some(k => /M$/.test(k))) S.holds = {};   // old per-file keys from the 3-pose test
 Object.values(CATALOG).forEach(c => { if (S.holds[c.id]) c.hold = S.holds[c.id]; });
+if (!SEQUENCES[S.sequence] && S.style === 'custom' && STYLE_DEFAULT.custom) S.sequence = STYLE_DEFAULT.custom;   // a deleted or unsaved flow
 if (!SEQUENCES[S.sequence]) S.sequence = DEFAULTS.sequence;
-if (!STYLE_DEFAULT[S.style]) S.style = DEFAULTS.style;
+if (!(S.style in STYLE_DEFAULT)) S.style = DEFAULTS.style;
 if (!inStyle(S.sequence, S.style)) S.style = SEQUENCES[S.sequence].style;   // settings from before the Style picker
 if (!['ocean', 'drone', 'shishi', 'bell', 'words', 'off'].includes(S.cueStyle)) S.cueStyle = DEFAULTS.cueStyle;  // e.g. a saved, removed "tone"
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* not stored */ } };
@@ -986,8 +1371,8 @@ function bindSetup() {
       if (seg.dataset.seg === 'voiceGender') { S.voiceURI = ''; save(); populateVoices(); previewVoice(); }
       if (seg.dataset.seg === 'style') {
         const last = S.seqByStyle[S.style];
-        S.sequence = inStyle(last, S.style) ? last : STYLE_DEFAULT[S.style];
-        save(); fillSeqSel(); updateSeqMeta();
+        S.sequence = inStyle(last, S.style) && (S.style !== 'custom' || SEQUENCES[last].style === 'custom') ? last : STYLE_DEFAULT[S.style];
+        save(); fillSeqSel(); syncSetup();
       }
       if (seg.dataset.seg === 'imageSet') { $('imgHint').textContent = 'Shown in the pose illustrations'; renderPoseList(); }
     });
@@ -1025,16 +1410,23 @@ function bindSetup() {
 
 // The Sequence list shows only the chosen style's sequences.
 function fillSeqSel() {
-  $('seqSel').innerHTML = Object.entries(SEQUENCES).filter(([k]) => inStyle(k, S.style))
-    .map(([k, s]) => `<option value="${k}">${s.name}</option>`).join('');
+  const list = Object.entries(SEQUENCES).filter(([k, s]) => S.style === 'custom' ? s.style === 'custom' : inStyle(k, S.style));
+  $('seqSel').innerHTML = list.map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
+  $('seqSel').hidden = !list.length;
   $('seqSel').value = S.sequence;
 }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const seqSecs = poses => Math.round(poses.reduce((n, p) => n + halvesFor(p) * halfOf(p), 0));
+const fmtDur = secs => secs < 90 ? secs + ' s' : Math.round(secs / 60) + ' min';
 
 // "Surya Namaskara A · 51 steps · about 6 min" on the home screen
 function updateSeqMeta() {
   buildSequence();
-  const secs = Math.round(POSES.reduce((n, p) => n + halvesFor(p) * halfOf(p), 0));
-  $('seqMeta').textContent = `${POSES.length} steps · about ${secs < 90 ? secs + ' s' : Math.round(secs / 60) + ' min'}`;
+  const flow = SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow;
+  $('startBtn').disabled = !POSES.length;
+  if (S.style === 'custom' && !FLOWS.length) { $('seqMeta').textContent = 'No flows yet. Tap “+ New” to build your own.'; return; }
+  if (!POSES.length) { $('seqMeta').textContent = flow ? 'This flow has no poses yet. Tap “Edit” to add some.' : ''; return; }
+  $('seqMeta').textContent = `${flow ? flow.steps.length + ' poses · ' : ''}${POSES.length} steps · about ${fmtDur(seqSecs(POSES))}`;
 }
 
 // Pages inside a sandboxed frame (e.g. a claude.ai link) may be refused the mic or wake lock.
@@ -1098,6 +1490,9 @@ function syncSetup() {
   $('breathSecsHint').textContent = mic ? 'Only used to size the breath ring' : 'One full inhale + exhale';
   if (!mic && micTest.on) toggleMicTest();
   $('roundsA').textContent = S.roundsA; $('roundsB').textContent = S.roundsB;
+  const custom = S.style === 'custom', has = custom && !!(SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow);
+  $('flowActions').hidden = !custom;
+  ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; });
   updateSeqMeta();
 }
 
@@ -1564,6 +1959,7 @@ async function startPractice() {
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
   if (micTest.on) toggleMicTest();
   buildSequence();
+  if (!POSES.length) { wakeOff(); return; }
   const useMic = S.source === 'mic';
   let micBlocked = false;
   if (useMic && !(await micStart())) {
@@ -1760,7 +2156,276 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ') { e.preventDefault(); $('pauseBtn').click(); }
 });
 
+/* ---------------- My flow: builder, picker, sharing ---------------- */
+let editing = null;                    // the flow open in the builder
+const picker = { cat: 'all', lvl: 0, q: '' };
+const CATS = [['all', 'All'], ['flow', 'Sun & vinyasa'], ['standing', 'Standing'], ['balance', 'Balance'], ['seated', 'Seated'],
+  ['lying', 'Lying down'], ['fold', 'Forward folds'], ['twist', 'Twists'], ['hips', 'Hip openers'], ['backbend', 'Backbends'],
+  ['arm', 'Arm balances'], ['inversion', 'Inversions'], ['warmup', 'Warm-up'], ['rest', 'Rest']];
+const TRANS_HINT = {
+  none: 'Straight from one pose to the next, with a spoken cue when you change position',
+  vinyasa: 'Plank, Chaturanga, Up Dog, Down Dog between poses that leave standing',
+  rest: 'Child’s Pose for three breaths after each demanding pose'
+};
+const SIDE_LABEL = { B: 'R+L', R: 'R', L: 'L' };
+const SIDE_WORDS = { B: 'both sides', R: 'right only', L: 'left only' };
+
+let toastTimer = null;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+const imgTag = (info, cls = '') => `<img class="${cls}" src="${imgSrc(info)}" data-fallback="${maleSrc(info)}" data-stand-in="${info.standIn ? imgSrc({ image: info.standIn }) : ''}" alt="" loading="lazy">`;
+const flowKey = f => 'my:' + f.id;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function uniqueName(base) {
+  const names = new Set(FLOWS.map(f => f.name));
+  if (!names.has(base)) return base;
+  for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
+}
+function selectFlow(f) {
+  registerFlows();
+  S.style = 'custom';
+  if (f) { S.sequence = flowKey(f); S.seqByStyle.custom = S.sequence; } else S.sequence = STYLE_DEFAULT.custom;
+  save(); fillSeqSel(); syncSetup();
+}
+function currentFlow() { const s = SEQUENCES[S.sequence]; return s && s.flow; }
+
+/* ----- Builder ----- */
+function openBuilder(f) {
+  editing = f;
+  $('flowName').value = f.name;
+  $('flowFrom').innerHTML = '<option value="">Choose…</option>' + Object.entries(SEQUENCES)
+    .filter(([k, s]) => s.style !== 'custom' && k !== 'warmup').map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
+  renderBuilder();
+  show('builder');
+  $('builderBody').scrollTop = 0;
+}
+function changed() { saveFlows(); registerFlows(); renderBuilder(); }
+function renderBuilder() {
+  const f = editing;
+  [...$('flowTrans').children].forEach(b => b.classList.toggle('on', b.dataset.val === f.trans));
+  $('transHint').textContent = TRANS_HINT[f.trans];
+  $('flowWarm').checked = f.warmup; $('flowSava').checked = f.savasana;
+  const poses = expandSteps(flowKey(f));
+  $('flowMeta').textContent = f.steps.length
+    ? `${f.steps.length} ${f.steps.length === 1 ? 'pose' : 'poses'} · ${poses.length} steps · about ${fmtDur(seqSecs(poses))}`
+    : 'Add poses to build your flow';
+  $('flowPlay').disabled = !f.steps.length;
+  $('flowEmpty').hidden = !!f.steps.length;
+  // A gentle warning when demanding poses come with nothing to warm up first.
+  const firstHard = f.steps.findIndex(x => isHard(x.p));
+  const warmBefore = f.warmup || f.steps.slice(0, Math.max(0, firstHard)).some(x => SPECIAL[x.p]);
+  const warn = [];
+  if (firstHard >= 0 && !warmBefore) warn.push(`<b>${esc(poseInfo(f.steps[firstHard].p).english)}</b> is demanding and nothing warms you up before it. Turn on <b>Warm-up first</b> or add a Sun Salutation at the start.`);
+  if (f.steps.some(x => META[x.p].cats.includes('inversion')) && f.steps.length && !f.savasana && f.trans !== 'rest') warn.push('Inversions are in this flow: rest in Child’s Pose or Savasana afterwards.');
+  $('flowWarn').innerHTML = warn.join('<br>'); $('flowWarn').hidden = !warn.length;
+  $('flowList').innerHTML = f.steps.map((it, i) => {
+    const info = poseInfo(it.p), m = META[it.p], sp = SPECIAL[it.p];
+    const unit = sp ? (it.n === 1 ? 'round' : 'rounds') : (it.n === 1 ? 'breath' : 'breaths');
+    const side = m.sided ? ` · ${SIDE_WORDS[it.s]}` : '';
+    return `<li class="flow-item" data-i="${i}">
+      <span class="handle" aria-hidden="true">≡</span>
+      ${imgTag(info, it.s === 'L' && m.sided ? 'flip' : '')}
+      <div class="names"><div class="sk">${esc(info.sanskrit)}</div>
+        <div class="en">${esc(info.english)}${side}<span class="lvl lvl${m.lvl}">${LVL_NAME[m.lvl]}</span></div>
+        <div class="fi-row">
+          <button type="button" class="mini" data-act="dec" aria-label="Fewer ${unit}">−</button><output class="mini-out">${it.n}</output><button type="button" class="mini" data-act="inc" aria-label="More ${unit}">+</button>
+          <span class="fi-unit">${unit}</span>
+          ${m.sided ? `<button type="button" class="mini" data-act="side" aria-label="Sides: ${SIDE_WORDS[it.s]}">${SIDE_LABEL[it.s]}</button>` : ''}<button type="button" class="mini" data-act="up" aria-label="Move up"${i ? '' : ' disabled'}>↑</button><button type="button" class="mini" data-act="down" aria-label="Move down"${i < f.steps.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="mini" data-act="del" aria-label="Remove">✕</button>
+        </div></div></li>`;
+  }).join('');
+}
+function closeBuilder() {
+  const f = editing; editing = null;
+  if (!f) return show('setup');
+  f.name = ($('flowName').value.trim() || f.name || 'My flow').slice(0, 40);
+  saveFlows(); selectFlow(f); show('setup');
+}
+$('builderBack').addEventListener('click', closeBuilder);
+$('flowPlay').addEventListener('click', () => { closeBuilder(); if (POSES.length) startPractice(); });
+$('flowName').addEventListener('input', () => { if (editing) { editing.name = $('flowName').value.slice(0, 40) || 'My flow'; saveFlows(); } });
+$('flowTrans').addEventListener('click', e => { const b = e.target.closest('button'); if (b && editing) { editing.trans = b.dataset.val; changed(); } });
+$('flowWarm').addEventListener('change', () => { editing.warmup = $('flowWarm').checked; changed(); });
+$('flowSava').addEventListener('change', () => { editing.savasana = $('flowSava').checked; changed(); });
+$('flowFrom').addEventListener('change', () => {
+  const k = $('flowFrom').value; if (!k || !editing) return;
+  const items = posesOf(k);
+  editing.steps.push(...items);
+  $('flowFrom').value = '';
+  changed();
+  toast(`Added ${items.length} poses from ${SEQUENCES[k].name}`);
+});
+$('flowList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b || !editing) return;
+  const i = +b.closest('.flow-item').dataset.i, st = editing.steps, it = st[i];
+  const max = SPECIAL[it.p] ? 10 : 30;
+  switch (b.dataset.act) {
+    case 'dec': it.n = Math.max(1, it.n - 1); break;
+    case 'inc': it.n = Math.min(max, it.n + 1); break;
+    case 'side': it.s = { B: 'R', R: 'L', L: 'B' }[it.s]; break;
+    case 'up': if (i > 0) [st[i - 1], st[i]] = [st[i], st[i - 1]]; break;
+    case 'down': if (i < st.length - 1) [st[i + 1], st[i]] = [st[i], st[i + 1]]; break;
+    case 'del': st.splice(i, 1); toast(`Removed ${poseInfo(it.p).english}`); break;
+  }
+  changed();
+});
+// Drag to reorder: press the ≡ handle and move; the row follows the finger between the others.
+$('flowList').addEventListener('pointerdown', e => {
+  const h = e.target.closest('.handle'); if (!h || !editing) return;
+  const li = h.closest('.flow-item'), list = $('flowList'), body = $('builderBody');
+  e.preventDefault();
+  try { h.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
+  li.classList.add('dragging');
+  let lastY = e.clientY, scroller = null;
+  const place = y => {
+    const after = [...list.children].find(x => x !== li && y < x.getBoundingClientRect().top + x.offsetHeight / 2);
+    if (after !== li.nextElementSibling || (!after && list.lastElementChild !== li)) list.insertBefore(li, after || null);
+  };
+  const autoScroll = () => {
+    const r = body.getBoundingClientRect();
+    const d = lastY < r.top + 50 ? -10 : lastY > r.bottom - 50 ? 10 : 0;
+    if (d) { body.scrollTop += d; place(lastY); }
+  };
+  const onMove = ev => { lastY = ev.clientY; place(lastY); };
+  const onUp = () => {
+    clearInterval(scroller);
+    h.removeEventListener('pointermove', onMove); h.removeEventListener('pointerup', onUp); h.removeEventListener('pointercancel', onUp);
+    li.classList.remove('dragging');
+    const order = [...list.children].map(x => +x.dataset.i);
+    if (order.some((v, i) => v !== i)) { editing.steps = order.map(i => editing.steps[i]); changed(); }
+  };
+  scroller = setInterval(autoScroll, 30);
+  h.addEventListener('pointermove', onMove); h.addEventListener('pointerup', onUp); h.addEventListener('pointercancel', onUp);
+});
+
+/* ----- Pose picker ----- */
+function openPicker() {
+  $('catChips').innerHTML = CATS.map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === picker.cat ? 'on' : ''}">${l}</button>`).join('');
+  [...$('lvlSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.val === picker.lvl));
+  $('pickerSearch').value = picker.q;
+  renderPicker();
+  show('picker');
+}
+function pickerItems() {
+  const q = picker.q.trim().toLowerCase();
+  const all = [...Object.values(SPECIAL), ...Object.values(CATALOG).sort((a, b) => a.id.localeCompare(b.id))];
+  return all.filter(c => {
+    const m = META[c.id];
+    if (picker.cat !== 'all' && !m.cats.includes(picker.cat)) return false;
+    if (picker.lvl && m.lvl !== picker.lvl) return false;
+    if (q && !`${c.sanskrit} ${c.english}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderPicker() {
+  const items = pickerItems();
+  const count = id => editing.steps.filter(x => x.p === id).length;
+  $('poseGrid').innerHTML = items.length ? items.map(c => {
+    const n = count(c.id), m = META[c.id];
+    return `<button type="button" class="pose-card" data-id="${c.id}" aria-label="Add ${esc(c.english)}">
+      ${imgTag(c)}<span class="lvl lvl${m.lvl}">${LVL_NAME[m.lvl]}</span><span class="added"${n ? '' : ' hidden'}>✓ ${n}</span>
+      <span class="sk">${esc(c.sanskrit)}</span><span class="en">${esc(c.english)}</span></button>`;
+  }).join('') : '<div class="picker-empty">No poses match. Try another category or level.</div>';
+  updatePickerDone();
+}
+function updatePickerDone() {
+  const n = editing ? editing.steps.length : 0;
+  $('pickerDone').textContent = `Done · ${n} ${n === 1 ? 'pose' : 'poses'} in the flow`;
+}
+$('catChips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cat]'); if (!b) return;
+  picker.cat = b.dataset.cat;
+  [...$('catChips').children].forEach(x => x.classList.toggle('on', x === b));
+  try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (err) { /* older browsers */ }
+  renderPicker(); $('poseGrid').parentElement.scrollTop = 0;
+});
+$('lvlSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  picker.lvl = +b.dataset.val;
+  [...$('lvlSeg').children].forEach(x => x.classList.toggle('on', x === b));
+  renderPicker();
+});
+$('pickerSearch').addEventListener('input', () => { picker.q = $('pickerSearch').value; renderPicker(); });
+$('poseGrid').addEventListener('click', e => {
+  const card = e.target.closest('.pose-card'); if (!card || !editing) return;
+  const id = card.dataset.id, sp = SPECIAL[id];
+  editing.steps.push({ p: id, n: sp ? sp.def : CATALOG[id].hold, s: 'B' });
+  saveFlows(); registerFlows();
+  const n = editing.steps.filter(x => x.p === id).length, badge = card.querySelector('.added');
+  badge.textContent = `✓ ${n}`; badge.hidden = false;
+  updatePickerDone();
+  toast(`Added ${poseInfo(id).english}`);
+});
+const backToBuilder = () => { renderBuilder(); show('builder'); const b = $('builderBody'); b.scrollTop = b.scrollHeight; };
+$('pickerBack').addEventListener('click', backToBuilder);
+$('pickerDone').addEventListener('click', backToBuilder);
+$('flowAdd').addEventListener('click', openPicker);
+
+/* ----- Home actions ----- */
+$('flowNew').addEventListener('click', () => {
+  const f = cleanFlow({ id: newId(), name: uniqueName('My flow'), trans: 'none', warmup: false, savasana: true, steps: [] });
+  FLOWS.unshift(f); saveFlows(); selectFlow(f);
+  openBuilder(f);
+});
+$('flowEdit').addEventListener('click', () => { const f = currentFlow(); if (f) openBuilder(f); });
+$('flowCopy').addEventListener('click', () => {
+  const f = currentFlow(); if (!f) return;
+  const c = cleanFlow({ ...JSON.parse(JSON.stringify(f)), id: newId(), name: uniqueName(`${f.name} copy`.slice(0, 34)) });
+  FLOWS.splice(FLOWS.indexOf(f) + 1, 0, c); saveFlows(); selectFlow(c);
+  toast(`Made “${c.name}”`);
+});
+$('flowDel').addEventListener('click', () => {
+  const f = currentFlow(); if (!f) return;
+  if (!confirm(`Delete “${f.name}”? This can’t be undone.`)) return;
+  FLOWS.splice(FLOWS.indexOf(f), 1); saveFlows();
+  selectFlow(FLOWS[0] || null);
+  toast('Flow deleted');
+});
+
+/* ----- Sharing: the whole flow travels inside the link, so no server is needed ----- */
+const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+function flowLink(f) {
+  const data = { n: f.name, t: f.trans, w: f.warmup ? 1 : 0, z: f.savasana ? 1 : 0, p: f.steps.map(x => `${x.p}.${x.n}.${x.s}`).join(',') };
+  return location.href.split('#')[0] + '#flow=' + b64u(JSON.stringify(data));
+}
+function parseFlowLink(hash) {
+  const m = /[#&]flow=([\w-]+)/.exec(hash || ''); if (!m) return null;
+  try {
+    const d = JSON.parse(unb64u(m[1]));
+    const steps = String(d.p || '').split(',').filter(Boolean).map(x => { const [p, n, s] = x.split('.'); return { p, n: +n, s }; });
+    const f = cleanFlow({ id: newId(), name: d.n, trans: d.t, warmup: !!d.w, savasana: !!d.z, steps });
+    return f.steps.length ? f : null;
+  } catch (e) { return null; }
+}
+$('flowShare').addEventListener('click', async () => {
+  const f = currentFlow(); if (!f) return;
+  const url = flowLink(f);
+  try {
+    if (navigator.share) { await navigator.share({ title: f.name, text: `My yoga flow “${f.name}”`, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to a friend'); }
+  catch (e) { prompt('Copy this link to share the flow:', url); }
+});
+let incoming = parseFlowLink(location.hash);
+function showImport() {
+  if (!incoming) return;
+  $('importText').innerHTML = `<b>${esc(incoming.name)}</b> · ${incoming.steps.length} poses`;
+  $('importCard').hidden = false;
+}
+const clearHash = () => { try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* ignore */ } };
+$('importYes').addEventListener('click', () => {
+  incoming.name = uniqueName(incoming.name);
+  FLOWS.unshift(incoming); saveFlows(); selectFlow(incoming);
+  toast(`Added “${incoming.name}” to My flows`);
+  incoming = null; $('importCard').hidden = true; clearHash();
+});
+$('importNo').addEventListener('click', () => { incoming = null; $('importCard').hidden = true; clearHash(); });
+window.addEventListener('hashchange', () => { const f = parseFlowLink(location.hash); if (f) { incoming = f; showImport(); show('setup'); } });
+
 bindSetup();
+showImport();
 
 // DEV MODE (remove before testers): GitHub Pages caches files for 10 minutes.
 // dev-sw.js fetches every file fresh, so updates show on the next reload.
