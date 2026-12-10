@@ -278,6 +278,25 @@
   .lab-score-live small { display: block; font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .9; margin-top: 2px; }
   .lab-score-live.good { color: #7ee08a; } .lab-score-live.mid { color: #ffd27a; } .lab-score-live.bad { color: #ff8a70; }
   .lab-stage.live:not(.learn) .lab-score-live { display: block; }
+  /* Practice with "Follow: My position": the camera fills the stage, the pose picture sits top-right. */
+  .stage.live { background: #2b2723; }
+  .stage.live .cam { position: absolute; inset: 0; }
+  .stage.live .cam video, .stage.live .cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .stage.live img#curImg { inset: 10px 10px auto auto; width: 34%; height: auto; aspect-ratio: 1; background: #f6f2e9; border-radius: 12px;
+                           border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); z-index: 3; }
+  .stage.live .lab-score-live:not(:empty) { display: block; }
+  /* Bold stick figure over the pose picture (same box as #curImg) */
+  #posSkel { display: none; position: absolute; pointer-events: none; overflow: visible; }
+  .stage.live #posSkel { display: block; inset: 10px 10px auto auto; width: 34%; aspect-ratio: 1; border: 2px solid transparent; box-sizing: content-box; z-index: 4; }
+  /* While getting into the pose: the picture is big, you're the small window (tap the stage to swap) */
+  .stage.live.refbig { background: #f6f2e9; }
+  .stage.live.refbig img#curImg, .stage.live.refbig #posSkel { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0;
+                                                               box-shadow: none; background: transparent; z-index: 1; }
+  .stage.live.refbig #posSkel { z-index: 2; }
+  .stage.live.refbig .cam { inset: 10px 10px auto auto; width: 34%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
+                            border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); z-index: 3; }
+  .stage.live .vinyasa-badge { top: 104px; z-index: 3; }
+  .stage.live .pose-names { z-index: 3; }
   .lab-names { position: absolute; left: 12px; bottom: 10px; right: 12px; background: rgba(246,242,233,.9); border-radius: 10px; padding: 3px 8px; z-index: 2; }
   .lab-names .sk { font-family: Georgia, serif; font-size: 21px; line-height: 1.2; }
   .lab-names .en { color: var(--muted); font-size: 13px; }
@@ -346,7 +365,7 @@
 
       <div class="card pace">
         <div class="row"><div>Follow<div class="hint" id="sourceHint"></div></div>
-          <div class="segmented" data-seg="source"><button type="button" data-val="timer">Timer</button><button type="button" data-val="mic">My breath</button></div></div>
+          <div class="segmented" data-seg="source"><button type="button" data-val="timer">Timer</button><button type="button" data-val="pose">My position</button></div></div>
         <div class="row"><div>Breath</div>
           <div class="stepper"><button type="button" data-step="-0.5" aria-label="Shorter breath">−</button><output id="breathSecs"></output><button type="button" data-step="0.5" aria-label="Longer breath">+</button></div></div>
         <div class="row"><div>Images</div>
@@ -461,6 +480,8 @@
     <div class="mid">
     <div class="stage">
       <img id="curImg" alt="">
+      <svg id="posSkel" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="lab-score-live" id="posScore"></div>
       <div class="vinyasa-badge" id="vinyasaBadge" hidden></div>
       <div class="pose-names">
         <div class="sk" id="curSk"></div>
@@ -1625,11 +1646,10 @@ function syncSetup() {
   $('modeHint').textContent = S.mode === 'auto' ? 'Moves on with your breathing pace' : 'Tap Next whenever you are ready';
   const micOk = MIC_ALLOWED && FEATURES.myBreath;
   if (!micOk && S.source === 'mic') S.source = 'timer';
-  const micBtn = document.querySelector('[data-seg="source"] [data-val="mic"]');
-  micBtn.disabled = !micOk;
-  micBtn.title = !FEATURES.myBreath ? 'Coming soon' : MIC_ALLOWED ? '' : 'The microphone is blocked on this page';
+  // "My breath" (microphone) was removed from Follow on 2026-12-10: My position replaces it. Its code stays dormant.
   const mic = S.source === 'mic';
-  $('sourceHint').textContent = !FEATURES.myBreath ? 'Paces breaths at a fixed tempo · My breath is coming soon'
+  $('sourceHint').textContent = S.source === 'pose' ? 'The camera waits until you match each pose, then counts the breaths'
+    : !FEATURES.myBreath ? 'Paces breaths at a fixed tempo'
     : !MIC_ALLOWED ? 'Paces breaths at a fixed tempo · mic not available on this link' : mic
     ? 'Listens for your breath and moves on when you do'
     : 'Paces breaths at a fixed tempo';
@@ -2118,6 +2138,12 @@ async function startPractice() {
     mic.onStart = () => { if (state.running && !state.paused && !state.waiting) state.elapsed = 0; };
     mic.onEnd = () => { if (state.running && !state.paused && !state.waiting) completeHalf(0); };
   }
+  let camNote = '';
+  if (S.source === 'pose') {
+    show('practice');
+    $('readyNote').textContent = 'Starting the camera… Pose detection runs on this phone; no video leaves it.';
+    if (!(await posStart())) camNote = 'Camera unavailable — following the timer';
+  }
   $('micStatus').hidden = S.source !== 'mic';
   $('micStatus').textContent = '🎙 listening…';
   $('ring').classList.toggle('tappable', S.source === 'mic');
@@ -2132,6 +2158,123 @@ async function startPractice() {
   state.timer = setInterval(tick, 50);
   enterPose(0);
   if (micBlocked) $('readyNote').textContent = 'Microphone unavailable here — following the timer';
+  if (camNote) $('readyNote').textContent = camNote;
+}
+
+/* ---- Follow: My position — the camera from Pose Lab gates each held pose's breath count ----
+   A held pose waits until the match is ≥95 for 2 s (or 45 s pass, or the ring is tapped), then counts;
+   the count pauses if the match stays under 85 for over 1.5 s. Movements (one-breath vinyasa steps) follow the timer. */
+const pos = { on: false };
+const posOn = () => pos.on && state.running;
+async function posStart() {
+  const stage = $('practice').querySelector('.stage');
+  try {
+    await loadLandmarks();
+    stage.prepend($('labCam')); $('labCam').hidden = false; stage.classList.add('live');
+    lab.phase = 'practice'; lab.mode = 'live';
+    await labStartCamera();
+    pos.on = true; return true;
+  } catch (e) { console.warn('My position camera', e); posStop(); return false; }
+}
+function posStop() {
+  if (!pos.on && !$('practice').querySelector('.stage').contains($('labCam'))) return;
+  pos.on = false; labStopCamera(); lab.phase = ''; lab.refFeat = null;
+  $('labStage').prepend($('labCam')); $('labCam').hidden = true;
+  $('practice').querySelector('.stage').classList.remove('live', 'refbig');
+  $('posScore').innerHTML = ''; $('posSkel').innerHTML = '';
+}
+// The pose picture's skeleton as a bold stick figure (blue = left side, orange = right), joints to fix in red.
+const REF_EDGES = [[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10],[10,12],[11,15],[12,16]];
+const REF_LEFT = new Set([1,3,5,7,9,11,13,15]);
+function posDrawRef(p, bad) {
+  const svg = $('posSkel'), L = LANDMARKS || {};
+  const pts = pos.on && p && (L[p.id + S.imageSet] || L[p.id + 'M']);
+  svg.classList.toggle('flip', !!p && p.side === 'L');
+  if (!pts) { svg.innerHTML = ''; return; }
+  const seen = i => pts[i] && pts[i][2] >= 0.3, w = 0.022, ln = (a, b, col, sw, op = 1) =>
+    `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${op}"/>`;
+  let s = '';
+  for (const [a, b] of REF_EDGES) if (seen(a) && seen(b)) s += ln(a, b, '#2b2723', w * 1.6, 0.5);
+  for (const [a, b] of REF_EDGES) if (seen(a) && seen(b))
+    s += ln(a, b, REF_LEFT.has(a) && REF_LEFT.has(b) ? '#2f8fd8' : !REF_LEFT.has(a) && !REF_LEFT.has(b) ? '#f08a24' : '#ffffff', w);
+  if (seen(0)) s += `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${w * 1.6}" fill="#fff" stroke="#2b2723" stroke-width="${w * 0.3}"/>`;
+  for (const i of bad) if (seen(i)) s += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${w * (bad.length > 2 ? 1.5 : 1.9)}" fill="#ff3b1f" stroke="#fff" stroke-width="${w * 0.4}"/>`;
+  svg.innerHTML = s;
+}
+// Picture big while getting into the pose (and for movements); camera big while holding. Tap the stage to swap.
+function posLayout(p) {
+  const camBig = pos.reached && !pos.blocked && !p.movement && !!lab.refFeat;
+  $('practice').querySelector('.stage').classList.toggle('refbig', camBig === !!pos.swap);
+}
+function posEnter(p) {
+  Object.assign(pos, { reached: false, force: false, guideAgain: false, swap: false, badKey: '', good: 0, waitT: 0, away: 0, blocked: false, title: '', msg: '', cue: '', cueSince: 0, clock: 0, lastSpoke: -99, spokenAt: {} });
+  if (!pos.on) return;
+  lab.refFeat = p.movement ? null : refFeatures(p.id);
+  lab.L.score = null;
+  posDrawRef(p, []); posLayout(p);
+}
+function posSay(text, gap = 6, again = 12) {
+  if (!text || pos.clock - pos.lastSpoke < gap || pos.clock - (pos.spokenAt[text] ?? -99) < again || (synth && synth.speaking)) return false;
+  pos.lastSpoke = pos.clock; pos.spokenAt[text] = pos.clock; say(text); return true;
+}
+// The longer you're not getting into the pose, the more often it helps:
+// a cue every 6 s at first, every ~3.5 s after 12 s (next-worst joint too), and the pose's guidance again at 20 s.
+function posHelp(p, cue, rows) {
+  const t = pos.waitT, urgent = t > 12;
+  if (t > 20 && !pos.guideAgain && p.guidance && !(synth && synth.speaking)) {
+    pos.guideAgain = true; pos.lastSpoke = pos.clock; say(p.guidance); return;
+  }
+  if (!cue) return;
+  if (posSay(cue, urgent ? 3.5 : 6, urgent ? 7 : 12) || !urgent) return;
+  const next = rows.filter(r => r.s < 0.9).sort((a, b) => (a.s - b.s) || (b.w - a.w)).map(cueFor).find(c => c && c !== cue);
+  if (next) posSay(next, 3.5, 7);
+}
+// Returns true while the breath count must wait.
+function posGate(p, dt) {
+  pos.clock += dt;
+  const L = lab.L, score = L.score || 0, el = $('posScore');
+  const fresh = L.at && performance.now() - L.at < 1500;
+  if (!lab.refFeat) el.innerHTML = '';
+  else if (!fresh || !L.body) { el.className = 'lab-score-live'; el.innerHTML = '–<small>match</small>'; }
+  else { el.className = 'lab-score-live ' + (score >= GOT_IT ? 'good' : score >= 0.75 ? 'mid' : 'bad'); el.innerHTML = `${Math.round(score * 100)}<small>match</small>`; }
+  pos.blocked = false;
+  if (!lab.refFeat || p.movement || isEntryHalf(p, state.half) || pos.force) return false;
+  const problem = !fresh || !L.body ? 'Step into view, 2–3 m from the phone'
+    : !L.frameOk ? (L.feetOut ? 'Step back so your feet are in the picture' : 'Move so your whole body is in the picture') : '';
+  const worst = (L.cmp ? L.cmp.rows : []).filter(r => r.s < 0.9).sort((a, b) => (a.s - b.s) || (b.w - a.w))[0];
+  const cue = problem || (worst ? cueFor(worst) : '');
+  if (cue !== pos.cue) { pos.cue = cue; pos.cueSince = pos.clock; }
+  // Mark the joint to fix on the picture (once the same cue has held for a moment)
+  const badKey = !problem && worst && pos.clock - pos.cueSince >= 1 ? worst.refKey : '';
+  if (badKey !== pos.badKey) {
+    pos.badKey = badKey;
+    const kind = badKey.replace(/[LR]$/, '');
+    const mp = !badKey ? [] : kind === 'torso' ? [11, 12, 23, 24] : kind === 'spread' ? [25, 26] : [MID[badKey]];
+    posDrawRef(p, mp.map(i => KI[i]).filter(i => i != null));
+  }
+  const steadyCue = cue && pos.clock - pos.cueSince >= 1.5 ? cue : '';
+  if (!pos.reached) {
+    pos.waitT += dt;
+    pos.good = !problem && score >= GOT_IT ? pos.good + dt : 0;
+    if (pos.good >= GOT_IT_SECS || pos.waitT >= 45) {
+      pos.reached = true; state.elapsed = 0;
+      if (!p.enter) onHalfStart(p, false);   // the first count ("one") starts now
+      return false;
+    }
+    pos.blocked = true; pos.title = 'Match';
+    pos.msg = steadyCue || (score >= GOT_IT ? 'That’s it. Keep it steady…' : 'Match the picture');
+    if (problem) { if (steadyCue) posSay(steadyCue, 10); }
+    else posHelp(p, steadyCue, L.cmp ? L.cmp.rows : []);
+    return true;
+  }
+  pos.away = !problem && score >= HOLD_MIN ? 0 : pos.away + dt;
+  if (pos.away > 1.5) {
+    pos.blocked = true; pos.title = 'Paused';
+    pos.msg = cue || 'Come back into the pose';
+    posSay(pos.msg, 8);
+    return true;
+  }
+  return false;
 }
 
 function enterPose(i) {
@@ -2152,6 +2295,7 @@ function enterPose(i) {
   $('progressBar').style.width = `${(i / POSES.length) * 100}%`;
   $('prevBtn').disabled = i === 0;
   $('readyNote').textContent = '';
+  posEnter(p);
   if (n) {
     $('nextCard').style.visibility = 'visible';
     setImg($('nextImg'), n);
@@ -2172,6 +2316,7 @@ function enterPose(i) {
 function tick() {
   const now = performance.now(), dt = (now - state.last) / 1000; state.last = now;
   if (state.paused || state.waiting) return;
+  if (pos.on && posGate(POSES[state.idx], dt)) return render();
   const halfDur = halfOf(POSES[state.idx]);
   if (S.source === 'mic') {
     // The breath drives progress; time only animates the ring while a breath is heard.
@@ -2205,6 +2350,7 @@ function stopPractice() {
   if (synth) synth.cancel();
   droneStop();
   if (S.source === 'mic') micStop();
+  posStop();
 }
 
 function onHalfStart(p, isEntry) {
@@ -2259,6 +2405,13 @@ function render() {
   $('core').setAttribute('r', (22 + vol * 22).toFixed(1));
   $('core').setAttribute('fill', ph === 'inhale' ? '#d7e3e7' : 'var(--accent-soft)');
   $('arc').setAttribute('stroke', ph === 'inhale' ? 'var(--inhale)' : 'var(--exhale)');
+  if (pos.on) posLayout(p);
+  if (pos.on && pos.blocked) {   // waiting for the pose: no breath animation
+    $('phaseWord').textContent = pos.title; $('skCount').textContent = '';
+    $('phaseSub').textContent = pos.title === 'Paused' ? 'Tap the ring to go on' : 'Tap the ring to start now';
+    $('core').setAttribute('r', '22');
+    $('readyNote').textContent = pos.msg;
+  } else if (pos.on && $('readyNote').textContent && pos.reached) $('readyNote').textContent = '';
 }
 
 function advance(dir) {
@@ -2295,8 +2448,12 @@ $('exitBtn').addEventListener('click', () => { stopPractice(); show('setup'); })
 // In mic mode, tapping the ring counts a breath the mic missed.
 $('ring').addEventListener('click', () => {
   if (state.running && S.source === 'mic' && !state.paused && !state.waiting) completeHalf(0);
+  // My position: tapping the ring starts (or resumes) the count without waiting for a match.
+  if (posOn() && pos.blocked) { const p = POSES[state.idx]; const first = !pos.reached; pos.force = pos.reached = true; pos.blocked = false; state.elapsed = 0; if (first && !p.enter) onHalfStart(p, false); render(); }
 });
 $('againBtn').addEventListener('click', () => show('setup'));
+// My position: tap the picture/camera area to swap which one is big.
+$('practice').querySelector('.stage').addEventListener('click', () => { if (posOn()) { pos.swap = !pos.swap; posLayout(POSES[state.idx]); } });
 document.addEventListener('keydown', e => {
   if (!$('practice').classList.contains('active')) return;
   if (e.key === 'ArrowRight') advance(1);
@@ -2684,15 +2841,20 @@ async function labStartCamera() {
   }
   cam.lastVT = -1; lab.L = {};
   cancelAnimationFrame(cam.raf); cam.raf = requestAnimationFrame(labFrame);
+  // Backup loop: some browsers stop animation frames (e.g. a hidden or embedded view); frames are de-duplicated.
+  clearInterval(cam.iv); cam.iv = setInterval(labFrameOnce, 120);
 }
 function labStopCamera() {
-  cancelAnimationFrame(cam.raf); cam.raf = 0;
+  cancelAnimationFrame(cam.raf); cam.raf = 0; clearInterval(cam.iv); cam.iv = 0;
   if (cam.stream && cam.stream !== window.__labStream) cam.stream.getTracks().forEach(t => t.stop());
   cam.stream = null; $('labVideo').srcObject = null; lab.L = {};
   const c = $('labCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
 }
 function labFrame() {
   cam.raf = requestAnimationFrame(labFrame);
+  labFrameOnce();
+}
+function labFrameOnce() {
   const v = $('labVideo');
   if (!cam.lmk || v.readyState < 2 || v.currentTime === cam.lastVT || !v.videoWidth) return;
   cam.lastVT = v.currentTime;
@@ -2752,7 +2914,7 @@ function comparePose(live, ref) {
       const d = live[lk] - ref[rk];
       const s = Math.max(0, 1 - Math.max(0, Math.abs(d) - TOL) / FALL);
       wS += w * s; wT += w;
-      rows.push({ key: lk, kind, side: /L$/.test(lk) ? 'left' : /R$/.test(lk) ? 'right' : '', d, s, w, ref: ref[rk] });
+      rows.push({ key: lk, refKey: rk, kind, side: /L$/.test(lk) ? 'left' : /R$/.test(lk) ? 'right' : '', d, s, w, ref: ref[rk] });
     }
     const coverage = wRef ? wT / wRef : 0;
     const score = wT ? (wS / wT) * Math.min(1, coverage / 0.7) : 0;
