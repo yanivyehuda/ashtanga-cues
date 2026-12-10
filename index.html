@@ -380,10 +380,9 @@
         <div class="row"><div>Sound</div>
           <div style="display:flex;gap:6px;align-items:center">
             <select id="cueStyle">
+              <option value="bowl">Singing bowl</option>
               <option value="ocean">Ocean breath</option>
-              <option value="drone">Om drone</option>
               <option value="shishi">Shishi-odoshi</option>
-              <option value="bell">Soft bell</option>
               <option value="words">Spoken words</option>
               <option value="off">Off</option>
             </select>
@@ -1516,15 +1515,15 @@ if (!SEQUENCES[S.sequence] && S.style === 'custom' && STYLE_DEFAULT.custom) S.se
 if (!SEQUENCES[S.sequence]) S.sequence = DEFAULTS.sequence;
 if (!(S.style in STYLE_DEFAULT)) S.style = DEFAULTS.style;
 if (!inStyle(S.sequence, S.style)) S.style = SEQUENCES[S.sequence].style;   // settings from before the Style picker
-if (!['ocean', 'drone', 'shishi', 'bell', 'words', 'off'].includes(S.cueStyle)) S.cueStyle = DEFAULTS.cueStyle;  // e.g. a saved, removed "tone"
+if (S.cueStyle === 'bell' || S.cueStyle === 'drone') S.cueStyle = 'bowl';   // the soft bell became the singing bowl; the Om drone was removed
+if (!['bowl', 'ocean', 'shishi', 'words', 'off'].includes(S.cueStyle)) S.cueStyle = DEFAULTS.cueStyle;  // e.g. a saved, removed "tone"
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* not stored */ } };
 
 const CUE_HINTS = {
-  ocean: 'A soft ujjayi-like wash that swells on the inhale and recedes on the exhale',
-  drone: 'A low, continuous “Om” hum that opens up on the inhale and settles on the exhale',
-  shishi: 'Japanese bamboo fountain: water trickles in as you inhale, the bamboo tips with a hollow “tok” as you exhale',
-  bell: 'A quiet chime at the start of each inhale (higher) and exhale (lower)',
-  words: '“Inhale / exhale” spoken, with varied wording',
+  ocean: 'A soft ocean wash on the inhales: one breath a wave rolls in, the next it washes out',
+  bowl: 'A softly struck singing bowl at the start of each inhale, alternating a higher and a lower bowl',
+  shishi: 'Japanese bamboo fountain, on the inhales: one breath the water trickles in, the next the bamboo tips with a hollow “kon”',
+  words: 'A spoken cue on the inhales, alternating “Inhale” and “Breathe in”',
   off: 'No breath sound — the ring on screen still shows the rhythm'
 };
 
@@ -1819,19 +1818,46 @@ function playOcean(phase, dur) {
   src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + d + 0.05);
 }
 
-function playBell(phase) {
-  const a = audio(), t = a.currentTime;
-  const base = phase === 'inhale' ? 528 : 396, vol = phase === 'inhale' ? 1 : 0.7;
-  [[1, 0.25, 3.5], [2.76, 0.09, 2], [5.4, 0.04, 1.2], [8.93, 0.02, 0.8]].forEach(([m, amp, decay]) => {
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.value = base * m;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * vol, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-    o.connect(g).connect(master); o.start(t); o.stop(t + decay + 0.05);
+/* Singing bowl, struck softly with a felt mallet: a higher bowl on the inhale, a lower one on the exhale.
+   A real bowl's tones are not harmonic (about 1 : 2.71 : 5.13 : 8.27), and each one is a pair of slightly
+   different frequencies, which gives the slow "wah-wah" shimmer. The low tone rings longest; a small room
+   reverb adds space. A new strike gently damps the one before, so the sound never piles up. */
+let bowlVerb = null, bowlLast = null;
+function bowlRoom(a) {
+  if (bowlVerb) return bowlVerb;
+  const len = a.sampleRate * 3, ir = a.createBuffer(2, len, a.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  const conv = a.createConvolver(); conv.buffer = ir;
+  const wet = a.createGain(); wet.gain.value = 0.32;
+  conv.connect(wet).connect(master);
+  return (bowlVerb = conv);
+}
+// One strike per breath (breathSound alternates the two bowls: ping … pong … ping)
+function playBowl(high) {
+  const a = audio(), t = a.currentTime + 0.02, room = bowlRoom(a);
+  const base = high ? 262 : 196, vol = high ? 0.5 : 0.42;
+  if (bowlLast) { const g = bowlLast.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(g.value * 0.25, t + 0.6); }
+  const out = a.createGain(); out.gain.value = vol;
+  out.connect(master); out.connect(room); bowlLast = out;
+  // [ratio, loudness, ring time (s), shimmer speed (Hz)]
+  [[1, 1, 9, 0.9], [2.71, 0.42, 5.5, 1.7], [5.13, 0.16, 2.8, 2.6], [8.27, 0.06, 1.4, 3.3]].forEach(([m, amp, ring, beat]) => {
+    for (const [df, share] of [[0, 0.55], [beat, 0.45]]) {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = base * m + df;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(amp * share, t + 0.018);           // soft felt attack
+      g.gain.exponentialRampToValueAtTime(0.0001, t + ring);
+      o.connect(g).connect(out); o.start(t); o.stop(t + ring + 0.1);
+    }
   });
+  // The mallet's soft "thud"
+  const n = a.createBufferSource(); n.buffer = noiseBuf;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+  const ng = a.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(0.35, t + 0.006); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  n.connect(lp).connect(ng).connect(out); n.start(t); n.stop(t + 0.1);
 }
 
-/* Om drone: two slightly detuned saws + a sub, through a resonant low-pass that
+/* Om drone (removed from the Sound choices on 2026-12-11; kept dormant): two slightly detuned saws + a sub, through a resonant low-pass that
    gives an "oh → mm" vowel colour. It runs continuously during practice; each
    breath only swells or settles it. */
 let drone = null;
@@ -1864,62 +1890,81 @@ function droneStop() {
   drone = null;
 }
 
-/* Shishi-odoshi (bamboo water fountain).
-   Inhale: water trickles into the bamboo (a stream of small bubble "plinks").
-   Exhale: the full bamboo tips, pours out, and knocks the stone — "tok". */
-function playBubble(a, t, amp) {
+/* Shishi-odoshi (bamboo water fountain), modelled on how the real thing sounds, in a small garden "room".
+   Inhale: a thin stream of water runs into the bamboo: a soft, uneven hiss with a few small drops.
+   Exhale: the full bamboo tips, the water splashes out, and the empty bamboo knocks the stone: a hollow,
+   woody "kon" (a few fast-dying tube resonances, slightly different every time) with a faint rebound. */
+let whiteBuf = null, shishiPan = 0;
+function shishiOut(a, pan = 0) {
+  if (!whiteBuf) {
+    whiteBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate);
+    const d = whiteBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const g = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null;
+  if (p) { p.pan.value = pan; g.connect(p); p.connect(master); p.connect(bowlRoom(a)); }
+  else { g.connect(master); g.connect(bowlRoom(a)); }
+  return g;
+}
+// A real water drop is a tiny bubble ringing for a few milliseconds, its pitch rising slightly.
+function playDrop(a, t, amp, out) {
   const o = a.createOscillator(), g = a.createGain();
-  const f = 900 + Math.random() * 1400, d = 0.03 + Math.random() * 0.04;
+  const f = 700 * Math.pow(4, Math.random()), d = 0.012 + Math.random() * 0.02;   // 0.7–2.8 kHz
   o.type = 'sine';
-  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + d);   // bubbles rise in pitch
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (1.08 + Math.random() * 0.12), t + d * 2);
+  g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0.0001, t + 0.001, d / 3);
+  o.connect(g).connect(out); o.start(t); o.stop(t + d * 3 + 0.02);
 }
 function playTrickle(dur) {
-  const a = audio(), t0 = a.currentTime, end = t0 + dur * 0.9;
-  // Soft water bed
-  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.2;
-  const g = a.createGain();
-  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.12, t0 + 0.4); g.gain.linearRampToValueAtTime(0.0001, end);
-  src.connect(bp).connect(g).connect(master); src.start(t0); src.stop(end + 0.05);
-  // Droplets: sparse at first, denser as the bamboo fills
-  let t = t0 + 0.1;
-  while (t < end) {
-    const fill = (t - t0) / (end - t0);
-    playBubble(a, t, 0.05 + Math.random() * 0.06);
-    t += 0.05 + Math.random() * (0.22 - fill * 0.14);
+  const a = audio(), t0 = a.currentTime + 0.02, end = t0 + dur * 0.92;
+  const out = shishiOut(a, -0.25);
+  // The stream: high, airy hiss whose loudness flutters unevenly, like water running off a lip
+  const src = a.createBufferSource(); src.buffer = whiteBuf; src.loop = true;
+  const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+  const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5500;
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0);
+  for (let t = t0; t < end; t += 0.045) {
+    const rise = Math.min(1, (t - t0) / 0.6) * Math.min(1, (end - t) / 0.5);
+    g.gain.setTargetAtTime(rise * (0.025 + Math.random() * 0.035), t, 0.02);
+  }
+  g.gain.setTargetAtTime(0.0001, end, 0.08);
+  src.connect(hp).connect(lp).connect(g).connect(out); src.start(t0); src.stop(end + 0.5);
+  // A few drops, a little more often as the bamboo fills
+  for (let t = t0 + 0.2 + Math.random() * 0.3; t < end - 0.1; ) {
+    playDrop(a, t, 0.03 + Math.random() * 0.05, out);
+    t += 0.18 + Math.random() * (0.55 - 0.3 * (t - t0) / (end - t0));
   }
 }
-function playTok(a, t) {
-  // Hollow bamboo knock: a short click into two resonant bamboo modes
-  const click = a.createBufferSource(); click.buffer = noiseBuf;
-  const cg = a.createGain(); cg.gain.setValueAtTime(0.9, t); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
-  [[520, 18, 0.9], [1180, 14, 0.35]].forEach(([f, q, amp]) => {
-    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-    const g = a.createGain(); g.gain.value = amp * 4;
-    click.connect(cg).connect(bp).connect(g).connect(master);
+function playKon(a, t, amp, out) {
+  const pitch = 0.96 + Math.random() * 0.08;   // never exactly the same knock
+  // Hollow bamboo: a few tube resonances, all dying within a fraction of a second
+  [[410, 1, 0.13], [1020, 0.45, 0.07], [1690, 0.22, 0.045], [2620, 0.12, 0.025]].forEach(([f, a0, ring]) => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * pitch * 1.03, t); o.frequency.exponentialRampToValueAtTime(f * pitch, t + 0.02);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(a0 * amp, t + 0.0015);
+    g.gain.setTargetAtTime(0.0001, t + 0.002, ring / 3);
+    o.connect(g).connect(out); o.start(t); o.stop(t + ring * 2 + 0.05);
   });
-  click.start(t); click.stop(t + 0.05);
-  const o = a.createOscillator(), og = a.createGain();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(640, t); o.frequency.exponentialRampToValueAtTime(470, t + 0.12);
-  og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.45, t + 0.003); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-  o.connect(og).connect(master); o.start(t); o.stop(t + 0.25);
+  // The hard contact with the stone: a very short, bright click
+  const n = a.createBufferSource(); n.buffer = whiteBuf;
+  const hp = a.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 3200; hp.Q.value = 0.8;
+  const ng = a.createGain(); ng.gain.setValueAtTime(0.5 * amp, t); ng.gain.setTargetAtTime(0.0001, t + 0.001, 0.003);
+  n.connect(hp).connect(ng).connect(out); n.start(t, Math.random()); n.stop(t + 0.03);
 }
 function playPourAndTok(dur) {
-  const a = audio(), t = a.currentTime;
-  // Water pouring out as the bamboo tips
-  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
-  bp.frequency.setValueAtTime(1600, t); bp.frequency.exponentialRampToValueAtTime(700, t + 0.6);
-  const g = a.createGain();
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-  src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t + 0.75);
-  // The empty bamboo swings back and knocks the stone
-  playTok(a, t + 0.45);
+  const a = audio(), t = a.currentTime + 0.02, out = shishiOut(a, 0.2);
+  // The bamboo tips and the water splashes out into the basin
+  const src = a.createBufferSource(); src.buffer = whiteBuf; src.loop = true;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+  bp.frequency.setValueAtTime(2600, t); bp.frequency.exponentialRampToValueAtTime(900, t + 0.5);
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.09, t + 0.06); g.gain.setTargetAtTime(0.0001, t + 0.12, 0.12);
+  src.connect(bp).connect(g).connect(out); src.start(t); src.stop(t + 0.8);
+  for (let i = 0; i < 6; i++) playDrop(a, t + 0.05 + Math.random() * 0.4, 0.03 + Math.random() * 0.04, out);
+  // The empty bamboo swings back onto the stone, and bounces once, softly
+  playKon(a, t + 0.32, 0.55, out);
+  playKon(a, t + 0.32 + 0.09 + Math.random() * 0.03, 0.12, out);
 }
-function playShishi(phase, dur) { phase === 'inhale' ? playTrickle(dur) : playPourAndTok(dur); }
 
 const BREATH_WORDS = {
   inhale: ['Inhale', 'Breathe in', 'Long inhale', 'And in'],
@@ -1932,20 +1977,25 @@ function breathSound(phase, dur, { allowWords = true } = {}) {
     if (S.cueStyle === 'drone') droneStart();
     return;
   }
+  // Every sound plays on the inhale only, alternating between two versions from one breath to the next
+  // (bowl: ping / pong; bamboo: fill / tip; ocean: wave in / wave out; words: "Inhale" / "Breathe in").
+  if (phase !== 'inhale') return;
+  breathFlip = !breathFlip;
+  const A = breathFlip;
   switch (S.cueStyle) {
-    case 'ocean': return playOcean(phase, dur);
-    case 'drone': return droneSwell(phase, dur);
-    case 'shishi': return playShishi(phase, dur);
-    case 'bell': return playBell(phase);
-    case 'words': if (allowWords) sayCue(S.vary ? pick(BREATH_WORDS[phase]) : BREATH_WORDS[phase][0]); return;
+    case 'ocean': return playOcean(A ? 'inhale' : 'exhale', dur * 2);
+    case 'shishi': return A ? playTrickle(dur * 2) : playPourAndTok(dur);
+    case 'bowl': return playBowl(A);
+    case 'words': if (allowWords) sayCue(A ? BREATH_WORDS.inhale[0] : BREATH_WORDS.inhale[1]); return;
   }
 }
+let breathFlip = false;
 function previewBreath() {
   const half = S.breathSecs / 2;
-  if (S.cueStyle === 'words') { say('Inhale', { soft: true, interrupt: true }); setTimeout(() => say('Exhale', { soft: true }), half * 1000); return; }
-  breathSound('inhale', half);
-  setTimeout(() => breathSound('exhale', half), half * 1000);
-  if (S.cueStyle === 'drone') setTimeout(() => { if (!state.running) droneStop(); }, half * 2000 + 300);
+  breathFlip = false;
+  if (S.cueStyle === 'words') { say('Inhale', { soft: true, interrupt: true }); setTimeout(() => say('Breathe in', { soft: true }), S.breathSecs * 1000); return; }
+  breathSound('inhale', half);                                        // the first version…
+  setTimeout(() => breathSound('inhale', half), S.breathSecs * 1000); // …and the other one, a breath later
 }
 
 /* ---------------- Microphone breath detection ----------------
