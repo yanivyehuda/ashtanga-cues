@@ -78,6 +78,8 @@
   .brand h1 { margin: 0; font-size: 30px; }
   .brand p { margin: 6px 0 0; color: var(--accent); font-style: italic; font-family: Georgia, serif; font-size: 14px; }
   .home-body { display: flex; flex-direction: column; gap: 10px; }
+  .tc-seg { display: flex; margin-top: 8px; }
+  .tc-seg button { flex: 1; }
   .seq-select { display: block; width: 100%; max-width: none; margin-top: 4px; font-size: 16px; border: none; background: transparent; padding: 2px 0; }
   .flip { transform: scaleX(-1); }
   .vinyasa-badge.jump { background: var(--accent, #9a5b3c); font-size: 14px; font-weight: 600; padding: 6px 12px; }
@@ -369,6 +371,14 @@
         <div class="lbl">Sequence</div>
         <select id="seqSel" class="seq-select" aria-label="Sequence"></select>
         <div class="hint" id="seqMeta"></div>
+        <div id="tcBox" hidden>
+          <div class="segmented tc-seg" id="tcLevel"><button type="button" data-val="easy">Easy</button><button type="button" data-val="normal">Normal</button><button type="button" data-val="challenging">Challenging</button></div>
+          <div class="segmented tc-seg" id="tcLen"><button type="button" data-val="15">15 min</button><button type="button" data-val="30">30 min</button><button type="button" data-val="45">45 min</button><button type="button" data-val="60">60 min</button></div>
+          <div class="hint" id="tcPeak"></div>
+          <div class="flow-actions">
+            <button type="button" class="small-btn" id="tcNew">↻ New class</button>
+          </div>
+        </div>
         <div class="flow-actions" id="flowActions" hidden>
           <button type="button" class="small-btn" id="flowNew">+ New</button>
           <button type="button" class="small-btn" id="flowEdit">Edit</button>
@@ -391,11 +401,18 @@
 
       <div class="card pace">
         <div class="row"><div>Follow<div class="hint" id="sourceHint"></div></div>
-          <div class="segmented" id="followSeg"><button type="button" data-val="timer">Timer</button><button type="button" data-val="manual">Manual</button><button type="button" data-val="pose">My position</button></div></div>
+          <div class="segmented" id="followSeg"><button type="button" data-val="manual">Manual</button><button type="button" data-val="timer">Timer</button><button type="button" data-val="pose">My position</button></div></div>
         <div class="row"><div>Warm-up<div class="hint" id="warmHint"></div></div>
-          <label class="switch"><input type="checkbox" id="warmHome" aria-label="Warm-up first"><span class="slider"></span></label></div>
-        <div class="row"><div>Images</div>
-          <div class="segmented" data-seg="imageSet"><button type="button" data-val="F">Female</button><button type="button" data-val="M">Male</button></div></div>
+          <select id="warmSel" aria-label="Warm-up">
+            <option value="off">Off</option>
+            <option value="match">Match the practice</option>
+            <option value="surprise">Surprise me</option>
+            <option value="classic">Classic</option>
+            <option value="standing">Standing</option>
+            <option value="lying">Lying down</option>
+            <option value="spine">Spine waves</option>
+            <option value="hips">Hips</option>
+          </select></div>
         <div class="row"><div>Sound</div>
           <div style="display:flex;gap:6px;align-items:center">
             <select id="cueStyle">
@@ -472,6 +489,12 @@
       <div class="group">
         <div class="row"><div><div class="label">Tolerance</div><div class="hint" id="labTolHint"></div></div>
           <div class="segmented" data-seg="labTol"><button type="button" data-val="15">15°</button><button type="button" data-val="5p">5%</button><button type="button" data-val="1p">1%</button></div></div>
+      </div>
+
+      <div class="group-title">Warm-up</div>
+      <div class="group">
+        <div class="row"><div><div class="label">Vary the warm-up</div><div class="hint">Shuffles the order within each part and changes how many rounds of each movement, so no two warm-ups are quite the same</div></div>
+          <label class="switch"><input type="checkbox" data-key="warmVary"><span class="slider"></span></label></div>
       </div>
 
       <div class="group-title">Sun salutation rounds</div>
@@ -551,6 +574,7 @@
       <h2>Practice complete</h2>
       <p id="doneMeta"></p>
       <p class="serif" style="color:var(--accent);font-style:italic">Sthira sukham asanam — steady and at ease</p>
+      <button type="button" class="secondary" id="tcKeep" hidden>Keep this class as my flow</button>
     </div>
     <button class="primary" id="againBtn">Back to start</button>
   </section>
@@ -566,8 +590,6 @@
       <div class="group flow-opts">
         <div class="row"><div><div class="label">Between poses</div><div class="hint" id="transHint"></div></div>
           <div class="segmented" id="flowTrans"><button type="button" data-val="none">None</button><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="rest">Rest</button></div></div>
-        <div class="row"><div><div class="label">Warm-up first</div><div class="hint">About 8 min of gentle seated and hands-and-knees stretches</div></div>
-          <label class="switch"><input type="checkbox" id="flowWarm"><span class="slider"></span></label></div>
         <div class="row"><div class="label">End with Savasana</div>
           <label class="switch"><input type="checkbox" id="flowSava"><span class="slider"></span></label></div>
       </div>
@@ -843,12 +865,18 @@ const CATALOG = Object.fromEntries([
   ['0008', 'Bitilasana', 'Cow Pose', 5, 'Hands and knees: belly drops, chest forward, gaze up.'],
   ['0009', 'Marjaryasana', 'Cat Pose', 5, 'Hands and knees: round the back, press the floor away, chin in.'],
   ['0011', 'Parivrtta Bharmanasana', 'Open Arm Twist', 3, 'Hands and knees: one arm reaches up to the sky, chest turns open.'],
-  ['0012', 'Parsva Balasana', 'Thread the Needle', 3, 'Slide the arm under the body, shoulder and ear to the mat, hips over the knees.']
+  ['0012', 'Parsva Balasana', 'Thread the Needle', 3, 'Slide the arm under the body, shoulder and ear to the mat, hips over the knees.'],
+  ['0013', 'Apanasana', 'Knees to Chest', 5, 'Lying on the back, hug both knees to the chest, rock gently side to side.'],
+  ['0014', 'Parsva Tadasana', 'Standing Side Bend', 3, 'Stand tall, arms overhead, hold one wrist and lean to the side.'],
+  ['0015', 'Kati Chakrasana', 'Standing Hip Circles', 4, 'Feet hip-width, hands on the hips, circle the hips slowly.'],
+  ['0016', 'Dandayamana Bharmanasana', 'Bird Dog', 3, 'Hands and knees: reach one arm forward and the opposite leg back, body level.'],
+  ['0017', 'Uttana Shishosana', 'Puppy Pose', 5, 'From hands and knees, walk the hands forward, hips over the knees, chest melts down.']
 ].map(([id, sk, en, hold, guide, say]) => [id, {
   id, sanskrit: sk, english: en, hold, guidance: guide, sayEn: say,
   image: `images/${id}M_${sk}_${en} _guidance.webp`
 }]));
 const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700', '0005': '0700', '0006': '0700', '0007': '0690', '0008': '0003', '0009': '0004', '0011': '0006', '0012': '0670', '0565': '0570',
+  '0013': '1160', '0014': '0020', '0015': '0010', '0016': '0008', '0017': '0670',
   '1010': '0090', '1030': '0040', '1040': '0100', '1050': '0140', '1060': '0010', '1080': '0330', '1090': '0080',
   '1100': '0060', '1110': '0060', '1120': '0060', '1130': '0570', '1140': '0390', '1150': '0720', '1160': '0520',
   '1170': '0070', '1180': '0050', '1190': '0050', '1200': '0080', '1230': '0001',
@@ -1019,35 +1047,149 @@ const INTERMEDIATE = [
 ];
 /* Optional warm-up: seated, then down to the mat, then standing, ending in Samasthitih ready for Sun A.
    pace: breath-length multiplier, easing from slow to the chosen tempo.   n: breaths for this step. */
-const WARMUP = [
-  H('0001', { pace: 1.4, say: 'Welcome. Sit cross-legged, spine tall. Begin the ujjayi breath, long and even' }),
-  ...Array.from({ length: 4 }, () => [H('0002', { m: 'inhale', t: 'Arms up', pace: 1.3 }), H('0001', { m: 'exhale', t: 'Hands to the knees', pace: 1.3 })]).flat(),
-  ...Array.from({ length: 4 }, () => [H('0003', { m: 'inhale', t: 'Open the chest', pace: 1.2 }), H('0004', { m: 'exhale', t: 'Round the back', pace: 1.2 })]).flat(),
-  H('0001', { n: 4, pace: 1.15, say: 'Shoulder rolls. Inhale up, exhale back and down. Then let the head circle slowly' }),
-  H('0005', { s: 'R', pace: 1.1, say: 'Inhale, arm up. Exhale, lean over' }), H('0005', { s: 'L', pace: 1.1, say: 'Other side' }),
-  H('0006', { s: 'R', pace: 1.05, say: 'Inhale, lengthen. Exhale, turn gently' }), H('0006', { s: 'L', pace: 1.05, say: 'Other side' }),
-  H('0007', { say: 'Walk the hands forward, soften the back' }),
-  ...Array.from({ length: 5 }, (_, i) => [
-    H('0008', { m: 'inhale', t: 'Cow', pace: 1.2, say: i ? undefined : 'Come onto hands and knees, wrists under the shoulders. Inhale, belly down, chest forward' }),
-    H('0009', { m: 'exhale', t: 'Cat', pace: 1.2, say: i ? undefined : 'Exhale, round the back' })]).flat(),
-  // Thread the needle: arm opens up to the sky, then slides under the body; rest there on each side.
-  ...['R', 'L'].flatMap(s => [
-    ...Array.from({ length: 3 }, (_, i) => [
-      H('0011', { m: 'inhale', s, t: 'Arm up', pace: 1.2, say: i ? undefined : s === 'R' ? 'Back to a flat back. Inhale, right arm up to the sky' : 'Hands and knees. Inhale, left arm up to the sky' }),
-      H('0012', { m: 'exhale', s, t: 'Thread under', pace: 1.2, say: i ? undefined : 'Exhale, thread it under, shoulder to the mat' })]).flat(),
-    H('0012', { n: 3, s, pace: 1.1, say: 'Stay. Rest the shoulder and ear down, breathe into the upper back' })
-  ]),
-  H('0670', { n: 5, say: 'Sit back to the heels, rest' }),
-  H('0070', { n: 8, say: 'Tuck the toes, lift up. Pedal the feet' }),
-  H('0060', { n: 3, say: 'Gently, roll the shoulders back' }),
-  H('0070', { n: 3, say: 'Back to Down Dog' }),
-  H('0030', { n: 5, say: 'Walk the feet to the hands. Soft knees, hold the elbows, sway' }),
-  H('0010', { n: 5, say: 'Roll up slowly. Feet together, steady breath' }),
-  ...Array.from({ length: 3 }, () => [
-    H('0020', { m: 'inhale', t: 'Arms up' }), H('0030', { m: 'exhale', t: 'Fold' }), H('0040', { m: 'inhale', t: 'Lengthen' }),
-    H('0030', { m: 'exhale', t: 'Fold' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })
-  ]).flat()
-];
+/* Five warm-ups. Each is a list of sections; a section is a list of blocks. A block is either a fixed
+   list of steps, or W(rounds, min, max, n => steps) for something repeated. With "Vary the warm-up"
+   on, blocks inside a section marked `mix` are shuffled and each W block gets a random round count
+   between min and max (for a hold, the "rounds" are its breaths). Every warm-up ends standing in
+   Samasthitih, ready for what follows. Movement blocks start on an inhale and end on an exhale. */
+const W = (r, min, max, f) => ({ r, min, max, f });
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
+const first = (i, text) => i ? undefined : text;
+const halfSun = W(3, 2, 4, n => rep(n, () => [
+  H('0020', { m: 'inhale', t: 'Arms up' }), H('0030', { m: 'exhale', t: 'Fold' }), H('0040', { m: 'inhale', t: 'Lengthen' }),
+  H('0030', { m: 'exhale', t: 'Fold' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })]));
+const catCow = (r, min, max, pace = 1.2) => W(r, min, max, n => rep(n, i => [
+  H('0008', { m: 'inhale', t: 'Cow', pace, say: first(i, 'Come onto hands and knees, wrists under the shoulders. Inhale, belly down, chest forward') }),
+  H('0009', { m: 'exhale', t: 'Cat', pace, say: first(i, 'Exhale, round the back') })]));
+const seatedArms = W(4, 3, 5, n => rep(n, () => [H('0002', { m: 'inhale', t: 'Arms up', pace: 1.3 }), H('0001', { m: 'exhale', t: 'Hands to the knees', pace: 1.3 })]));
+const seatedCatCow = W(4, 3, 6, n => rep(n, () => [H('0003', { m: 'inhale', t: 'Open the chest', pace: 1.2 }), H('0004', { m: 'exhale', t: 'Round the back', pace: 1.2 })]));
+const seatedSides = [H('0005', { s: 'R', pace: 1.1, say: 'Inhale, arm up. Exhale, lean over' }), H('0005', { s: 'L', pace: 1.1, say: 'Other side' })];
+const seatedTwist = [H('0006', { s: 'R', pace: 1.05, say: 'Inhale, lengthen. Exhale, turn gently' }), H('0006', { s: 'L', pace: 1.05, say: 'Other side' })];
+const threadNeedle = W(3, 2, 4, n => ['R', 'L'].flatMap(s => [
+  ...rep(n, i => [
+    H('0011', { m: 'inhale', s, t: 'Arm up', pace: 1.2, say: first(i, s === 'R' ? 'Hands and knees. Inhale, right arm up to the sky' : 'Hands and knees. Inhale, left arm up to the sky') }),
+    H('0012', { m: 'exhale', s, t: 'Thread under', pace: 1.2, say: first(i, 'Exhale, thread it under, shoulder to the mat') })]),
+  H('0012', { n: 3, s, pace: 1.1, say: 'Stay. Rest the shoulder and ear down, breathe into the upper back' })]));
+const dogToStand = [
+  H('0070', { n: 5, say: 'Tuck the toes, lift up to Down Dog. Pedal the feet' }),
+  H('0030', { n: 4, say: 'Walk the feet to the hands. Soft knees, hold the elbows, sway' }),
+  H('0010', { n: 3, say: 'Roll up slowly. Feet together, steady breath' })];
+
+const WARMUPS = {
+  classic: { name: 'Classic', sections: [
+    { blocks: [[H('0001', { pace: 1.4, say: 'Welcome. Sit cross-legged, spine tall. Begin the ujjayi breath, long and even' })]] },
+    { mix: true, blocks: [seatedArms, seatedCatCow,
+      W(4, 3, 6, n => [H('0001', { n, pace: 1.15, say: 'Shoulder rolls. Inhale up, exhale back and down. Then let the head circle slowly' })]),
+      seatedSides, seatedTwist] },
+    { blocks: [[H('0007', { say: 'Walk the hands forward, soften the back' })]] },
+    { mix: true, blocks: [catCow(5, 4, 7), threadNeedle] },
+    { blocks: [[H('0670', { n: 5, say: 'Sit back to the heels, rest' }),
+      H('0070', { n: 8, say: 'Tuck the toes, lift up. Pedal the feet' }),
+      H('0060', { n: 3, say: 'Gently, roll the shoulders back' }),
+      H('0070', { n: 3, say: 'Back to Down Dog' }),
+      H('0030', { n: 5, say: 'Walk the feet to the hands. Soft knees, hold the elbows, sway' }),
+      H('0010', { n: 5, say: 'Roll up slowly. Feet together, steady breath' })]] },
+    { blocks: [halfSun] }] },
+
+  standing: { name: 'Standing', sections: [
+    { blocks: [[H('0010', { n: 3, pace: 1.4, say: 'Welcome. Stand with the feet hip-width, arms by your sides. Begin the ujjayi breath, long and even' })]] },
+    { mix: true, blocks: [
+      W(4, 3, 6, n => [H('0010', { n, pace: 1.2, say: 'Shoulder rolls. Inhale up, exhale back and down' })]),
+      W(4, 3, 6, n => rep(n, i => [H('0020', { m: 'inhale', t: 'Arms up', pace: 1.2, say: first(i, 'Arm circles. Inhale, sweep the arms up') }),
+        H('0010', { m: 'exhale', t: 'Arms down', pace: 1.2 })])),
+      W(3, 2, 4, n => [H('0010', { n, pace: 1.15, say: 'Let the head circle slowly, one way, then the other' })]),
+      W(4, 3, 6, n => [H('0015', { n, pace: 1.15, say: 'Hands on the hips. Circle the hips slowly, then change direction' })])] },
+    { mix: true, blocks: [
+      [H('0014', { s: 'R', pace: 1.1, say: 'Arms up, hold the left wrist, lean to the right' }), H('0014', { s: 'L', pace: 1.1, say: 'Hold the right wrist, lean to the left' })],
+      W(5, 4, 6, n => [H('0030', { n, say: 'Fold forward. Soft knees, hold the elbows, sway' }), H('0010', { n: 2, say: 'Roll up slowly' })]),
+      W(4, 3, 6, n => [...rep(n, i => [H('0020', { m: 'inhale', t: 'Arms up', say: first(i, 'Chair pulses. Inhale, arms up') }),
+        H('0080', { m: 'exhale', t: 'Sit back' })]), H('0020', { m: 'inhale', t: 'Rise up' }), H('0010', { m: 'exhale', t: 'Arms down' })])] },
+    { blocks: [[H('0030', { n: 2, say: 'Fold forward, hands to the floor' }),
+      H('1010', { s: 'R', n: 4, say: 'Step the left foot back, knee down. Low lunge, hips sink forward' }),
+      H('0070', { n: 3, say: 'Step back to Down Dog' }),
+      H('1010', { s: 'L', n: 4, say: 'Step the left foot forward between the hands, back knee down. Low lunge' }),
+      H('0070', { n: 3, say: 'Down Dog' }),
+      H('0030', { n: 3, say: 'Walk the feet to the hands' }),
+      H('0010', { n: 3, say: 'Roll up slowly. Feet together' })]] },
+    { blocks: [halfSun] }] },
+
+  lying: { name: 'Lying down', sections: [
+    { blocks: [[H('0720', { n: 3, pace: 1.4, say: 'Welcome. Lie on your back, arms by your sides. Begin the ujjayi breath, long and even' })]] },
+    { mix: true, blocks: [
+      W(5, 4, 7, n => [H('0013', { n, pace: 1.25, say: 'Hug both knees to the chest. Rock gently side to side' })]),
+      W(4, 3, 6, n => [H('0565', { n, pace: 1.15, say: 'Feet flat, hip-width. Lift the hips into a bridge. Stay, breathe' }), H('0720', { n: 2, say: 'Lower down slowly' })]),
+      [H('0520', { s: 'R', n: 5, pace: 1.1, say: 'Right leg up, hold the big toe. Other leg long' }), H('0520', { s: 'L', n: 5, pace: 1.1, say: 'Left leg up' })]] },
+    { mix: true, blocks: [
+      [H('1150', { s: 'R', n: 4, say: 'Knees to the left, arms wide, look right. Lying twist' }), H('1150', { s: 'L', n: 4, say: 'Other side' })],
+      W(5, 4, 7, n => [H('1160', { n, say: 'Hold the outer feet, knees wide toward the armpits. Happy baby' })])] },
+    { blocks: [[H('0013', { n: 2, say: 'Hug the knees in, then roll up to sit' }),
+      H('0001', { n: 3, say: 'Sit tall, cross-legged' })]] },
+    { blocks: [catCow(4, 3, 6), dogToStand] },
+    { blocks: [halfSun] }] },
+
+  spine: { name: 'Spine waves', sections: [
+    { blocks: [[H('0001', { n: 3, pace: 1.4, say: 'Welcome. Sit cross-legged, spine tall. Begin the ujjayi breath, long and even' })]] },
+    { mix: true, blocks: [seatedCatCow, seatedArms, seatedTwist] },
+    { mix: true, blocks: [catCow(6, 4, 8),
+      W(3, 2, 4, n => ['R', 'L'].flatMap(s => rep(n, i => [
+        H('0016', { m: 'inhale', s, t: 'Reach long', say: first(i, s === 'R' ? 'Bird dog. Inhale, right arm forward, left leg back' : 'Other side. Inhale, left arm forward, right leg back') }),
+        H('0009', { m: 'exhale', t: 'Elbow to knee', say: first(i, 'Exhale, draw the elbow to the knee') })]))),
+      threadNeedle,
+      W(5, 4, 6, n => [H('0017', { n, say: 'Walk the hands forward, hips over the knees, chest melts down. Puppy pose' })])] },
+    { blocks: [W(4, 3, 5, n => rep(n, i => [
+      H('1100', { m: 'inhale', t: 'Glide forward, cobra', say: first(i, 'Spine waves. From child’s pose, inhale, glide forward into cobra') }),
+      H('0670', { m: 'exhale', t: 'Back to child’s pose' })])),
+      [H('0670', { n: 3, say: 'Rest in child’s pose' })], dogToStand] },
+    { blocks: [halfSun] }] },
+
+  hips: { name: 'Hips', sections: [
+    { blocks: [[H('0001', { n: 3, pace: 1.4, say: 'Welcome. Sit cross-legged, spine tall. Begin the ujjayi breath, long and even' })]] },
+    { mix: true, blocks: [
+      W(5, 4, 7, n => [H('0470', { n, pace: 1.2, say: 'Soles of the feet together, let the knees drop wide. Gently rock' })]),
+      seatedSides, seatedTwist] },
+    { blocks: [catCow(4, 3, 6), [H('0070', { n: 3, say: 'Tuck the toes, lift up to Down Dog' })]] },
+    { blocks: ['R', 'L'].map(s => W(4, 3, 6, n => [
+      H('1010', { s, n, say: s === 'R' ? 'Step the right foot forward. Back knee down, low lunge' : 'Step the left foot forward. Low lunge' }),
+      H('1080', { s, n: n + 1, say: 'Slide the front shin down, back leg long. Pigeon' }),
+      H('0070', { n: 2, say: 'Back to Down Dog' })])) },
+    { mix: true, blocks: [
+      W(5, 4, 7, n => [H('0030', { n: 2, say: 'Walk the feet to the hands' }), H('1090', { n, say: 'Squat, heels down, elbows inside the knees. Garland' }), H('0030', { n: 2, say: 'Fold' })]),
+      [H('2480', { s: 'R', n: 3, say: 'Kneel, right leg out to the side, lean over it. Gate pose' }), H('2480', { s: 'L', n: 3, say: 'Other side' })]] },
+    { blocks: [dogToStand, halfSun] }] }
+};
+const WARM_KINDS = Object.keys(WARMUPS);
+// Which warm-up suits a sequence ("Match the practice").
+const WARM_MATCH = { full: 'classic', inter: 'spine', sunA: 'standing', vin30: 'standing', vin60: 'classic',
+  advanced: 'classic', advA: 'spine', advB: 'spine', advC: 'hips' };
+// A small seeded random source, so the home screen's time and the practice agree; reseeded after each start.
+let warmSeed = (Math.random() * 2 ** 32) >>> 0;
+const seeded = seed => () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function warmSteps(kind, vary, rnd = seeded(warmSeed)) {
+  const w = WARMUPS[kind] || WARMUPS.classic;
+  return w.sections.flatMap(sec => {
+    let blocks = sec.blocks;
+    if (vary && sec.mix) { blocks = [...blocks]; for (let i = blocks.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; } }
+    return blocks.flatMap(b => Array.isArray(b) ? b : b.f(vary ? b.min + Math.floor(rnd() * (b.max - b.min + 1)) : b.r));
+  });
+}
+const WARMUP = warmSteps('classic', false);
+// A warm-up choice: 'off', 'match' (suits the practice), 'surprise' (a different one each time) or a warm-up's key.
+const normWarm = v => v === true ? 'match' : (v === 'match' || v === 'surprise' || WARM_KINDS.includes(v)) ? v : 'off';
+const warmOn = v => normWarm(v) !== 'off';
+// For a flow of your own, "match" looks at what the flow is mostly made of.
+function matchFlow(flow) {
+  const n = c => flow.steps.filter(x => META[x.p] && META[x.p].cats.includes(c)).length;
+  const score = { spine: n('backbend') + n('arm') + n('inversion'), hips: n('hips') + n('bind'), standing: n('standing'), lying: n('lying') + n('rest') };
+  const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
+  return best && best[1] >= 2 ? best[0] : 'classic';
+}
+function resolveWarm(choice, key) {
+  choice = normWarm(choice);
+  if (choice === 'surprise') return WARM_KINDS[Math.floor(seeded(warmSeed ^ 0x9E3779B9)() * WARM_KINDS.length)];
+  if (choice === 'match') { const seq = SEQUENCES[key]; return seq && seq.flow ? matchFlow(seq.flow) : WARM_MATCH[key] || 'classic'; }
+  return WARMUPS[choice] ? choice : 'classic';
+}
+const warmFor = (choice, key) => warmSteps(resolveWarm(choice, key), S.warmVary);
 /* ---------- Vinyasa and Advanced sessions ----------
    A held pose with no `e` breathes in whole breaths, so it ends on the same half as the step before it:
    movements alone set the inhale/exhale order. `e` enters a pose on that half (and it then ends on it). */
@@ -1307,13 +1449,13 @@ const SEQUENCES = {
   advA:     { style: 'advanced', name: 'Arm balances & inversions', parts: () => ADVANCED_A },
   advB:     { style: 'advanced', name: 'Backbends & hips', parts: () => ADVANCED_B },
   advC:     { style: 'advanced', name: 'Binds & deep twists', parts: () => ADVANCED_C },
-  warmup:   { style: '*', name: 'Warm-up only', parts: () => WARMUP }
+  warmup:   { style: '*', name: 'Warm-up only', parts: () => warmFor(['off', 'match'].includes(normWarm(S.warmup)) ? 'classic' : S.warmup, 'warmup') }
 };
 const STYLE_DEFAULT = { ashtanga: 'sunA', vinyasa: 'vin30', advanced: 'advanced' };
 const inStyle = (k, style) => SEQUENCES[k] && (SEQUENCES[k].style === style || SEQUENCES[k].style === '*');
 // The warm-up switch plays it before sequences that start with Sun A, and before every Vinyasa and Advanced session.
 const WARMUP_BEFORE = ['full', 'inter', 'sunA', 'vin30', 'vin60', 'advanced', 'advA', 'advB', 'advC'];
-const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B, ADVANCED_C, INTERMEDIATE].flat();
+const ALL_STEPS = [...WARM_KINDS.map(k => warmSteps(k, false)), SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B, ADVANCED_C, INTERMEDIATE].flat();
 
 /* ---------- Pose tags for the flow builder ----------
    id  categories  level (1 beginner, 2 intermediate, 3 advanced)  s = done on each side  position
@@ -1331,6 +1473,11 @@ const META = {};
 0009 warmup 1 - K
 0011 warmup,twist 1 s K
 0012 warmup,twist 1 s K
+0013 warmup,lying 1 - B
+0014 warmup,standing 1 s S
+0015 warmup,standing 1 - S
+0016 warmup 1 s K
+0017 warmup,backbend 1 - K
 0010 standing 1 - S
 0020 standing,flow 1 - S
 0030 standing,fold 1 - S
@@ -1522,7 +1669,7 @@ function cleanFlow(f) {
   return {
     id: String(f.id || Date.now().toString(36)), name: String(f.name || 'My flow').slice(0, 40),
     trans: ['none', 'vinyasa', 'rest'].includes(f.trans) ? f.trans : 'none',
-    warmup: !!f.warmup, savasana: f.savasana !== false,
+    warmup: normWarm(f.warmup), savasana: f.savasana !== false,
     steps: (Array.isArray(f.steps) ? f.steps : []).filter(x => x && poseInfo(x.p)).map(x => ({
       p: x.p, s: ['B', 'R', 'L'].includes(x.s) ? x.s : 'B',
       n: Math.min(SPECIAL[x.p] ? 10 : 30, Math.max(1, Math.round(+x.n) || (SPECIAL[x.p] ? SPECIAL[x.p].def : CATALOG[x.p].hold)))
@@ -1595,9 +1742,110 @@ function flowSteps(f, startPos) {
 
 function registerFlows() {
   Object.keys(SEQUENCES).filter(k => k.startsWith('my:')).forEach(k => delete SEQUENCES[k]);
-  FLOWS.forEach(f => { SEQUENCES['my:' + f.id] = { style: 'custom', name: f.name, flow: f, parts: () => flowSteps(f, f.warmup ? 'S' : null) }; });
-  STYLE_DEFAULT.custom = FLOWS.length ? 'my:' + FLOWS[0].id : '';
+  FLOWS.forEach(f => { SEQUENCES['my:' + f.id] = { style: 'custom', name: f.name, flow: f, parts: () => flowSteps(f, warmOn(f.warmup) ? 'S' : null) }; });
+  // Teacher's Choice: its flow is made fresh (see tcRefresh), so it is looked up each time.
+  SEQUENCES.tc = { style: 'custom', name: 'Teacher’s Choice', tc: true,
+    get flow() { if (!TC) tcRefresh(); return TC.flow; },
+    parts() { return flowSteps(this.flow, warmOn(S.tcWarm) ? 'S' : null); } };
+  STYLE_DEFAULT.custom = FLOWS.length ? 'my:' + FLOWS[0].id : 'tc';
 }
+
+/* ---------- Teacher's Choice ----------
+   A new class each time, arranged the way a teacher would: sun salutations, standing poses, a peak
+   (with poses that prepare for it), belly backbends, seated work, a lying cool-down and Savasana.
+   Level picks which poses can appear; length picks how many. The same seed gives the same class, so
+   the home screen's time and the practice agree; a new seed is drawn after each Start and on "New class". */
+const TC_LEVELS = {
+  // lvls: preferred levels, then the fallback when there are not enough of those
+  easy:        { name: 'Easy',        lvls: [1],    fall: [],     hold: 6, trans: 'none',    sunA: 2, sunB: 0, peak: null, no: ['inversion', 'arm'] },
+  normal:      { name: 'Normal',      lvls: [1, 2], fall: [],     hold: 5, trans: 'none',    sunA: 3, sunB: 1, peak: 2,    no: [] },
+  challenging: { name: 'Challenging', lvls: [2, 3], fall: [1],    hold: 5, trans: 'vinyasa', sunA: 3, sunB: 2, peak: 3,    no: [] }
+};
+const TC_LENGTHS = [15, 30, 45, 60];
+// Poses a class never picks by itself: the sun salutation's movements, plank and rest.
+const TC_SKIP = new Set(['0050', '0060', '0070', '0720', '0670', '1180']);
+// Peak families: what prepares for each.
+const TC_PEAKS = { arm: ['hips', 'fold', 'arm'], inversion: ['fold', 'arm'], backbend: ['backbend', 'hips'] };
+function tcFlow(level, minutes, seed, adj = 1) {
+  const L = TC_LEVELS[level] || TC_LEVELS.normal, rnd = seeded(seed);
+  const used = new Set();
+  const ok = id => {
+    const m = META[id];
+    return CATALOG[id] && m && +id >= 80 && !TC_SKIP.has(id) && !used.has(id)
+      && !m.cats.includes('warmup') && !L.no.some(x => m.cats.includes(x));
+  };
+  const grab = list => list.length ? list[Math.floor(rnd() * list.length)] : null;
+  // Take n poses passing `test`: preferred levels first, then the fallback levels.
+  const take = (test, n, lvls = L.lvls, fall = L.fall, hold = L.hold) => {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      let p = grab(Object.keys(CATALOG).filter(id => ok(id) && lvls.includes(META[id].lvl) && test(META[id])));
+      if (!p && fall.length) p = grab(Object.keys(CATALOG).filter(id => ok(id) && fall.includes(META[id].lvl) && test(META[id])));
+      if (!p) break;
+      used.add(p); out.push({ p, n: hold, s: 'B' });
+    }
+    return out;
+  };
+  const sc = minutes * adj / 30;
+  const count = (base, min = 0) => Math.max(min, Math.round(base * sc));
+
+  const sun = [{ p: 'SUNA', n: Math.max(1, Math.min(5, Math.round(L.sunA * Math.min(1.6, sc)))), s: 'B' }];
+  if (L.sunB && minutes >= 30) sun.push({ p: 'SUNB', n: Math.max(1, Math.min(4, Math.round(L.sunB * Math.min(1.6, sc)))), s: 'B' });
+
+  // Standing poses, balances last (the legs are warm by then)
+  const standing = take(m => m.pos === 'S' && m.cats.includes('standing'), count(4, 2));
+  standing.sort((a, b) => META[a.p].cats.includes('balance') - META[b.p].cats.includes('balance'));
+
+  // Peak, with poses that prepare for it just before
+  let peak = [], peakName = '';
+  if (L.peak) {
+    const fams = Object.keys(TC_PEAKS).filter(f => !L.no.includes(f)).sort(() => rnd() - 0.5);
+    for (const fam of fams) {
+      const top = take(m => m.cats.includes(fam) && m.pos !== 'S', 1, [L.peak], [], 5)[0];
+      if (!top) continue;
+      const prep = take(m => m.pos !== 'S' && (m.cats.includes(fam) || TC_PEAKS[fam].some(c => m.cats.includes(c))),
+        minutes >= 45 ? 2 : minutes >= 30 ? 1 : 0, L.peak === 3 ? [1, 2] : [1], []);
+      peak = [...prep, top]; peakName = CATALOG[top.p].english; break;
+    }
+  }
+
+  const belly = take(m => m.pos === 'P', count(level === 'easy' ? 1 : 1.5));
+  const seated = take(m => m.pos === 'T' && !m.cats.includes('arm') && !m.cats.includes('inversion'), count(3, 1));
+  seated.sort((a, b) => META[a.p].cats.includes('twist') - META[b.p].cats.includes('twist'));   // folds, then twists
+  const lying = take(m => m.pos === 'B' && !m.cats.includes('inversion') && !m.cats.includes('backbend'), count(1.3, 1), [1], []);
+
+  const steps = [...sun, ...standing, ...peak, ...belly, ...seated, ...lying];
+  return { flow: cleanFlow({ id: 'tc', name: `Teacher’s Choice · ${L.name} · ${minutes} min`, trans: L.trans, warmup: S.tcWarm, savasana: true, steps }), peakName };
+}
+function expandFlow(f) {
+  let prevEnd = 'exhale';
+  return flowSteps(f, null).map(st => {
+    const c = CATALOG[st.p], p = { ...c, hold: st.m ? undefined : (st.n || c.hold), movement: st.m, enter: st.e, pace: st.pace || 1 };
+    if (p.movement) prevEnd = p.movement; else { p.first = opp(p.enter || prevEnd); prevEnd = opp(p.first); }
+    return p;
+  });
+}
+// Fit the class to the chosen length: build it, time it, and rescale the part sizes until it is close.
+function tcBuild() {
+  const target = S.tcMinutes * 60;
+  let adj = 1, best = null;
+  for (let k = 0; k < 6; k++) {
+    const t = tcFlow(S.tcLevel, S.tcMinutes, S.tcSeed, adj);
+    const secs = seqSecs(expandFlow(t.flow));
+    if (!best || Math.abs(secs - target) < Math.abs(best.secs - target)) best = { ...t, secs };
+    if (Math.abs(secs - target) < target * 0.08) break;
+    adj *= target / secs;
+  }
+  // Out of poses at this level (a long Easy class): hold each pose longer instead.
+  if (best.secs < target * 0.92) {
+    const f = target / best.secs;
+    best.flow.steps.forEach(x => { if (!SPECIAL[x.p]) x.n = Math.min(14, Math.round(x.n * f)); });
+    best.secs = seqSecs(expandFlow(best.flow));
+  }
+  return best;
+}
+let TC = null;   // the current class: { flow, peakName, secs }
+const tcRefresh = () => { TC = tcBuild(); };
 registerFlows();
 
 // The held poses of a built-in sequence, as flow items (right + left of the same pose become "both sides").
@@ -1630,8 +1878,8 @@ function expandSteps(key) {
   // opens with its own first pose, and has its own warm-up switch.
   const parts = seq.parts();
   const steps = key === 'warmup' ? parts
-    : seq.style === 'custom' ? (seq.flow.warmup && parts.length ? [...WARMUP, ...parts] : parts)
-    : S.warmup && WARMUP_BEFORE.includes(key) ? [...WARMUP, ...parts]
+    : seq.style === 'custom' ? (warmOn(seq.flow.warmup) && parts.length ? [...warmFor(seq.flow.warmup, key), ...parts] : parts)
+    : warmOn(S.warmup) && WARMUP_BEFORE.includes(key) ? [...warmFor(S.warmup, key), ...parts]
     : [H('0010'), ...parts];
   // Breath must alternate across steps. A held pose breathes in pairs that begin with the
   // opposite of whatever came just before it (its entry breath, or the previous step's last half).
@@ -1681,7 +1929,8 @@ const DEFAULTS = {
   sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: false,
   cueStyle: 'off', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
   breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
-  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: true, labTol: '5p'
+  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: 'match', warmVary: true, labTol: '5p',
+  tcLevel: 'normal', tcMinutes: 30, tcSeed: 1, tcWarm: 'match'
 };
 const STORE = 'yogaCues.settings.v2';
 // Storage can be missing or throw (e.g. inside a sandboxed frame): fall back to defaults.
@@ -1693,8 +1942,13 @@ if ((saved.schema || 0) < 3) { delete saved.voiceVol; delete saved.voiceURI; }  
 if ((saved.schema || 0) < 4) { delete saved.voiceGender; delete saved.voiceURI; } // Neerja becomes the default voice
 if ((saved.schema || 0) < 5) { delete saved.voiceGender; delete saved.voiceURI; delete saved.cueStyle; } // male voice + no breath sound by default
 if ((saved.schema || 0) < 6) { delete saved.warmup; } // warm-up on by default
+if ('warmup' in saved) saved.warmup = normWarm(saved.warmup);   // on/off became a choice of warm-up (on = match the practice)
 saved.schema = 6;
 const S = Object.assign({}, DEFAULTS, saved);
+if (S.tcSeed === 1) S.tcSeed = (Math.random() * 2 ** 32) >>> 0;
+if (!TC_LEVELS[S.tcLevel]) S.tcLevel = 'normal';
+if (!TC_LENGTHS.includes(+S.tcMinutes)) S.tcMinutes = 30;
+S.tcWarm = normWarm(S.tcWarm);
 if (Object.keys(S.holds).some(k => /M$/.test(k))) S.holds = {};   // old per-file keys from the 3-pose test
 Object.values(CATALOG).forEach(c => { if (S.holds[c.id]) c.hold = S.holds[c.id]; });
 if (!SEQUENCES[S.sequence] && S.style === 'custom' && STYLE_DEFAULT.custom) S.sequence = STYLE_DEFAULT.custom;   // a deleted or unsaved flow
@@ -1716,7 +1970,7 @@ const CUE_HINTS = {
 function bindSetup() {
   document.querySelectorAll('input[data-key]').forEach(cb => {
     cb.checked = !!S[cb.dataset.key];
-    cb.addEventListener('change', () => { S[cb.dataset.key] = cb.checked; save(); syncSetup(); });
+    cb.addEventListener('change', () => { S[cb.dataset.key] = cb.checked; save(); syncSetup(); if (cb.dataset.key === 'warmVary') updateSeqMeta(); });
   });
   document.querySelectorAll('[data-seg]').forEach(seg => {
     seg.addEventListener('click', e => {
@@ -1763,10 +2017,11 @@ function bindSetup() {
   });
   // Warm-up switch on the home screen: for a flow of your own it is that flow's own switch,
   // so what the home screen shows is exactly what plays.
-  $('warmHome').addEventListener('change', () => {
-    const seq = SEQUENCES[S.sequence], on = $('warmHome').checked;
-    if (seq && seq.style === 'custom') { seq.flow.warmup = on; const f = FLOWS.find(x => x.id === seq.flow.id); if (f) f.warmup = on; saveFlows(); }
-    else { S.warmup = on; save(); }
+  $('warmSel').addEventListener('change', () => {
+    const seq = SEQUENCES[S.sequence], v = normWarm($('warmSel').value);
+    if (seq && seq.tc) { S.tcWarm = v; save(); TC = null; }
+    else if (seq && seq.style === 'custom') { seq.flow.warmup = v; const f = FLOWS.find(x => x.id === seq.flow.id); if (f) f.warmup = v; saveFlows(); }
+    else { S.warmup = v; save(); }
     updateSeqMeta();
   });
   fillSeqSel();
@@ -1779,7 +2034,8 @@ function bindSetup() {
 
 // The Sequence list shows only the chosen style's sequences.
 function fillSeqSel() {
-  const list = Object.entries(SEQUENCES).filter(([k, s]) => S.style === 'custom' ? s.style === 'custom' : inStyle(k, S.style));
+  const list = Object.entries(SEQUENCES).filter(([k, s]) => S.style === 'custom' ? s.style === 'custom' : inStyle(k, S.style))
+    .sort(([a], [b]) => (b === 'tc') - (a === 'tc'));   // Teacher's Choice first
   $('seqSel').innerHTML = list.map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
   $('seqSel').hidden = !list.length;
   $('seqSel').value = S.sequence;
@@ -1792,17 +2048,30 @@ const fmtDur = secs => secs < 90 ? secs + ' s' : Math.round(secs / 60) + ' min';
 function syncWarm() {
   const seq = SEQUENCES[S.sequence];
   const custom = seq && seq.style === 'custom';
-  const applies = !!seq && (custom || WARMUP_BEFORE.includes(S.sequence));
-  $('warmHome').disabled = !applies;
-  $('warmHome').checked = applies && (custom ? !!seq.flow.warmup : !!S.warmup);
-  $('warmHint').textContent = !applies ? (S.sequence === 'warmup' ? 'This is the warm-up' : 'Not used before this sequence')
-    : $('warmHome').checked ? 'About 8 min of gentle stretches first' : 'Off: starts straight with the practice';
+  const only = S.sequence === 'warmup';
+  const applies = !!seq && (custom || only || WARMUP_BEFORE.includes(S.sequence));
+  const choice = normWarm(seq && seq.tc ? S.tcWarm : custom ? seq.flow.warmup : S.warmup);
+  $('warmSel').disabled = !applies;
+  $('warmSel').value = applies ? choice : 'off';
+  // "Warm-up only" plays the chosen one (Classic when set to Off or Match).
+  $('warmSel').querySelector('[value="off"]').hidden = only;
+  if (only && choice === 'off') $('warmSel').value = 'classic';
+  const kind = applies && (only || choice !== 'off') ? resolveWarm(only && ['off', 'match'].includes(choice) ? 'classic' : choice, S.sequence) : null;
+  $('warmHint').textContent = !applies ? 'Not used before this sequence'
+    : !kind ? 'Starts straight with the practice'
+    : choice === 'surprise' ? 'A different one each time'
+    : choice === 'match' ? `${WARMUPS[kind].name} for this practice` : '';
 }
 function updateSeqMeta() {
   buildSequence();
   syncWarm();
   const flow = SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow;
   $('startBtn').disabled = !POSES.length;
+  if (S.sequence === 'tc' && TC) {
+    $('tcPeak').textContent = TC.peakName ? `Peak pose: ${TC.peakName}` : 'A gentle class, no peak pose';
+    $('seqMeta').textContent = `${TC.flow.steps.length} poses · about ${fmtDur(TC.secs)}${warmOn(S.tcWarm) ? ' + warm-up' : ''} · a new class each time`;
+    return;
+  }
   if (S.style === 'custom' && !FLOWS.length) { $('seqMeta').textContent = 'No flows yet. Tap “+ New” to build your own.'; return; }
   if (!POSES.length) { $('seqMeta').textContent = flow ? 'This flow has no poses yet. Tap “Edit” to add some.' : ''; return; }
   $('seqMeta').textContent = `${flow ? flow.steps.length + ' poses · ' : ''}${POSES.length} steps · about ${fmtDur(seqSecs(POSES))}`;
@@ -1878,8 +2147,12 @@ function syncSetup() {
   if (!mic && micTest.on) toggleMicTest();
   $('roundsA').textContent = S.roundsA; $('roundsB').textContent = S.roundsB;
   const custom = S.style === 'custom', has = custom && !!(SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow);
+  const tc = custom && S.sequence === 'tc';
   $('flowActions').hidden = !custom;
-  ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; });
+  $('tcBox').hidden = !tc;
+  ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; $(id).hidden = tc; });
+  [...$('tcLevel').children].forEach(c => c.classList.toggle('on', c.dataset.val === S.tcLevel));
+  [...$('tcLen').children].forEach(c => c.classList.toggle('on', +c.dataset.val === +S.tcMinutes));
   if (!FEATURES.share) { $('flowShare').disabled = true; $('flowShare').title = 'Coming soon'; }
   updateSeqMeta();
 }
@@ -2398,6 +2671,10 @@ async function startPractice() {
   if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); }
   if (micTest.on) toggleMicTest();
   buildSequence();
+  warmSeed = (Math.random() * 2 ** 32) >>> 0;   // next time: a fresh shuffle / surprise
+  // Teacher's Choice: remember this class (the summary can keep it), then draw a new one for next time.
+  lastTC = S.sequence === 'tc' ? { flow: JSON.parse(JSON.stringify(SEQUENCES.tc.flow)), level: S.tcLevel, minutes: S.tcMinutes } : null;
+  if (lastTC) { S.tcSeed = (Math.random() * 2 ** 32) >>> 0; save(); TC = null; }
   if (!POSES.length) { wakeOff(); return; }
   const useMic = S.source === 'mic';
   let micBlocked = false;
@@ -2733,6 +3010,7 @@ function finish() {
   const secs = Math.round((Date.now() - state.startedAt) / 1000);
   $('doneMeta').textContent = `${POSES.length} poses · ${Math.floor(secs / 60)}m ${secs % 60}s`;
   $('progressBar').style.width = '100%';
+  $('tcKeep').hidden = !lastTC;
   show('done');
 }
 
@@ -2817,7 +3095,7 @@ function renderBuilder() {
   const f = editing;
   [...$('flowTrans').children].forEach(b => b.classList.toggle('on', b.dataset.val === f.trans));
   $('transHint').textContent = TRANS_HINT[f.trans];
-  $('flowWarm').checked = f.warmup; $('flowSava').checked = f.savasana;
+  $('flowSava').checked = f.savasana;
   const poses = expandSteps(flowKey(f));
   $('flowMeta').textContent = f.steps.length
     ? `${f.steps.length} ${f.steps.length === 1 ? 'pose' : 'poses'} · ${poses.length} steps · about ${fmtDur(seqSecs(poses))}`
@@ -2826,9 +3104,9 @@ function renderBuilder() {
   $('flowEmpty').hidden = !!f.steps.length;
   // A gentle warning when demanding poses come with nothing to warm up first.
   const firstHard = f.steps.findIndex(x => isHard(x.p));
-  const warmBefore = f.warmup || f.steps.slice(0, Math.max(0, firstHard)).some(x => SPECIAL[x.p]);
+  const warmBefore = warmOn(f.warmup) || f.steps.slice(0, Math.max(0, firstHard)).some(x => SPECIAL[x.p]);
   const warn = [];
-  if (firstHard >= 0 && !warmBefore) warn.push(`<b>${esc(poseInfo(f.steps[firstHard].p).english)}</b> is demanding and nothing warms you up before it. Turn on <b>Warm-up first</b> or add a Sun Salutation at the start.`);
+  if (firstHard >= 0 && !warmBefore) warn.push(`<b>${esc(poseInfo(f.steps[firstHard].p).english)}</b> is demanding and nothing warms you up before it. Turn on <b>Warm-up</b> on the home screen or add a Sun Salutation at the start.`);
   if (f.steps.some(x => META[x.p].cats.includes('inversion')) && f.steps.length && !f.savasana && f.trans !== 'rest') warn.push('Inversions are in this flow: rest in Child’s Pose or Savasana afterwards.');
   $('flowWarn').innerHTML = warn.join('<br>'); $('flowWarn').hidden = !warn.length;
   $('flowList').innerHTML = f.steps.map((it, i) => {
@@ -2857,7 +3135,6 @@ $('builderBack').addEventListener('click', closeBuilder);
 $('flowPlay').addEventListener('click', () => { closeBuilder(); if (POSES.length) startPractice(); });
 $('flowName').addEventListener('input', () => { if (editing) { editing.name = $('flowName').value.slice(0, 40) || 'My flow'; saveFlows(); } });
 $('flowTrans').addEventListener('click', e => { const b = e.target.closest('button'); if (b && editing) { editing.trans = b.dataset.val; changed(); } });
-$('flowWarm').addEventListener('change', () => { editing.warmup = $('flowWarm').checked; changed(); });
 $('flowSava').addEventListener('change', () => { editing.savasana = $('flowSava').checked; changed(); });
 $('flowFrom').addEventListener('change', () => {
   const k = $('flowFrom').value; if (!k || !editing) return;
@@ -3015,9 +3292,22 @@ $('flowAdd').addEventListener('click', openPicker);
     if (item && item.classList.contains('flow-item')) { open(item); sticky = true; }
   }, true);
 })();
+/* ----- Teacher's Choice ----- */
+$('tcLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tcLevel = b.dataset.val; save(); TC = null; syncSetup(); });
+$('tcLen').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tcMinutes = +b.dataset.val; save(); TC = null; syncSetup(); });
+$('tcNew').addEventListener('click', () => { S.tcSeed = (Math.random() * 2 ** 32) >>> 0; save(); TC = null; syncSetup(); toast('A new class'); });
+// On the summary page: keep the class just practiced. Home keeps showing Teacher's Choice.
+let lastTC = null;
+$('tcKeep').addEventListener('click', () => {
+  if (!lastTC) return;
+  const f = cleanFlow({ ...lastTC.flow, id: newId(), name: uniqueName(`${TC_LEVELS[lastTC.level].name} ${lastTC.minutes} min`) });
+  FLOWS.unshift(f); saveFlows(); registerFlows(); fillSeqSel();
+  lastTC = null; $('tcKeep').hidden = true;
+  toast(`Saved in My flow as “${f.name}”`);
+});
 /* ----- Home actions ----- */
 $('flowNew').addEventListener('click', () => {
-  const f = cleanFlow({ id: newId(), name: uniqueName('My flow'), trans: 'none', warmup: false, savasana: true, steps: [] });
+  const f = cleanFlow({ id: newId(), name: uniqueName('My flow'), trans: 'none', warmup: 'off', savasana: true, steps: [] });
   FLOWS.unshift(f); saveFlows(); selectFlow(f);
   openBuilder(f);
 });
@@ -3040,7 +3330,7 @@ $('flowDel').addEventListener('click', () => {
 const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 function flowLink(f) {
-  const data = { n: f.name, t: f.trans, w: f.warmup ? 1 : 0, z: f.savasana ? 1 : 0, p: f.steps.map(x => `${x.p}.${x.n}.${x.s}`).join(',') };
+  const data = { n: f.name, t: f.trans, w: warmOn(f.warmup) ? f.warmup : 0, z: f.savasana ? 1 : 0, p: f.steps.map(x => `${x.p}.${x.n}.${x.s}`).join(',') };
   return location.href.split('#')[0] + '#flow=' + b64u(JSON.stringify(data));
 }
 function parseFlowLink(hash) {
@@ -3048,7 +3338,7 @@ function parseFlowLink(hash) {
   try {
     const d = JSON.parse(unb64u(m[1]));
     const steps = String(d.p || '').split(',').filter(Boolean).map(x => { const [p, n, s] = x.split('.'); return { p, n: +n, s }; });
-    const f = cleanFlow({ id: newId(), name: d.n, trans: d.t, warmup: !!d.w, savasana: !!d.z, steps });
+    const f = cleanFlow({ id: newId(), name: d.n, trans: d.t, warmup: d.w === 1 ? 'match' : d.w || 'off', savasana: !!d.z, steps });
     return f.steps.length ? f : null;
   } catch (e) { return null; }
 }
