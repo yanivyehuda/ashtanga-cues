@@ -413,9 +413,11 @@
             <option value="spine">Spine waves</option>
             <option value="hips">Hips</option>
           </select></div>
-        <div class="row"><div>Sound</div>
+        <div class="row" id="warmVaryRow"><div>Vary the warm-up<div class="hint">New order and rounds each time</div></div>
+          <label class="switch"><input type="checkbox" data-key="warmVary"><span class="slider"></span></label></div>
+        <div class="row"><div>Breathing cue</div>
           <div style="display:flex;gap:6px;align-items:center">
-            <select id="cueStyle">
+            <select id="cueStyle" aria-label="Breathing cue">
               <option value="bowl">Singing bowl</option>
               <option value="ocean">Ocean breath</option>
               <option value="shishi">Shishi-odoshi</option>
@@ -489,12 +491,6 @@
       <div class="group">
         <div class="row"><div><div class="label">Tolerance</div><div class="hint" id="labTolHint"></div></div>
           <div class="segmented" data-seg="labTol"><button type="button" data-val="15">15°</button><button type="button" data-val="5p">5%</button><button type="button" data-val="1p">1%</button></div></div>
-      </div>
-
-      <div class="group-title">Warm-up</div>
-      <div class="group">
-        <div class="row"><div><div class="label">Vary the warm-up</div><div class="hint">Shuffles the order within each part and changes how many rounds of each movement, so no two warm-ups are quite the same</div></div>
-          <label class="switch"><input type="checkbox" data-key="warmVary"><span class="slider"></span></label></div>
       </div>
 
       <div class="group-title">Sun salutation rounds</div>
@@ -2068,6 +2064,7 @@ function syncWarm() {
     : !kind ? 'Starts straight with the practice'
     : choice === 'surprise' ? 'A different one each time'
     : choice === 'match' ? `${WARMUPS[kind].name} for this practice` : '';
+  $('warmVaryRow').hidden = !kind;   // only when a warm-up will play
 }
 function updateSeqMeta() {
   buildSequence();
