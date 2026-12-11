@@ -1928,10 +1928,10 @@ const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i
 
 /* ---------------- Settings (persisted) ---------------- */
 const DEFAULTS = {
-  sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: false,
-  cueStyle: 'off', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
+  sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: true,
+  cueStyle: 'bowl', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
   breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
-  style: 'ashtanga', seqByStyle: {}, sequence: 'sunA', roundsA: 5, roundsB: 3, keepAwake: true, warmup: 'match', warmVary: true, labTol: '5p',
+  style: 'vinyasa', seqByStyle: {}, sequence: 'tc', roundsA: 5, roundsB: 3, keepAwake: true, warmup: 'match', warmVary: true, labTol: '5p',
   tcLevel: 'normal', tcMinutes: 30, tcSeed: 1, tcWarm: 'match'
 };
 const STORE = 'yogaCues.settings.v2';
