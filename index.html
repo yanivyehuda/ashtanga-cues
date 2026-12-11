@@ -391,9 +391,9 @@
 
       <div class="card pace">
         <div class="row"><div>Follow<div class="hint" id="sourceHint"></div></div>
-          <div class="segmented" data-seg="source"><button type="button" data-val="timer">Timer</button><button type="button" data-val="pose">My position</button></div></div>
-        <div class="row"><div>Breath</div>
-          <div class="stepper"><button type="button" data-step="-0.5" aria-label="Shorter breath">−</button><output id="breathSecs"></output><button type="button" data-step="0.5" aria-label="Longer breath">+</button></div></div>
+          <div class="segmented" id="followSeg"><button type="button" data-val="timer">Timer</button><button type="button" data-val="manual">Manual</button><button type="button" data-val="pose">My position</button></div></div>
+        <div class="row"><div>Warm-up<div class="hint" id="warmHint"></div></div>
+          <label class="switch"><input type="checkbox" id="warmHome" aria-label="Warm-up first"><span class="slider"></span></label></div>
         <div class="row"><div>Images</div>
           <div class="segmented" data-seg="imageSet"><button type="button" data-val="F">Female</button><button type="button" data-val="M">Male</button></div></div>
         <div class="row"><div>Sound</div>
@@ -448,7 +448,8 @@
           <div class="meter"><div class="meter-fill" id="meterFill"></div><div class="meter-thr"></div></div>
           <div class="hint" id="micTestStatus"></div>
         </div>
-        <div class="row"><div><div class="label">Breath length</div><div class="hint" id="breathSecsHint"></div></div><span class="hint">Set on the home screen</span></div>
+        <div class="row"><div><div class="label">Breath length</div><div class="hint" id="breathSecsHint"></div></div>
+          <div class="stepper"><button type="button" data-step="-0.5" aria-label="Shorter breath">−</button><output id="breathSecs"></output><button type="button" data-step="0.5" aria-label="Longer breath">+</button></div></div>
       </div>
 
       <div class="group-title">Call-outs</div>
@@ -459,8 +460,6 @@
           <label class="switch"><input type="checkbox" data-key="vary"><span class="slider"></span></label></div>
         <div class="row"><div><div class="label">Keep screen on</div><div class="hint" id="wakeHint">Stops the phone screen from dimming during practice</div></div>
           <label class="switch"><input type="checkbox" data-key="keepAwake"><span class="slider"></span></label></div>
-        <div class="row"><div><div class="label">Advance</div><div class="hint" id="modeHint"></div></div>
-          <div class="segmented" data-seg="mode"><button type="button" data-val="auto">Auto</button><button type="button" data-val="manual">Manual</button></div></div>
       </div>
 
       <div class="group-title">Practice</div>
@@ -473,12 +472,6 @@
       <div class="group">
         <div class="row"><div><div class="label">Tolerance</div><div class="hint" id="labTolHint"></div></div>
           <div class="segmented" data-seg="labTol"><button type="button" data-val="15">15°</button><button type="button" data-val="5p">5%</button><button type="button" data-val="1p">1%</button></div></div>
-      </div>
-
-      <div class="group-title">Warm-up</div>
-      <div class="group">
-        <div class="row"><div><div class="label">Warm-up before practice</div><div class="hint">About 8 min: seated stretches, cat/cow and thread the needle on hands and knees, then Down Dog, then standing. Plays before the full series, Surya A, and every Vinyasa and Advanced session. Each of your own flows has its own warm-up switch</div></div>
-          <label class="switch"><input type="checkbox" data-key="warmup"><span class="slider"></span></label></div>
       </div>
 
       <div class="group-title">Sun salutation rounds</div>
@@ -782,7 +775,7 @@ const CATALOG = Object.fromEntries([
   ['2110', 'Hanumanasana', 'Front Splits', 5, 'From low lunge, slide the front heel forward, hips square, sink down.'],
   ['2120', 'Svarga Dvijasana', 'Bird of Paradise', 5, 'Bind under the lifted leg, stand up on one leg, straighten the leg to the side.'],
   ['2130', 'Urdhva Prasarita Eka Padasana', 'Standing Splits', 5, 'Fold forward on one leg, hands down, lift the other leg straight up behind.'],
-  ['2140', 'Pasasana', 'Noose Pose', 5, 'Squat, feet together, twist, wrap the arms around the shins and bind behind.'],
+  ['2140', 'Pasasana', 'Noose Pose', 5, 'Squat with heels down and feet together, twist to one side, wrap the arm around both knees and bind behind.'],
   ['2150', 'Krounchasana', 'Heron Pose', 5, 'One leg folded back, hold the other foot, lift the straight leg up toward the face.'],
   ['2160', 'Parivrtta Surya Yantrasana', 'Compass Pose', 5, 'Seated, leg behind the shoulder, hold the foot overhead, straighten the leg, turn up.'],
   ['2170', 'Lolasana', 'Pendant Pose', 3, 'Kneel, ankles crossed, hands down, lift the knees and swing between the arms.'],
@@ -793,7 +786,7 @@ const CATALOG = Object.fromEntries([
   ['2220', 'Tolasana', 'Scale Pose', 3, 'Full lotus, hands beside the hips, press down and lift everything off the floor.'],
   ['2230', 'Visvamitrasana', 'Visvamitra Pose', 5, 'Side plank, front leg over the shoulder, hold the foot and straighten the leg up.'],
   ['2240', 'Vrschikasana', 'Scorpion Pose', 3, 'From forearm stand, bend the knees and lower the feet toward the head.'],
-  ['2250', 'Karandavasana', 'Duck Pose', 3, 'From forearm stand, fold the legs in lotus and lower them onto the upper arms.'],
+  ['2250', 'Karandavasana', 'Duck Pose', 3, 'From forearm stand, fold the legs in lotus, round the back and lower the knees onto the backs of the upper arms.'],
   ['2260', 'Bhekasana', 'Frog Pose', 5, 'Belly down, bend the knees, press the feet down beside the hips, lift the chest.'],
   ['2270', 'Laghu Vajrasana', 'Little Thunderbolt', 5, 'Kneel, hands on the ankles, lower the crown of the head to the floor.'],
   ['2280', 'Kapotasana', 'Kneeling Pigeon', 5, 'Kneel, arch all the way back, hands to the heels, head to the feet.'],
@@ -1761,6 +1754,21 @@ function bindSetup() {
     c.hold = Math.min(30, Math.max(1, c.hold + +b.dataset.d));
     S.holds[c.id] = c.hold; save(); renderPoseList(); updateSeqMeta();
   });
+  // Follow: Timer (moves on by itself), Manual (waits for Next), My position (camera).
+  $('followSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.val === 'pose') { S.source = 'pose'; S.mode = 'auto'; }
+    else { S.source = 'timer'; S.mode = b.dataset.val === 'manual' ? 'manual' : 'auto'; }
+    save(); syncSetup();
+  });
+  // Warm-up switch on the home screen: for a flow of your own it is that flow's own switch,
+  // so what the home screen shows is exactly what plays.
+  $('warmHome').addEventListener('change', () => {
+    const seq = SEQUENCES[S.sequence], on = $('warmHome').checked;
+    if (seq && seq.style === 'custom') { seq.flow.warmup = on; const f = FLOWS.find(x => x.id === seq.flow.id); if (f) f.warmup = on; saveFlows(); }
+    else { S.warmup = on; save(); }
+    updateSeqMeta();
+  });
   fillSeqSel();
   $('seqSel').addEventListener('change', () => { S.sequence = $('seqSel').value; S.seqByStyle[S.style] = S.sequence; save(); updateSeqMeta(); });
   document.querySelectorAll('[data-rounds]').forEach(b => b.addEventListener('click', () => {
@@ -1781,8 +1789,18 @@ const seqSecs = poses => Math.round(poses.reduce((n, p) => n + halvesFor(p) * ha
 const fmtDur = secs => secs < 90 ? secs + ' s' : Math.round(secs / 60) + ' min';
 
 // "Surya Namaskara A · 51 steps · about 6 min" on the home screen
+function syncWarm() {
+  const seq = SEQUENCES[S.sequence];
+  const custom = seq && seq.style === 'custom';
+  const applies = !!seq && (custom || WARMUP_BEFORE.includes(S.sequence));
+  $('warmHome').disabled = !applies;
+  $('warmHome').checked = applies && (custom ? !!seq.flow.warmup : !!S.warmup);
+  $('warmHint').textContent = !applies ? (S.sequence === 'warmup' ? 'This is the warm-up' : 'Not used before this sequence')
+    : $('warmHome').checked ? 'About 8 min of gentle stretches first' : 'Off: starts straight with the practice';
+}
 function updateSeqMeta() {
   buildSequence();
+  syncWarm();
   const flow = SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow;
   $('startBtn').disabled = !POSES.length;
   if (S.style === 'custom' && !FLOWS.length) { $('seqMeta').textContent = 'No flows yet. Tap “+ New” to build your own.'; return; }
@@ -1842,12 +1860,15 @@ function syncSetup() {
   $('breathSecs').textContent = S.breathSecs.toFixed(1) + ' s';
   $('labTolHint').textContent = { '15': 'Relaxed: each joint may be 15° off the picture',
     '5p': 'Firm: each joint within 5% (about 9°) of the picture', '1p': 'Exact: within 1% (about 2°). Hard; needs good light and a steady phone' }[S.labTol] || '';
-  $('modeHint').textContent = S.mode === 'auto' ? 'Moves on with your breathing pace' : 'Tap Next whenever you are ready';
+  const follow = S.source === 'pose' ? 'pose' : S.mode === 'manual' ? 'manual' : 'timer';
+  [...$('followSeg').children].forEach(c => c.classList.toggle('on', c.dataset.val === follow));
+  syncWarm();
   const micOk = MIC_ALLOWED && FEATURES.myBreath;
   if (!micOk && S.source === 'mic') S.source = 'timer';
   // "My breath" (microphone) was removed from Follow on 2026-12-10: My position replaces it. Its code stays dormant.
   const mic = S.source === 'mic';
   $('sourceHint').textContent = S.source === 'pose' ? 'The camera waits until you match each pose, then counts the breaths'
+    : S.mode === 'manual' ? 'Counts the breaths, then waits: tap Next when ready'
     : !FEATURES.myBreath ? 'Paces breaths at a fixed tempo'
     : !MIC_ALLOWED ? 'Paces breaths at a fixed tempo · mic not available on this link' : mic
     ? 'Listens for your breath and moves on when you do'
