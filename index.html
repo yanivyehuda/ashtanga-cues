@@ -66,6 +66,15 @@
   /* ---------- Home ---------- */
   .home-top { display: flex; justify-content: flex-end; }
   .brand { text-align: center; margin: 2px 0 14px; }
+  /* Splash: a random pose with the app name, shown for 2 seconds on every load. */
+  .splash { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 14px; padding: 24px; transition: opacity .35s ease; }
+  .splash.gone { opacity: 0; pointer-events: none; }
+  .splash img { width: min(78vw, 46vh); height: min(78vw, 46vh); object-fit: contain; background: #fff; border-radius: 18px;
+                border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(0,0,0,.10); }
+  .splash img:not([src]) { visibility: hidden; }
+  .splash h1 { margin: 6px 0 0; font-size: 36px; }
+  .splash p { margin: 0; color: var(--accent); font-style: italic; font-family: Georgia, serif; font-size: 16px; }
   .brand h1 { margin: 0; font-size: 30px; }
   .brand p { margin: 6px 0 0; color: var(--accent); font-style: italic; font-family: Georgia, serif; font-size: 14px; }
   .home-body { display: flex; flex-direction: column; gap: 10px; }
@@ -189,7 +198,7 @@
                border-radius: 12px; margin-bottom: 6px; }
   .flow-item.dragging { box-shadow: 0 4px 14px rgba(0,0,0,.18); border-color: var(--accent); position: relative; z-index: 3; }
   .handle { cursor: grab; touch-action: none; padding: 10px 4px; color: var(--muted); font-size: 18px; user-select: none; -webkit-user-select: none; flex: none; }
-  .flow-item img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+  .flow-item img { width: 76px; height: 76px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
   .flow-item .names { flex: 1; min-width: 0; }
   .flow-item .names div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .flow-item .names .sk { font-size: 14px; }
@@ -199,7 +208,7 @@
   .fi-unit { font-size: 11px; color: var(--muted); margin-right: auto; padding-left: 2px; }
   @media (max-width: 390px) {
     .fi-unit { font-size: 0; padding: 0; }
-    .flow-item { gap: 6px; } .flow-item img { width: 38px; height: 38px; }
+    .flow-item { gap: 6px; } .flow-item img { width: 64px; height: 64px; }
     .mini { min-width: 26px; padding: 0 4px; } .fi-row { gap: 3px; }
   }
   .mini { border: 1px solid var(--line); background: #fff; border-radius: 8px; min-width: 28px; height: 28px; padding: 0 6px; font-size: 13px; cursor: pointer; }
@@ -221,12 +230,12 @@
   .cat-chips button.on { background: var(--accent-soft); border-color: #dcc0b1; color: var(--accent); }
   .lvl-seg { margin-bottom: 8px; }
   .lvl-seg button { flex: 1; }
-  .pose-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pose-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .pose-card { position: relative; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 5px; text-align: left; cursor: pointer;
                display: flex; flex-direction: column; gap: 2px; }
   .pose-card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; }
-  .pose-card .sk { font-size: 12px; line-height: 1.2; }
-  .pose-card .en { font-size: 11px; color: var(--muted); line-height: 1.2; }
+  .pose-card .sk { font-size: 14px; line-height: 1.2; }
+  .pose-card .en { font-size: 12px; color: var(--muted); line-height: 1.2; }
   .pose-card .lvl { position: absolute; top: 8px; left: 8px; margin: 0; }
   .pose-card .added { position: absolute; top: 8px; right: 8px; background: var(--ink); color: var(--paper); font-size: 11px; border-radius: 10px; padding: 1px 7px; }
   .picker-empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 24px 0; font-size: 14px; }
@@ -240,8 +249,18 @@
   .home-foot.two .primary { flex: 1.6; }
   .lab-intro { font-size: 13px; color: var(--muted); line-height: 1.4; margin: 0 0 8px; flex: none; }
   .lab-list { list-style: none; margin: 0; padding: 0; }
+  /* Press and hold a pose in a list: a large preview fills half the screen until release. */
+  .pose-card, .flow-item, .lab-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .pose-card img, .flow-item img, .lab-item img { -webkit-user-drag: none; }
+  .peek { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; background: var(--card); border: 1px solid var(--line);
+          border-radius: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.28); display: flex; flex-direction: column; align-items: center;
+          padding: 12px 12px 14px; pointer-events: none; max-width: 94vw; text-align: center; }
+  .peek[hidden] { display: none; }
+  .peek img { width: min(86vw, 44vh); height: min(86vw, 44vh); object-fit: contain; background: #fff; border-radius: 12px; }
+  .peek img.flip { transform: scaleX(-1); }
+  .peek .sk { font-size: 17px; margin-top: 8px; } .peek .en { font-size: 13px; color: var(--muted); }
   .lab-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; cursor: pointer; }
-  .lab-item img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+  .lab-item img { width: 76px; height: 76px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); flex: none; }
   .lab-item .names { flex: 1; min-width: 0; }
   .lab-item .names div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lab-item .sk { font-size: 14px; } .lab-item .en { font-size: 12px; color: var(--muted); }
@@ -643,6 +662,8 @@
     <div class="flow-foot"><button type="button" class="secondary" id="labAgain">Practise again</button><button type="button" class="primary" id="labHome">Home</button></div>
   </section>
 
+  <div class="splash" id="splash" aria-hidden="true"><img alt=""><h1>YogaCues</h1><p>Breathe. Flow. Align.</p></div>
+  <div class="peek" id="peek" hidden aria-hidden="true"><img alt=""><div class="sk"></div><div class="en"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -779,6 +800,45 @@ const CATALOG = Object.fromEntries([
   ['2290', 'Eka Pada Urdhva Dhanurasana', 'One-Legged Wheel', 3, 'From wheel, lift one leg straight up, hips high.'],
   ['2300', 'Anuvittasana', 'Standing Backbend', 3, 'Feet hip-width, hands on the hips or up, lift the chest and arch back.'],
   ['2310', 'Eka Pada Sirsasana', 'Leg Behind Head', 5, 'Seated, lift one leg behind the head, hands in prayer, sit tall.'],
+  // Deeper and bound poses, and the rest of the Ashtanga Intermediate series (added 2026-12).
+  ['2320', 'Parivrtta Baddha Parsvakonasana', 'Bound Revolved Side Angle', 5, 'Twist from the lunge, wrap the lower arm under the front thigh, bind behind the back. Gaze up.'],
+  ['2330', 'Baddha Utthita Parsvakonasana', 'Bound Extended Side Angle', 5, 'From side angle, thread the lower arm under the front thigh, bind behind the back, open the chest. Gaze up.'],
+  ['2340', 'Baddha Trikonasana', 'Bound Triangle', 5, 'From triangle, wrap the lower arm under the front thigh and bind behind the back. Gaze up.'],
+  ['2350', 'Baddha Virabhadrasana', 'Humble Warrior', 5, 'Warrior one, interlace the hands behind, fold inside the front knee, arms over the head.'],
+  ['2360', 'Baddha Parivrtta Utkatasana', 'Bound Revolved Chair', 5, 'Sit low, twist, wrap the arm around the outer thigh and bind behind the back. Gaze up.'],
+  ['2370', 'Parivrtta Ardha Chandrasana', 'Revolved Half Moon', 5, 'Standing leg straight, opposite hand down, back leg lifted, twist the chest, top arm up. Gaze up.'],
+  ['2380', 'Parivrtta Hasta Padangusthasana', 'Revolved Hand-to-Big-Toe', 5, 'Opposite hand holds the outer lifted foot, twist toward the leg, other arm back. Gaze back.'],
+  ['2390', 'Kasyapasana', "Kasyapa's Pose", 3, 'Side plank, top foot in half lotus, bind it with the top hand behind the back. Gaze up.'],
+  ['2400', 'Natarajasana (full)', 'Full Dancer', 5, 'Both hands hold the lifted foot overhead, elbows up, chest open, kick back. Gaze up.'],
+  ['2410', 'Parivrtta Janu Sirsasana', 'Revolved Head-to-Knee', 5, 'Bent knee wide, lean the side body over the straight leg, hold the foot, open the chest up.'],
+  ['2420', 'Parivrtta Paschimottanasana', 'Revolved Seated Forward Bend', 5, 'Legs long, cross one hand to the outer opposite foot, twist and fold. Gaze up.'],
+  ['2430', 'Bharadvajasana', "Bharadvaja's Twist", 5, 'One foot in half lotus, the other folded back, twist, bind the lotus foot, hand under the knee. Gaze over the shoulder.'],
+  ['2440', 'Paripurna Matsyendrasana', 'Full Lord of the Fishes', 5, 'Foot in lotus on the thigh, other foot outside the knee, twist fully and bind both feet. Gaze back.'],
+  ['2450', 'Akarna Dhanurasana', 'Archer Pose', 5, 'Seated, hold both big toes, pull one foot back toward the ear like drawing a bow.'],
+  ['2460', 'Dwi Pada Sirsasana', 'Both Legs Behind Head', 5, 'Both legs behind the head, ankles crossed, balance on the sit bones, hands in prayer.'],
+  ['2470', 'Yoga Nidrasana', 'Yogic Sleep', 5, 'On the back, both legs behind the head, ankles crossed, bind the hands under the back.'],
+  ['2480', 'Parighasana', 'Gate Pose', 5, 'Kneel, one leg straight out to the side, lean over it, hand on the shin, top arm over the ear. Gaze up.'],
+  ['2490', 'Vatayanasana', 'Horse Face Pose', 5, 'Half lotus, kneel on that knee, other foot beside it, eagle arms, stand tall.'],
+  ['2500', 'Parsva Dhanurasana', 'Side Bow', 5, 'In bow pose, hold the ankles, roll onto one side, keep the bow open. Gaze forward.'],
+  ['2510', 'Padangustha Dhanurasana', 'Big-Toe Bow', 5, 'Belly down, elbows up, hold the big toes and pull the feet toward the head.'],
+  ['2520', 'Supta Vajrasana', 'Reclining Bound Lotus', 5, 'Bound lotus, lie back until the crown touches the floor, arch the chest. Gaze to the nose.'],
+  ['2530', 'Eka Pada Rajakapotasana (mermaid)', 'Mermaid', 5, 'From pigeon, hook the back foot in the elbow, clasp the hands overhead, open the chest.'],
+  ['2540', 'Raja Kapotasana', 'Full King Pigeon', 5, 'From pigeon, bend the back knee, reach both arms overhead to hold the back foot, draw it to the head.'],
+  ['2550', 'Eka Pada Koundinyasana I', 'Twisted One-Leg Arm Balance', 5, 'From side crow, straighten the top leg out to the side over the arm and the bottom leg straight back.'],
+  ['2560', 'Eka Pada Bakasana', 'One-Legged Crow', 5, 'In crow, straighten one leg back and up, knee of the other leg on the arm.'],
+  ['2570', 'Eka Hasta Bhujasana', 'Elephant Trunk', 5, 'Seated, one leg over the arm, other leg straight forward, press up and lift everything.'],
+  ['2580', 'Nakrasana', 'Crocodile', 3, 'Low push-up, hop the whole body forward and back, elbows hugging the ribs.'],
+  ['2590', 'Supta Urdhva Pada Vajrasana', 'Reclining Thunderbolt', 5, 'Lying in half lotus, hold the lotus foot, roll up and twist over the bent knee.'],
+  ['2600', 'Mukta Hasta Sirsasana A', 'Free-Hands Headstand A', 5, 'Crown down, palms flat in front, arms straight forward, legs straight up.'],
+  ['2610', 'Mukta Hasta Sirsasana B', 'Free-Hands Headstand B', 5, 'Crown down, arms straight out to the sides, palms down, legs straight up.'],
+  ['2620', 'Mukta Hasta Sirsasana C', 'Free-Hands Headstand C', 5, 'Crown down, arms straight back toward the feet, palms up, legs straight up.'],
+  ['2630', 'Baddha Hasta Sirsasana B', 'Bound-Hands Headstand B', 5, 'Forearms parallel, palms flat, crown between the hands, legs straight up.'],
+  ['2640', 'Baddha Hasta Sirsasana C', 'Bound-Hands Headstand C', 5, 'Forearms parallel, palms up, crown between the hands, legs straight up.'],
+  ['2650', 'Baddha Hasta Sirsasana D', 'Bound-Hands Headstand D', 5, 'Arms crossed, hold the elbows, crown in front of the forearms, legs straight up.'],
+  ['2660', 'Tratasana', 'One-Arm Squat Balance', 3, 'Balance on one hand, legs folded wide with the knees out to the sides, one foot against the standing wrist, lean forward, free arm straight up.'],
+  ['2670', 'Parsva Bhuja Dandasana', 'Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot hooked on the upper arm, lean and extend the bottom leg to the side.'],
+  ['2680', 'Parsva Bhuja Dandasana (prep)', 'Baby Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot on the upper arm, lean and lift the hips; the bottom knee stays bent.'],
+  ['2690', 'Yoga Dandasana', "Yogi's Staff Pose", 5, 'Sit, one leg folded back beside the hip, the other foot drawn up into the armpit, the arm wraps over it. Other arm reaches forward. Chest tall.'],
   // Optional warm-up (seated). Until their images exist, a similar pose stands in (STAND_IN below).
   ['0001', 'Sukhasana', 'Easy Pose', 6, 'Sit cross-legged, spine tall, hands on the knees. Soft gaze.'],
   ['0002', 'Urdhva Hasta Sukhasana', 'Seated Arms Up', 5, 'Sweep the arms up overhead, palms facing.'],
@@ -803,7 +863,12 @@ const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700
   '2080': '0650', '2090': '0650', '2100': '0070', '2110': '0090', '2120': '0220',
   '2130': '0030', '2140': '0390', '2150': '0330', '2160': '0340', '2170': '0710', '2180': '0650', '2190': '0420',
   '2200': '0460', '2210': '0050', '2220': '0710', '2230': '0150', '2240': '0650', '2250': '0610', '2260': '0060',
-  '2270': '0570', '2280': '0570', '2290': '0570', '2300': '0020', '2310': '0340' };
+  '2270': '0570', '2280': '0570', '2290': '0570', '2300': '0020', '2310': '0340',
+  '2320': '0160', '2330': '0150', '2340': '0140', '2350': '0090', '2360': '0080', '2370': '1050', '2380': '0230', '2390': '1190',
+  '2400': '2050', '2410': '0340', '2420': '0280', '2430': '1140', '2440': '1140', '2450': '0340', '2460': '2310', '2470': '2310',
+  '2480': '0150', '2490': '0700', '2500': '1120', '2510': '1120', '2520': '0630', '2530': '2070', '2540': '2280', '2550': '2190',
+  '2560': '2010', '2570': '2040', '2580': '0050', '2590': '1150', '2600': '0650', '2610': '0650', '2620': '0650', '2630': '0650',
+  '2640': '0650', '2650': '0650', '2660': '2010', '2670': '2020', '2680': '2020', '2690': '2440' };
 Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 
 /* SEQUENCES — lists of steps that point into the catalog.
@@ -921,6 +986,44 @@ const FINISHING = [
   H('0700', { say: 'Sit up, hands on the knees' }), H('0710', { say: 'Hands down, lift up' }), ...jumpBack('Swing back')
 ];
 const SAVASANA = [H('0720', { t: 'Lie down' })];
+/* Intermediate series (Nadi Shodhana): after the standing sequence, before the finishing sequence.
+   Starts and ends in Down Dog. A pose entered on an inhale is followed by a jump back on the exhale. */
+const jumpIn = (id, t, extra = {}) => H(id, { e: 'inhale', t, ...extra });
+const INTERMEDIATE = [
+  jumpIn('2140', 'Jump to squat', { s: 'R', say: 'Feet together, twist right, bind. Pasasana' }), H('2140', { s: 'L', say: 'Other side' }), ...JUMP_BACK,
+  ...['R', 'L'].flatMap(s => [through('2150', s), ...JUMP_BACK]),
+  jumpIn('1110', 'Lower to the belly', { say: 'Arms back, lift. Salabhasana A' }), H('1110', { say: 'Hands under the shoulders, lift. Salabhasana B' }), ...jumpBack('Release'),
+  jumpIn('2260', 'Lower to the belly', { say: 'Bend the knees, press the feet down. Bhekasana' }), ...jumpBack('Release'),
+  jumpIn('1120', 'Lower to the belly', { say: 'Hold the ankles, kick up. Dhanurasana' }), ...jumpBack('Release'),
+  jumpIn('2500', 'Lower to the belly', { s: 'R', say: 'Bow, roll onto the right side' }), H('2500', { s: 'L', say: 'Roll over to the left side' }), ...jumpBack('Release'),
+  jumpIn('1130', 'Jump to the knees', { say: 'Hands to the heels. Ustrasana' }), ...JUMP_BACK,
+  jumpIn('2270', 'Jump to the knees', { say: 'Hands on the ankles, crown to the floor. Laghu Vajrasana' }), ...JUMP_BACK,
+  jumpIn('2280', 'Jump to the knees', { say: 'Arch back, hands to the feet. Kapotasana A' }), H('2280', { say: 'Walk the hands to the heels, elbows down. Kapotasana B' }), ...JUMP_BACK,
+  H('2520', { e: 'inhale', t: 'Jump through', say: 'Bound lotus, lie back, crown to the floor. Supta Vajrasana' }), ...JUMP_BACK,
+  jumpIn('2010', 'Jump to squat', { say: 'Knees high on the arms, lift. Bakasana A' }), ...JUMP_BACK,
+  jumpIn('2010', 'Jump onto the arms', { say: 'Jump straight into crow. Bakasana B' }), ...JUMP_BACK,
+  ...['R', 'L'].flatMap(s => [through('2430', s), ...JUMP_BACK]),
+  ...['R', 'L'].flatMap(s => [through('1140', s), ...JUMP_BACK]),
+  ...['R', 'L'].flatMap(s => [through('2310', s), ...JUMP_BACK]),
+  through('2460'), ...JUMP_BACK,
+  H('2470', { e: 'inhale', t: 'Jump through', say: 'Lie down, both legs behind the head, bind. Yoga Nidrasana' }), ...jumpBack('Roll up, jump back'),
+  jumpIn('2030', 'Jump around the arms', { say: 'Straighten the legs. Tittibhasana A' }),
+  H('2030', { say: 'Bind behind the back, walk forward. Tittibhasana B and C' }), ...JUMP_BACK,
+  jumpIn('2080', 'Forearms down', { say: 'Kick up. Pincha Mayurasana' }), ...JUMP_BACK,
+  jumpIn('2250', 'Forearms down', { say: 'Forearm stand, lotus, lower onto the arms. Karandavasana' }), ...JUMP_BACK,
+  jumpIn('2210', 'Jump to the hands', { say: 'Fingers back, elbows in, lean forward. Mayurasana' }), ...JUMP_BACK,
+  jumpIn('2580', 'Plank, lower halfway', { say: 'Hop forward and back five times. Nakrasana' }), ...JUMP_BACK,
+  ...['R', 'L'].flatMap(s => [jumpIn('2490', 'Jump to the knee', { s, say: s === 'R' ? 'Right foot in half lotus, kneel on it, eagle arms. Vatayanasana' : 'Other side' }), ...JUMP_BACK]),
+  ...['R', 'L'].flatMap(s => [through('2480', s), ...JUMP_BACK]),
+  ...['R', 'L'].flatMap(s => [through('1230', s), H('1230', { s, say: 'Gomukhasana B, sit up on the heels, bind behind' })]), ...JUMP_BACK,
+  ...['R', 'L'].flatMap(s => [H('2590', { e: 'inhale', t: 'Jump through', s, say: s === 'R' ? 'Lie down, right half lotus, roll up and twist. Supta Urdhva Pada Vajrasana' : 'Other side' }), ...JUMP_BACK]),
+  jumpIn('2600', 'Come to the head', { say: 'Palms flat in front, arms straight. Mukta Hasta Sirsasana A' }),
+  H('2610', { say: 'Come down, arms out to the sides, go up. B' }), H('2620', { say: 'Come down, arms back, palms up, go up. C' }),
+  H('0650', { say: 'Come down, interlace the fingers, go up. Baddha Hasta Sirsasana A' }),
+  H('2630', { say: 'Come down, forearms parallel, palms down, go up. B' }), H('2640', { say: 'Come down, palms up, go up. C' }),
+  H('2650', { say: 'Come down, hold the elbows, go up. D' }),
+  H('0670', { say: 'Come down, rest' }), ...JUMP_BACK
+];
 /* Optional warm-up: seated, then down to the mat, then standing, ending in Samasthitih ready for Sun A.
    pace: breath-length multiplier, easing from slow to the chosen tempo.   n: breaths for this step. */
 const WARMUP = [
@@ -986,7 +1089,8 @@ const BELLY_BACKBENDS = [
 const pigeon = (s, king) => [
   H('1170', { m: 'inhale', s, t: 'Leg up' }),
   H('1080', { e: 'exhale', s, say: 'Knee forward behind the wrist, lower down. Pigeon' }),
-  ...(king ? [H('2070', { e: 'inhale', s, say: 'Come up, bend the back knee, reach back for the foot. King pigeon' }), H('1080', { m: 'exhale', s, t: 'Release' })] : []),
+  ...(king ? [H('2070', { e: 'inhale', s, say: 'Come up, bend the back knee, reach back for the foot. King pigeon' }),
+    H('2530', { s, say: 'Hook the foot in the elbow, clasp the hands overhead. Mermaid' }), H('1080', { m: 'exhale', s, t: 'Release' })] : []),
   ...BACK_TO_DOG
 ];
 const COME_TO_SIT = [H('0270', { e: 'inhale', t: 'Come to sit', n: 2, say: 'Walk or jump the feet through and sit' })];
@@ -1057,6 +1161,32 @@ const ADV_STANDING = [
   ...sides(s => [H('2050', { s, say: s === 'R' ? 'Come up. Hold the left foot, kick it back, reach forward. Dancer' : 'Other side' })]),
   ...sides(s => [H('2120', { s, say: s === 'R' ? 'Bind under the right leg, stand up, open it to the side. Bird of paradise' : 'Other side' })])
 ];
+// Standing binds and revolved balances, from standing. Ends standing.
+const ADV_BINDS = [
+  ...sides(s => [H('2350', { s, say: s === 'R' ? 'Step the left foot back, warrior one, interlace behind, fold inside the knee. Humble warrior' : 'Other side' })]),
+  ...sides(s => [H('2330', { s, say: s === 'R' ? 'Wide stance, side angle to the right, thread the arm under, bind. Bound side angle' : 'Other side' })]),
+  ...sides(s => [H('2340', { s, say: s === 'R' ? 'Straighten the front leg, keep the bind. Bound triangle' : 'Other side' })]),
+  ...sides(s => [H('2320', { s, say: s === 'R' ? 'Lunge, twist right, arm under the thigh, bind. Bound revolved side angle' : 'Other side' })]),
+  ...sides(s => [H('2360', { s, say: s === 'R' ? 'Feet together, sit low, twist right and bind. Bound revolved chair' : 'Other side' })]),
+  ...sides(s => [H('2370', { s, say: s === 'R' ? 'Stand on the right leg, left hand down, twist open. Revolved half moon' : 'Other side' })]),
+  ...sides(s => [H('2380', { s, say: s === 'R' ? 'Lift the right leg, left hand holds the outer foot, twist right. Revolved hand to big toe' : 'Other side' })]),
+  ...sides(s => [H('2400', { s, say: s === 'R' ? 'Both hands hold the left foot overhead. Full dancer' : 'Other side' })])
+];
+// Seated twists, deep folds and legs behind the head. Ends in Down Dog.
+const ADV_TWISTS = [
+  H('0270', { n: 2, say: 'Sit down, legs long' }),
+  ...sides(s => [H('2480', { s, say: s === 'R' ? 'Kneel, right leg out to the side, fold over it. Gate' : 'Other side' })]),
+  ...sides(s => [H('2490', { s, say: s === 'R' ? 'Right foot in half lotus, kneel on it, eagle arms. Horse face' : 'Other side' })]),
+  ...sides(s => [H('2410', { s, say: s === 'R' ? 'Sit, left knee wide, lean over the right leg, open the chest. Revolved head to knee' : 'Other side' })]),
+  ...sides(s => [H('2420', { s, say: s === 'R' ? 'Legs long, left hand to the outer right foot, twist. Revolved forward bend' : 'Other side' })]),
+  ...sides(s => [H('2430', { s, say: s === 'R' ? 'Right foot in half lotus, left foot back, twist and bind. Bharadvaja' : 'Other side' })]),
+  ...sides(s => [H('2440', { s, say: s === 'R' ? 'Lotus foot on the thigh, other foot outside the knee, twist and bind. Full lord of the fishes' : 'Other side' })]),
+  ...sides(s => [H('2450', { s, say: s === 'R' ? 'Hold both big toes, draw the right foot to the ear. Archer' : 'Other side' })]),
+  ...sides(s => [H('2690', { s, say: s === 'R' ? 'Left leg folded back, right foot up into the armpit, wrap the arm over it. Yoga Dandasana' : 'Other side' })]),
+  H('2460', { say: 'Optional. Both legs behind the head, hands in prayer' }),
+  H('2470', { say: 'Optional. Lie down, legs behind the head, bind. Yogic sleep' }),
+  ...jumpBack('Roll up, jump back')
+];
 // Squat and bound twist, from standing.
 const ADV_SQUAT = [
   H('1090', { say: 'Feet wide, squat down, palms together. Garland' }),
@@ -1080,16 +1210,25 @@ const ADV_ARM = [
   ...Array.from({ length: 2 }, (_, i) => [
     H('2010', { e: 'inhale', say: i ? 'Once more. Crow' : 'Hands down, knees high on the arms, lean forward, lift the feet. Crow' }),
     H('1090', { m: 'exhale', t: 'Feet down' })]).flat(),
+  H('2560', { e: 'inhale', s: 'R', say: 'Crow, then straighten the right leg back and up. One-legged crow' }), H('2560', { s: 'L', say: 'Other leg' }),
+  H('1090', { m: 'exhale', t: 'Feet down' }),
   H('2180', { e: 'inhale', say: 'Crown down, hands in a triangle, knees to the elbows, legs up. Tripod headstand' }),
   H('2010', { e: 'exhale', say: 'Lower the knees onto the arms, lift the head. Crow from headstand' }),
   H('1090', { m: 'inhale', t: 'Feet down' }),
   ...sides(s => [H('2020', { s, say: s === 'R' ? 'Twist right, left knee on the right arm, lift. Side crow' : 'Other side' })]),
+  ...sides(s => [H('2550', { s, say: s === 'R' ? 'From side crow, top leg out to the side, bottom leg straight back. Twisted one-leg balance' : 'Other side' })]),
   ...sides(s => [H('2190', { s, say: s === 'R' ? 'From side crow, straighten the top leg forward, the other back. Flying splits' : 'Other side' })]),
   ...sides(s => [H('2200', { s, say: s === 'R' ? 'Right ankle over the left knee, shin on the arms, lean, lift the left leg back. Flying pigeon' : 'Other side' })]),
-  H('2030', { say: 'Shoulders behind the knees, sit back onto the arms, straighten the legs. Firefly' }),
+  ...sides(s => [H('2680', { s, say: s === 'R' ? 'Right ankle over the left knee, twist, foot on the left arm, lift the hips. Baby grasshopper' : 'Other side' })]),
+  ...sides(s => [H('2670', { s, say: s === 'R' ? 'From baby grasshopper, straighten the left leg out to the side. Grasshopper' : 'Other side' })]),
+  ...sides(s => [H('2660', { s, say: s === 'R' ? 'Right hand down, fold the legs wide, knees out, lift the feet, left arm up. Tratasana' : 'Other side' })]),
+  H('1090', { m: 'inhale', t: 'Feet down' }),
+  H('2030', { e: 'exhale', say: 'Shoulders behind the knees, sit back onto the arms, straighten the legs. Firefly' }),
   H('2040', { s: 'R', say: 'Sit. Right leg over the right arm, cross the ankles, lean, extend. Eight angle' }),
   H('2040', { s: 'L', say: 'Other side' }),
+  ...sides(s => [H('2570', { s, say: s === 'R' ? 'Right leg over the right arm, left leg straight forward, lift. Elephant trunk' : 'Other side' })]),
   ...jumpBack('Lift up, jump back'),
+  H('2580', { e: 'inhale', t: 'Plank, lower halfway', say: 'Hop forward and back. Crocodile' }), ...jumpBack('Push back'),
   H('2210', { e: 'inhale', say: 'Knees down, fingers back, elbows into the belly, lean forward. Peacock' }),
   H('2170', { e: 'exhale', say: 'Kneel, cross the ankles, hands by the knees, lift and swing. Pendant' }),
   H('2220', { e: 'inhale', say: 'Sit in lotus, hands beside the hips, press and lift. Scale' }),
@@ -1101,9 +1240,14 @@ const ADV_SIDE = sides(s => [
   H('2060', { e: 'exhale', s, say: 'Step the top foot back, lift the hips, reach over. Wild thing' }),
   H('1190', { m: 'inhale', s, t: 'Back to side plank' }),
   H('2230', { e: 'exhale', s, say: 'Top leg over the shoulder, hold the foot, straighten it up. Visvamitra' }),
+  H('1190', { m: 'inhale', s, t: 'Back to side plank' }),
+  H('2390', { e: 'exhale', s, say: 'Top foot in half lotus, bind it behind the back. Kasyapasana' }),
   ...BACK_TO_DOG]);
 // Inversions while still fresh; Scorpion begins the backbend. Ends in Child's Pose.
 const ADV_INVERT = [
+  H('2600', { say: 'Crown down, palms flat in front, legs up. Free-hands headstand' }), H('2610', { say: 'Arms out to the sides' }), H('2620', { say: 'Arms back, palms up' }),
+  H('2630', { say: 'Come down. Forearms parallel, palms down, go up. Bound-hands headstand' }), H('2640', { say: 'Palms up' }), H('2650', { say: 'Hold the elbows' }),
+  H('0670', { n: 3, say: 'Come down, rest' }),
   H('2100', { say: 'Forearms down, hips high, walk the feet in. Dolphin' }),
   H('2080', { say: 'Kick up into forearm stand, use a wall if needed' }),
   H('2240', { say: 'Bend the knees, lower the feet toward the head. Scorpion' }),
@@ -1118,10 +1262,14 @@ const ADV_INVERT = [
 const ADV_BACKBENDS = [
   H('1180', { m: 'inhale', t: 'Forward to plank' }), H('0050', { m: 'exhale', t: 'Lower all the way down' }),
   H('2260', { e: 'inhale', say: 'Bend the knees, hands on the feet, press them down beside the hips. Frog' }),
+  H('1120', { e: 'exhale', say: 'Hold the ankles, kick up. Bow' }),
+  H('2500', { s: 'R', say: 'Roll onto the right side. Side bow' }), H('2500', { s: 'L', say: 'Roll over to the left' }),
+  H('2510', { e: 'inhale', say: 'Elbows up, hold the big toes, feet toward the head. Big-toe bow' }),
   H('0670', { e: 'exhale', n: 2, say: 'Release, push back to child pose' }),
   H('1130', { e: 'inhale', say: 'Kneel up, hands to the heels. Camel' }),
   H('2270', { say: 'Hands on the ankles, lower the crown to the floor. Little thunderbolt' }),
   H('2280', { say: 'Arch further, walk the hands to the feet. Kapotasana' }),
+  H('2540', { say: 'Optional. Come into pigeon, hold the back foot with both hands, draw it to the head. Full king pigeon' }),
   H('0670', { n: 3, say: 'Sit back, rest' }),
   H('0070', { e: 'exhale', n: 2, say: 'Tuck the toes, lift into Down dog' }),
   ...sides(s => pigeon(s, true)),
@@ -1138,17 +1286,23 @@ const ADV_BACKBENDS = [
 const ADV_CLOSE = [
   H('0270', { n: 2, say: 'Sit down, legs long' }),
   ...sides(s => [H('2310', { s, say: s === 'R' ? 'Optional. Lift the right leg behind the head, hands in prayer' : 'Other side' })]),
+  H('2520', { say: 'Bound lotus, lie back, crown to the floor. Reclining bound lotus' }),
+  ...sides(s => [H('2590', { s, say: s === 'R' ? 'Lie down, right half lotus, roll up and twist. Reclining thunderbolt' : 'Other side' })]),
   H('0280', { n: 10, say: 'Legs long, fold forward' }),
   ...COOL_DOWN(40)
 ];
-const ADVANCED = [...ADV_SUN, ...ADV_STANDING, ...ADV_SQUAT, ...ADV_HIPS, ...ADV_ARM, ...ADV_SIDE, ...ADV_INVERT,
+const ADVANCED = [...ADV_SUN, ...ADV_STANDING, ...ADV_BINDS, ...ADV_SQUAT, ...ADV_TWISTS, ...ADV_HIPS, ...ADV_ARM, ...ADV_SIDE, ...ADV_INVERT,
   ...BACK_TO_DOG, ...ADV_BACKBENDS, ...ADV_CLOSE];
 const ADVANCED_A = [...ADV_SUN, ...ADV_STANDING, ...ADV_SQUAT, ...ADV_ARM, ...ADV_SIDE, ...ADV_INVERT,
   H('0280', { n: 10, say: 'Sit, legs long, fold forward' }), ...COOL_DOWN(30)];
 const ADVANCED_B = [...ADV_SUN, ...TO_FLOOR, ...sides(s => warriorFlow(s, true)), ...STEP_UP,
   ...ADV_SQUAT, ...ADV_HIPS, ...ADV_BACKBENDS, ...ADV_CLOSE];
+const ADVANCED_C = [...ADV_SUN, ...TO_FLOOR, ...sides(s => warriorFlow(s, true)), ...STEP_UP, ...ADV_BINDS, ...ADV_SQUAT, ...ADV_TWISTS,
+  H('0280', { n: 10, e: 'inhale', t: 'Come to sit', say: 'Sit, legs long, fold forward' }), ...COOL_DOWN(30)];
 const SEQUENCES = {
   full:    { style: 'ashtanga', name: 'Primary series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...SEATED_POSES, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
+  inter:    { style: 'ashtanga', name: 'Intermediate series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...INTERMEDIATE, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
+  interPoses: { style: 'ashtanga', name: 'Intermediate poses', parts: () => [...TO_FLOOR, ...INTERMEDIATE, ...TO_STANDING] },
   sunA:     { style: 'ashtanga', name: 'Surya Namaskara A', parts: () => rounds(SUN_A, S.roundsA) },
   sunB:     { style: 'ashtanga', name: 'Surya Namaskara B', parts: () => rounds(SUN_B, S.roundsB) },
   standing: { style: 'ashtanga', name: 'Standing sequence', parts: () => [...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...TO_STANDING] },
@@ -1159,13 +1313,14 @@ const SEQUENCES = {
   advanced: { style: 'advanced', name: 'Advanced flow (full)', parts: () => ADVANCED },
   advA:     { style: 'advanced', name: 'Arm balances & inversions', parts: () => ADVANCED_A },
   advB:     { style: 'advanced', name: 'Backbends & hips', parts: () => ADVANCED_B },
+  advC:     { style: 'advanced', name: 'Binds & deep twists', parts: () => ADVANCED_C },
   warmup:   { style: '*', name: 'Warm-up only', parts: () => WARMUP }
 };
 const STYLE_DEFAULT = { ashtanga: 'sunA', vinyasa: 'vin30', advanced: 'advanced' };
 const inStyle = (k, style) => SEQUENCES[k] && (SEQUENCES[k].style === style || SEQUENCES[k].style === '*');
 // The warm-up switch plays it before sequences that start with Sun A, and before every Vinyasa and Advanced session.
-const WARMUP_BEFORE = ['full', 'sunA', 'vin30', 'vin60', 'advanced', 'advA', 'advB'];
-const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B].flat();
+const WARMUP_BEFORE = ['full', 'inter', 'sunA', 'vin30', 'vin60', 'advanced', 'advA', 'advB', 'advC'];
+const ALL_STEPS = [WARMUP, SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B, ADVANCED_C, INTERMEDIATE].flat();
 
 /* ---------- Pose tags for the flow builder ----------
    id  categories  level (1 beginner, 2 intermediate, 3 advanced)  s = done on each side  position
@@ -1208,25 +1363,25 @@ const META = {};
 0230 standing,balance 2 s S
 0240 standing,balance,fold 2 s S
 0250 standing,balance 2 s S
-0260 standing,balance,fold,hips 3 s S
+0260 standing,balance,fold,hips,bind 3 s S
 0270 seated 1 - T
 0280 seated,fold 1 - T
 0290 seated,fold 1 - T
 0300 seated,fold 1 - T
 0310 seated,backbend 1 - T
-0320 seated,fold,hips 2 s T
+0320 seated,fold,hips,bind 2 s T
 0330 seated,fold 1 s T
 0340 seated,fold,hips 1 s T
 0350 seated,fold,hips 1 s T
 0360 seated,fold,hips 2 s T
-0370 seated,fold 2 s T
-0380 seated,fold,hips 3 s T
-0390 seated,twist 2 s T
-0400 seated,twist,hips 3 s T
+0370 seated,fold,bind 2 s T
+0380 seated,fold,hips,bind 3 s T
+0390 seated,twist,bind 2 s T
+0400 seated,twist,hips,bind 3 s T
 0410 seated,balance 1 - T
 0420 arm 3 - Q
 0430 seated,fold,hips 3 - T
-0440 seated,fold,hips 3 - T
+0440 seated,fold,hips,bind 3 - T
 0450 seated,hips 3 - T
 0460 arm,hips 3 - T
 0470 seated,hips,fold 1 - T
@@ -1251,8 +1406,8 @@ const META = {};
 0650 inversion 2 - K
 0660 inversion 3 - K
 0670 rest,fold 1 - K
-0680 seated,hips 2 - T
-0690 seated,fold,hips 2 - T
+0680 seated,hips,bind 2 - T
+0690 seated,fold,hips,bind 2 - T
 0700 seated,hips 2 - T
 0710 arm,hips 2 - T
 0720 rest,lying 1 - B
@@ -1286,9 +1441,9 @@ const META = {};
 2090 inversion,arm 3 - D
 2100 inversion 2 - D
 2110 hips 3 s D
-2120 standing,balance,hips 3 s S
+2120 standing,balance,hips,bind 3 s S
 2130 standing,balance,fold 2 s S
-2140 twist,hips 3 s Q
+2140 twist,hips,bind 3 s Q
 2150 seated,fold 2 s T
 2160 seated,hips,twist 3 s T
 2170 arm 3 - K
@@ -1305,7 +1460,45 @@ const META = {};
 2280 backbend 3 - K
 2290 backbend 3 s B
 2300 standing,backbend 2 - S
-2310 seated,hips 3 s T`.split('\n').forEach(l => {
+2310 seated,hips 3 s T
+2320 standing,twist,bind 3 s S
+2330 standing,bind 3 s S
+2340 standing,bind 3 s S
+2350 standing,fold,bind 2 s S
+2360 standing,twist,bind 3 s S
+2370 standing,balance,twist 3 s S
+2380 standing,balance,twist 3 s S
+2390 arm,balance,hips,bind 3 s D
+2400 standing,balance,backbend 3 s S
+2410 seated,fold,twist 2 s T
+2420 seated,fold,twist 3 s T
+2430 seated,twist,hips,bind 2 s T
+2440 seated,twist,hips,bind 3 s T
+2450 seated,hips 3 s T
+2460 seated,hips 3 - T
+2470 lying,hips,fold 3 - B
+2480 seated,fold 2 s K
+2490 hips,balance 3 s K
+2500 lying,backbend 3 s P
+2510 lying,backbend 3 - P
+2520 lying,backbend,hips 3 - T
+2530 backbend,hips 3 s D
+2540 backbend 3 - K
+2550 arm,twist 3 s Q
+2560 arm,balance 3 s Q
+2570 arm,hips 3 s T
+2580 arm,flow 3 - D
+2590 lying,twist,hips 3 s B
+2600 inversion 3 - K
+2610 inversion 3 - K
+2620 inversion 3 - K
+2630 inversion 3 - K
+2640 inversion 3 - K
+2650 inversion 3 - K
+2660 arm,balance 3 s Q
+2670 arm,twist,balance 3 s Q
+2680 arm,twist 2 s Q
+2690 seated,hip,bind 3 s T`.split('\n').forEach(l => {
   const [id, cats, lvl, sided, pos] = l.trim().split(/\s+/);
   META[id] = { cats: cats.split(','), lvl: +lvl, sided: sided === 's', pos };
 });
@@ -2557,7 +2750,7 @@ document.addEventListener('keydown', e => {
 let editing = null;                    // the flow open in the builder
 const picker = { cat: 'all', lvl: 0, q: '' };
 const CATS = [['all', 'All'], ['flow', 'Sun & vinyasa'], ['standing', 'Standing'], ['balance', 'Balance'], ['seated', 'Seated'],
-  ['lying', 'Lying down'], ['fold', 'Forward folds'], ['twist', 'Twists'], ['hips', 'Hip openers'], ['backbend', 'Backbends'],
+  ['lying', 'Lying down'], ['fold', 'Forward folds'], ['twist', 'Twists'], ['bind', 'Binds'], ['hips', 'Hip openers'], ['backbend', 'Backbends'],
   ['arm', 'Arm balances'], ['inversion', 'Inversions'], ['warmup', 'Warm-up'], ['rest', 'Rest']];
 const TRANS_HINT = {
   none: 'Straight from one pose to the next, with a spoken cue when you change position',
@@ -2758,7 +2951,49 @@ const backToBuilder = () => { renderBuilder(); show('builder'); const b = $('bui
 $('pickerBack').addEventListener('click', backToBuilder);
 $('pickerDone').addEventListener('click', backToBuilder);
 $('flowAdd').addEventListener('click', openPicker);
-
+// Pose preview box (picker grid, flow list, Pose Lab list): press and hold a pose to see it large; release closes.
+// In the flow list a tap also opens it (tapping anywhere closes). In the picker a tap still adds the pose.
+(() => {
+  const peek = $('peek'), HOLD_MS = 380;
+  let timer = null, startX = 0, startY = 0, shown = false, swallow = false, sticky = false;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  const hide = () => { cancel(); if (shown) { peek.hidden = true; shown = false; sticky = false; } };
+  const open = item => {
+    const img = item.querySelector('img'), pi = peek.querySelector('img');
+    pi.src = img.currentSrc || img.src; pi.className = img.classList.contains('flip') ? 'flip' : '';
+    const sk = item.querySelector('.sk'), en = item.querySelector('.en');
+    peek.querySelector('.sk').textContent = sk ? sk.textContent : '';
+    peek.querySelector('.en').textContent = en ? en.firstChild?.textContent || en.textContent : '';
+    peek.hidden = false; shown = true;
+  };
+  const itemAt = e => {
+    const item = e.target.closest('.pose-card, .flow-item, .lab-item');
+    if (!item || e.target.closest('button:not(.pose-card), input, .handle, output') || !item.querySelector('img')) return null;
+    return item;
+  };
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    if (sticky) { hide(); swallow = true; return; }   // a tap anywhere closes the open box
+    const item = itemAt(e); if (!item) return;
+    startX = e.clientX; startY = e.clientY; swallow = false; cancel();
+    timer = setTimeout(() => {
+      timer = null; open(item); swallow = true;
+      try { navigator.vibrate && navigator.vibrate(10); } catch (err) { /* not supported */ }
+    }, HOLD_MS);
+  });
+  document.addEventListener('pointermove', e => {
+    if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancel();
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { cancel(); if (!sticky) hide(); }));
+  window.addEventListener('blur', hide);
+  document.addEventListener('scroll', cancel, true);
+  document.addEventListener('contextmenu', e => { if (shown || timer) e.preventDefault(); });
+  document.addEventListener('click', e => {
+    if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); return; }
+    const item = itemAt(e);
+    if (item && item.classList.contains('flow-item')) { open(item); sticky = true; }
+  }, true);
+})();
 /* ----- Home actions ----- */
 $('flowNew').addEventListener('click', () => {
   const f = cleanFlow({ id: newId(), name: uniqueName('My flow'), trans: 'none', warmup: false, savasana: true, steps: [] });
@@ -3377,6 +3612,14 @@ showImport();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('dev-sw.js').catch(() => {});
 }
+// Splash: a random pose (one with its own picture, in the chosen image set) for 2 seconds, then the main screen.
+(() => {
+  const sp = splash; if (!sp) return;
+  const pool = Object.values(CATALOG).filter(c => !STAND_IN[c.id] && !SPECIAL[c.id]);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (pick) { const im = sp.querySelector('img'); im.alt = pick.english; im.src = imgSrc(pick); }
+  setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 400); }, 2000);
+})();
 </script>
 </body>
 </html>
