@@ -367,7 +367,7 @@
       </div>
       <div class="card seq">
         <div class="lbl">Style</div>
-        <div class="segmented style-seg" data-seg="style"><button type="button" data-val="ashtanga">Ashtanga</button><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="advanced">Advanced</button><button type="button" data-val="custom">My flow</button></div>
+        <div class="segmented style-seg" data-seg="style"><button type="button" data-val="ashtanga">Ashtanga</button><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="advanced">Advanced</button><button type="button" data-val="custom">My flows</button></div>
         <div class="lbl">Sequence</div>
         <select id="seqSel" class="seq-select" aria-label="Sequence"></select>
         <div class="hint" id="seqMeta"></div>
@@ -574,7 +574,7 @@
       <h2>Practice complete</h2>
       <p id="doneMeta"></p>
       <p class="serif" style="color:var(--accent);font-style:italic">Sthira sukham asanam — steady and at ease</p>
-      <button type="button" class="secondary" id="tcKeep" hidden>Keep this class as my flow</button>
+      <button type="button" class="secondary" id="tcKeep" hidden>Keep this class in My flows</button>
     </div>
     <button class="primary" id="againBtn">Back to start</button>
   </section>
@@ -1443,15 +1443,15 @@ const SEQUENCES = {
   standing: { style: 'ashtanga', name: 'Standing sequence', parts: () => [...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...TO_STANDING] },
   seated:   { style: 'ashtanga', name: 'Seated sequence', parts: () => [...TO_FLOOR, ...SEATED_POSES, ...TO_STANDING] },
   finishing: { style: 'ashtanga', name: 'Finishing sequence', parts: () => [...TO_FLOOR, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
-  vin30:    { style: 'vinyasa', name: 'Vinyasa flow · 30 min', parts: () => VINYASA_30 },
-  vin60:    { style: 'vinyasa', name: 'Vinyasa flow · 60 min', parts: () => VINYASA_60 },
+  vin30:    { style: 'vinyasa', name: 'Classic flow · 30 min', parts: () => VINYASA_30 },
+  vin60:    { style: 'vinyasa', name: 'Classic flow · 60 min', parts: () => VINYASA_60 },
   advanced: { style: 'advanced', name: 'Advanced flow (full)', parts: () => ADVANCED },
   advA:     { style: 'advanced', name: 'Arm balances & inversions', parts: () => ADVANCED_A },
   advB:     { style: 'advanced', name: 'Backbends & hips', parts: () => ADVANCED_B },
   advC:     { style: 'advanced', name: 'Binds & deep twists', parts: () => ADVANCED_C },
   warmup:   { style: '*', name: 'Warm-up only', parts: () => warmFor(['off', 'match'].includes(normWarm(S.warmup)) ? 'classic' : S.warmup, 'warmup') }
 };
-const STYLE_DEFAULT = { ashtanga: 'sunA', vinyasa: 'vin30', advanced: 'advanced' };
+const STYLE_DEFAULT = { ashtanga: 'sunA', vinyasa: 'tc', advanced: 'advanced' };
 const inStyle = (k, style) => SEQUENCES[k] && (SEQUENCES[k].style === style || SEQUENCES[k].style === '*');
 // The warm-up switch plays it before sequences that start with Sun A, and before every Vinyasa and Advanced session.
 const WARMUP_BEFORE = ['full', 'inter', 'sunA', 'vin30', 'vin60', 'advanced', 'advA', 'advB', 'advC'];
@@ -1670,6 +1670,8 @@ function cleanFlow(f) {
     id: String(f.id || Date.now().toString(36)), name: String(f.name || 'My flow').slice(0, 40),
     trans: ['none', 'vinyasa', 'rest'].includes(f.trans) ? f.trans : 'none',
     warmup: normWarm(f.warmup), savasana: f.savasana !== false,
+    // How the vinyasa is done: gentle (knees down, cobra) or with jumps; plain when not set.
+    ...(['gentle', 'jump'].includes(f.vstyle) ? { vstyle: f.vstyle } : {}),
     steps: (Array.isArray(f.steps) ? f.steps : []).filter(x => x && poseInfo(x.p)).map(x => ({
       p: x.p, s: ['B', 'R', 'L'].includes(x.s) ? x.s : 'B',
       n: Math.min(SPECIAL[x.p] ? 10 : 30, Math.max(1, Math.round(+x.n) || (SPECIAL[x.p] ? SPECIAL[x.p].def : CATALOG[x.p].hold)))
@@ -1694,21 +1696,24 @@ function flowSteps(f, startPos) {
   const out = [];
   let pos = startPos || null, end = 'exhale', inDog = false, prevHard = false;
   const push = st => { out.push(st); if (st.m) end = st.m; else if (st.e) end = st.e; };
+  const gentle = f.vstyle === 'gentle', jump = f.vstyle === 'jump';
   const toDog = () => {
     if (pos === 'S') {
       if (end === 'exhale') push(H('0020', { m: 'inhale', t: 'Arms up' }));
       push(H('0030', { m: 'exhale', t: 'Fold' })); push(H('0040', { m: 'inhale' }));
-      push(H('0050', { m: 'exhale', t: 'Step back' }));
+      push(H('0050', { m: 'exhale', t: gentle ? 'Step back, knees down, lower' : jump ? 'Jump back' : 'Step back' }));
     } else {
       const t = TO_PLANK[pos] || 'Plank';
-      if (end === 'exhale') { push(H('1180', { m: 'inhale', t })); push(H('0050', { m: 'exhale', t: 'Lower' })); }
-      else push(H('0050', { m: 'exhale', t }));
+      const low = gentle ? 'Knees down, lower' : 'Lower';
+      if (end === 'exhale') { push(H('1180', { m: 'inhale', t })); push(H('0050', { m: 'exhale', t: low })); }
+      else push(H('0050', { m: 'exhale', t: gentle ? `${t}, knees down, lower` : t }));
     }
-    push(H('0060', { m: 'inhale', t: 'Up dog' })); push(H('0070', { m: 'exhale', t: 'Down dog' }));
+    push(gentle ? H('1100', { m: 'inhale', t: 'Cobra' }) : H('0060', { m: 'inhale', t: 'Up dog' }));
+    push(H('0070', { m: 'exhale', t: 'Down dog' }));
     pos = 'D'; inDog = true;
   };
   const stepUp = () => {
-    [H('0040', { m: 'inhale', t: 'Step forward' }), H('0030', { m: 'exhale' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })].forEach(push);
+    [H('0040', { m: 'inhale', t: jump ? 'Jump forward' : 'Step forward' }), H('0030', { m: 'exhale' }), H('0020', { m: 'inhale', t: 'Come up' }), H('0010', { m: 'exhale' })].forEach(push);
     pos = 'S'; inDog = false;
   };
   f.steps.forEach((it, i) => {
@@ -1719,7 +1724,7 @@ function flowSteps(f, startPos) {
       if (target === 'S') stepUp();
     }
     let entry = {};
-    if (inDog && target === 'T') entry = { e: 'inhale', t: 'Jump through' };
+    if (inDog && target === 'T') entry = { e: 'inhale', t: gentle ? 'Step through, sit' : 'Jump through' };
     else if (inDog && FROM_DOG[target]) entry = { say: FROM_DOG[target] };
     else if (!inDog && pos !== target && POS_LEAD[target]) entry = { say: POS_LEAD[target] };
     if (SPECIAL[it.p]) {
@@ -1744,10 +1749,10 @@ function registerFlows() {
   Object.keys(SEQUENCES).filter(k => k.startsWith('my:')).forEach(k => delete SEQUENCES[k]);
   FLOWS.forEach(f => { SEQUENCES['my:' + f.id] = { style: 'custom', name: f.name, flow: f, parts: () => flowSteps(f, warmOn(f.warmup) ? 'S' : null) }; });
   // Teacher's Choice: its flow is made fresh (see tcRefresh), so it is looked up each time.
-  SEQUENCES.tc = { style: 'custom', name: 'Teacher’s Choice', tc: true,
+  SEQUENCES.tc = { style: 'vinyasa', name: 'Teacher’s Choice', tc: true,
     get flow() { if (!TC) tcRefresh(); return TC.flow; },
     parts() { return flowSteps(this.flow, warmOn(S.tcWarm) ? 'S' : null); } };
-  STYLE_DEFAULT.custom = FLOWS.length ? 'my:' + FLOWS[0].id : 'tc';
+  STYLE_DEFAULT.custom = FLOWS.length ? 'my:' + FLOWS[0].id : '';
 }
 
 /* ---------- Teacher's Choice ----------
@@ -1757,9 +1762,10 @@ function registerFlows() {
    the home screen's time and the practice agree; a new seed is drawn after each Start and on "New class". */
 const TC_LEVELS = {
   // lvls: preferred levels, then the fallback when there are not enough of those
-  easy:        { name: 'Easy',        lvls: [1],    fall: [],     hold: 6, trans: 'none',    sunA: 2, sunB: 0, peak: null, no: ['inversion', 'arm'] },
-  normal:      { name: 'Normal',      lvls: [1, 2], fall: [],     hold: 5, trans: 'none',    sunA: 3, sunB: 1, peak: 2,    no: [] },
-  challenging: { name: 'Challenging', lvls: [2, 3], fall: [1],    hold: 5, trans: 'vinyasa', sunA: 3, sunB: 2, peak: 3,    no: [] }
+  // vstyle: how the vinyasa between position changes is done (gentle: knees down and cobra; jump: jump back and through)
+  easy:        { name: 'Easy',        lvls: [1],    fall: [],     hold: 6, vstyle: 'gentle', sunA: 2, sunB: 0, peak: null, no: ['inversion', 'arm'] },
+  normal:      { name: 'Normal',      lvls: [1, 2], fall: [],     hold: 5, vstyle: '',       sunA: 3, sunB: 1, peak: 2,    no: [] },
+  challenging: { name: 'Challenging', lvls: [2, 3], fall: [1],    hold: 5, vstyle: 'jump',   sunA: 3, sunB: 2, peak: 3,    no: [] }
 };
 const TC_LENGTHS = [15, 30, 45, 60];
 // Poses a class never picks by itself: the sun salutation's movements, plank and rest.
@@ -1815,7 +1821,7 @@ function tcFlow(level, minutes, seed, adj = 1) {
   const lying = take(m => m.pos === 'B' && !m.cats.includes('inversion') && !m.cats.includes('backbend'), count(1.3, 1), [1], []);
 
   const steps = [...sun, ...standing, ...peak, ...belly, ...seated, ...lying];
-  return { flow: cleanFlow({ id: 'tc', name: `Teacher’s Choice · ${L.name} · ${minutes} min`, trans: L.trans, warmup: S.tcWarm, savasana: true, steps }), peakName };
+  return { flow: cleanFlow({ id: 'tc', name: `Teacher’s Choice · ${L.name} · ${minutes} min`, trans: 'vinyasa', vstyle: L.vstyle, warmup: S.tcWarm, savasana: true, steps }), peakName };
 }
 function expandFlow(f) {
   let prevEnd = 'exhale';
@@ -1878,7 +1884,7 @@ function expandSteps(key) {
   // opens with its own first pose, and has its own warm-up switch.
   const parts = seq.parts();
   const steps = key === 'warmup' ? parts
-    : seq.style === 'custom' ? (warmOn(seq.flow.warmup) && parts.length ? [...warmFor(seq.flow.warmup, key), ...parts] : parts)
+    : seq.style === 'custom' || seq.tc ? (warmOn(seq.flow.warmup) && parts.length ? [...warmFor(seq.flow.warmup, key), ...parts] : parts)
     : warmOn(S.warmup) && WARMUP_BEFORE.includes(key) ? [...warmFor(S.warmup, key), ...parts]
     : [H('0010'), ...parts];
   // Breath must alternate across steps. A held pose breathes in pairs that begin with the
@@ -1953,6 +1959,7 @@ if (Object.keys(S.holds).some(k => /M$/.test(k))) S.holds = {};   // old per-fil
 Object.values(CATALOG).forEach(c => { if (S.holds[c.id]) c.hold = S.holds[c.id]; });
 if (!SEQUENCES[S.sequence] && S.style === 'custom' && STYLE_DEFAULT.custom) S.sequence = STYLE_DEFAULT.custom;   // a deleted or unsaved flow
 if (!SEQUENCES[S.sequence]) S.sequence = DEFAULTS.sequence;
+if (S.style === 'teacher') S.style = 'vinyasa';   // Teacher's Choice was briefly its own style
 if (!(S.style in STYLE_DEFAULT)) S.style = DEFAULTS.style;
 if (!inStyle(S.sequence, S.style)) S.style = SEQUENCES[S.sequence].style;   // settings from before the Style picker
 if (S.cueStyle === 'bell' || S.cueStyle === 'drone') S.cueStyle = 'bowl';   // the soft bell became the singing bowl; the Om drone was removed
@@ -2025,7 +2032,7 @@ function bindSetup() {
     updateSeqMeta();
   });
   fillSeqSel();
-  $('seqSel').addEventListener('change', () => { S.sequence = $('seqSel').value; S.seqByStyle[S.style] = S.sequence; save(); updateSeqMeta(); });
+  $('seqSel').addEventListener('change', () => { S.sequence = $('seqSel').value; S.seqByStyle[S.style] = S.sequence; save(); syncSetup(); });
   document.querySelectorAll('[data-rounds]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.rounds; S[k] = Math.min(10, Math.max(1, S[k] + +b.dataset.d)); save(); syncSetup();
   }));
@@ -2049,7 +2056,7 @@ function syncWarm() {
   const seq = SEQUENCES[S.sequence];
   const custom = seq && seq.style === 'custom';
   const only = S.sequence === 'warmup';
-  const applies = !!seq && (custom || only || WARMUP_BEFORE.includes(S.sequence));
+  const applies = !!seq && (custom || seq.tc || only || WARMUP_BEFORE.includes(S.sequence));
   const choice = normWarm(seq && seq.tc ? S.tcWarm : custom ? seq.flow.warmup : S.warmup);
   $('warmSel').disabled = !applies;
   $('warmSel').value = applies ? choice : 'off';
@@ -2147,10 +2154,10 @@ function syncSetup() {
   if (!mic && micTest.on) toggleMicTest();
   $('roundsA').textContent = S.roundsA; $('roundsB').textContent = S.roundsB;
   const custom = S.style === 'custom', has = custom && !!(SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow);
-  const tc = custom && S.sequence === 'tc';
+  const tc = S.sequence === 'tc';
   $('flowActions').hidden = !custom;
   $('tcBox').hidden = !tc;
-  ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; $(id).hidden = tc; });
+  ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; });
   [...$('tcLevel').children].forEach(c => c.classList.toggle('on', c.dataset.val === S.tcLevel));
   [...$('tcLen').children].forEach(c => c.classList.toggle('on', +c.dataset.val === +S.tcMinutes));
   if (!FEATURES.share) { $('flowShare').disabled = true; $('flowShare').title = 'Coming soon'; }
@@ -3303,7 +3310,7 @@ $('tcKeep').addEventListener('click', () => {
   const f = cleanFlow({ ...lastTC.flow, id: newId(), name: uniqueName(`${TC_LEVELS[lastTC.level].name} ${lastTC.minutes} min`) });
   FLOWS.unshift(f); saveFlows(); registerFlows(); fillSeqSel();
   lastTC = null; $('tcKeep').hidden = true;
-  toast(`Saved in My flow as “${f.name}”`);
+  toast(`Saved in My flows as “${f.name}”`);
 });
 /* ----- Home actions ----- */
 $('flowNew').addEventListener('click', () => {
