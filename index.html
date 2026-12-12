@@ -79,7 +79,22 @@
   .brand p { margin: 6px 0 0; color: var(--accent); font-style: italic; font-family: Georgia, serif; font-size: 14px; }
   .home-body { display: flex; flex-direction: column; gap: 10px; }
   .tc-seg { display: flex; margin-top: 8px; }
-  .tc-seg button { flex: 1; }
+  .tc-seg button { flex: 1 1 auto; padding-left: 4px; padding-right: 4px; min-width: 0; }
+  @media (max-width: 400px) { .seq-grid.has-peak { grid-template-columns: minmax(0, 1fr) 104px; } .tc-peak img { width: 88px; height: 88px; } }
+  .seq-grid.has-peak { display: grid; grid-template-columns: minmax(0, 1fr) 116px; gap: 10px; align-items: stretch; }
+  .seq-left { min-width: 0; }
+  .tc-ctrls .flow-actions .small-btn { flex: 1; }
+  .tc-peak { border: 1px solid var(--line); border-radius: 12px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 5px; text-align: center; }
+  .tc-peak[hidden] { display: none; }
+  .warm-vary { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+  .warm-vary[hidden] { display: none; }
+  .warm-vary-lbl { font-size: 11px; color: var(--muted); line-height: 1; }
+  .warm-row .warm-name { flex: 1; min-width: 0; }
+  #warmSel { min-width: 0; }
+  .tc-peak img { width: 96px; height: 96px; object-fit: contain; display: block; }
+  .tc-peak-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tc-peak-name { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+  .tc-peak-en { font-size: 11px; line-height: 1.2; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
   .seq-select { display: block; width: 100%; max-width: none; margin-top: 4px; font-size: 16px; border: none; background: transparent; padding: 2px 0; }
   .flip { transform: scaleX(-1); }
   .vinyasa-badge.jump { background: var(--accent, #9a5b3c); font-size: 14px; font-weight: 600; padding: 6px 12px; }
@@ -350,7 +365,9 @@
   .chal-h { font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
   .chal-h small { text-transform: none; letter-spacing: 0; margin-left: 4px; }
   .chal-addbtn { width: 100%; margin: 8px 0 4px; }
-  .chal-add-dlg { border: none; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; background: var(--paper); color: var(--ink); }
+  /* Full height, but only as wide as the app (460px), centered */
+  .chal-add-dlg { border: none; padding: 0; margin: 0 auto; width: 100%; height: 100dvh; max-width: 460px; max-height: 100dvh; background: var(--paper); color: var(--ink); }
+  .chal-add-dlg::backdrop { background: rgba(0, 0, 0, .35); }
   .chal-add-dlg[open] { display: flex; flex-direction: column; }
   .chal-add-dlg > * { padding-left: 16px; padding-right: 16px; }
   .chal-add-top { display: flex; align-items: center; gap: 10px; padding-top: 14px; }
@@ -416,15 +433,20 @@
         <div class="lbl">Style</div>
         <div class="segmented style-seg" data-seg="style"><button type="button" data-val="vinyasa">Vinyasa</button><button type="button" data-val="ashtanga">Ashtanga</button><button type="button" data-val="advanced">Advanced</button><button type="button" data-val="custom">My flows</button></div>
         <div class="lbl">Sequence</div>
-        <select id="seqSel" class="seq-select" aria-label="Sequence"></select>
-        <div class="hint" id="seqMeta"></div>
-        <div id="tcBox" hidden>
-          <div class="segmented tc-seg" id="tcLevel"><button type="button" data-val="easy">Easy</button><button type="button" data-val="normal">Normal</button><button type="button" data-val="challenging">Challenging</button></div>
-          <div class="segmented tc-seg" id="tcLen"><button type="button" data-val="15">15 min</button><button type="button" data-val="30">30 min</button><button type="button" data-val="45">45 min</button><button type="button" data-val="60">60 min</button></div>
-          <div class="hint" id="tcPeak"></div>
-          <div class="flow-actions">
-            <button type="button" class="small-btn" id="tcNew">↻ New class</button>
+        <!-- Teacher's Choice: the picker and controls on the left, the class's peak pose (or Samasthitih when there is none) on the right, from the top -->
+        <div class="seq-grid" id="seqGrid">
+          <div class="seq-left">
+            <select id="seqSel" class="seq-select" aria-label="Sequence"></select>
+            <div class="hint" id="seqMeta"></div>
+            <div id="tcBox" class="tc-ctrls" hidden>
+              <div class="segmented tc-seg" id="tcLevel"><button type="button" data-val="easy">Easy</button><button type="button" data-val="normal">Normal</button><button type="button" data-val="challenging">Challenging</button></div>
+              <div class="segmented tc-seg" id="tcLen" aria-label="Length in minutes"><button type="button" data-val="15" aria-label="15 minutes">15′</button><button type="button" data-val="30" aria-label="30 minutes">30′</button><button type="button" data-val="45" aria-label="45 minutes">45′</button><button type="button" data-val="60" aria-label="60 minutes">60′</button></div>
+              <div class="flow-actions">
+                <button type="button" class="small-btn" id="tcNew">↻ New class</button>
+              </div>
+            </div>
           </div>
+          <div class="tc-peak" id="tcPeakBox" hidden><div id="tcPeakImg"></div><div class="tc-peak-lbl" id="tcPeakLbl"></div><div class="tc-peak-name" id="tcPeak"></div><div class="tc-peak-en" id="tcPeakEn"></div></div>
         </div>
         <div class="flow-actions" id="flowActions" hidden>
           <button type="button" class="small-btn" id="flowNew">+ New</button>
@@ -449,7 +471,7 @@
       <div class="card pace">
         <div class="row"><div>Follow<div class="hint" id="sourceHint"></div></div>
           <div class="segmented" id="followSeg"><button type="button" data-val="manual">Manual</button><button type="button" data-val="timer">Timer</button><button type="button" data-val="pose">My position</button></div></div>
-        <div class="row"><div>Warm-up<div class="hint" id="warmHint"></div></div>
+        <div class="row warm-row"><div class="warm-name">Warm-up<div class="hint" id="warmHint"></div></div>
           <select id="warmSel" aria-label="Warm-up">
             <option value="off">Off</option>
             <option value="match">Match the practice</option>
@@ -459,9 +481,12 @@
             <option value="lying">Lying down</option>
             <option value="spine">Spine waves</option>
             <option value="hips">Hips</option>
-          </select></div>
-        <div class="row" id="warmVaryRow"><div>Vary the warm-up<div class="hint">New order and rounds each time</div></div>
-          <label class="switch"><input type="checkbox" data-key="warmVary"><span class="slider"></span></label></div>
+          </select>
+          <!-- "Vary the warm-up" sits in the same row: new order and rounds each time -->
+          <div class="warm-vary" id="warmVaryRow" title="Vary the warm-up: new order and rounds each time">
+            <span class="warm-vary-lbl">Vary</span>
+            <label class="switch"><input type="checkbox" data-key="warmVary" aria-label="Vary the warm-up"><span class="slider"></span></label>
+          </div></div>
         <div class="row"><div>Breathing cue</div>
           <div style="display:flex;gap:6px;align-items:center">
             <select id="cueStyle" aria-label="Breathing cue">
@@ -939,13 +964,13 @@ const CATALOG = Object.fromEntries([
   ['2560', 'Eka Pada Bakasana', 'One-Legged Crow', 5, 'In crow, straighten one leg back and up, knee of the other leg on the arm.'],
   ['2570', 'Eka Hasta Bhujasana', 'Elephant Trunk', 5, 'Seated, one leg over the arm, other leg straight forward, press up and lift everything.'],
   ['2580', 'Nakrasana', 'Crocodile', 3, 'Low push-up, hop the whole body forward and back, elbows hugging the ribs.'],
-  ['2590', 'Supta Urdhva Pada Vajrasana', 'Reclining Thunderbolt', 5, 'Lying in half lotus, hold the lotus foot, roll up and twist over the bent knee.'],
+  ['2590', 'Supta Urdhva Pada Vajrasana', 'Reclining Thunderbolt', 5, 'Half lotus, bind the lotus foot from behind, roll up, other foot beside the hip, hand under the lotus knee, twist toward the lotus side.'],
   ['2600', 'Mukta Hasta Sirsasana A', 'Free-Hands Headstand A', 5, 'Crown down, palms flat in front, arms straight forward, legs straight up.'],
   ['2610', 'Mukta Hasta Sirsasana B', 'Free-Hands Headstand B', 5, 'Crown down, arms straight out to the sides, palms down, legs straight up.'],
   ['2620', 'Mukta Hasta Sirsasana C', 'Free-Hands Headstand C', 5, 'Crown down, arms straight back toward the feet, palms up, legs straight up.'],
-  ['2630', 'Baddha Hasta Sirsasana B', 'Bound-Hands Headstand B', 5, 'Forearms parallel, palms flat, crown between the hands, legs straight up.'],
-  ['2640', 'Baddha Hasta Sirsasana C', 'Bound-Hands Headstand C', 5, 'Forearms parallel, palms up, crown between the hands, legs straight up.'],
-  ['2650', 'Baddha Hasta Sirsasana D', 'Bound-Hands Headstand D', 5, 'Arms crossed, hold the elbows, crown in front of the forearms, legs straight up.'],
+  ['2630', 'Baddha Hasta Sirsasana B', 'Bound-Hands Headstand B', 5, 'Forearms down, arms crossed, each hand holds the opposite elbow, crown on the floor in front of the forearms, legs straight up.'],
+  ['2640', 'Baddha Hasta Sirsasana C', 'Bound-Hands Headstand C', 5, 'Forearms parallel on the floor, palms up, crown between the forearms, legs straight up.'],
+  ['2650', 'Baddha Hasta Sirsasana D', 'Bound-Hands Headstand D', 5, 'Elbows on the floor, crown between them, hands hold the shoulders, legs straight up.'],
   ['2660', 'Tratasana', 'One-Arm Squat Balance', 3, 'Balance on one hand, legs folded wide with the knees out to the sides, one foot against the standing wrist, lean forward, free arm straight up.'],
   ['2670', 'Parsva Bhuja Dandasana', 'Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot hooked on the upper arm, lean and extend the bottom leg to the side.'],
   ['2680', 'Parsva Bhuja Dandasana (prep)', 'Baby Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot on the upper arm, lean and lift the hips; the bottom knee stays bent.'],
@@ -1903,7 +1928,7 @@ function tcFlow(level, minutes, seed, adj = 1) {
   standing.sort((a, b) => META[a.p].cats.includes('balance') - META[b.p].cats.includes('balance'));
 
   // Peak, with poses that prepare for it just before
-  let peak = [], peakName = '';
+  let peak = [], peakName = '', peakId = '';
   if (L.peak) {
     const fams = Object.keys(TC_PEAKS).filter(f => !L.no.includes(f)).sort(() => rnd() - 0.5);
     for (const fam of fams) {
@@ -1911,7 +1936,7 @@ function tcFlow(level, minutes, seed, adj = 1) {
       if (!top) continue;
       const prep = take(m => m.pos !== 'S' && (m.cats.includes(fam) || TC_PEAKS[fam].some(c => m.cats.includes(c))),
         minutes >= 45 ? 2 : minutes >= 30 ? 1 : 0, L.peak === 3 ? [1, 2] : [1], []);
-      peak = [...prep, top]; peakName = CATALOG[top.p].english; break;
+      peak = [...prep, top]; peakName = CATALOG[top.p].english; peakId = top.p; break;
     }
   }
 
@@ -1921,7 +1946,7 @@ function tcFlow(level, minutes, seed, adj = 1) {
   const lying = take(m => m.pos === 'B' && !m.cats.includes('inversion') && !m.cats.includes('backbend'), count(1.3, 1), [1], []);
 
   const steps = [...sun, ...standing, ...peak, ...belly, ...seated, ...lying];
-  return { flow: cleanFlow({ id: 'tc', name: `Teacher’s Choice · ${L.name} · ${minutes} min`, trans: 'vinyasa', vstyle: L.vstyle, warmup: S.tcWarm, savasana: true, steps }), peakName };
+  return { flow: cleanFlow({ id: 'tc', name: `Teacher’s Choice · ${L.name} · ${minutes} min`, trans: 'vinyasa', vstyle: L.vstyle, warmup: S.tcWarm, savasana: true, steps }), peakName, peakId };
 }
 function expandFlow(f) {
   let prevEnd = 'exhale';
@@ -2178,7 +2203,12 @@ function updateSeqMeta() {
   const flow = SEQUENCES[S.sequence] && SEQUENCES[S.sequence].flow;
   $('startBtn').disabled = !POSES.length;
   if (S.sequence === 'tc' && TC) {
-    $('tcPeak').textContent = TC.peakName ? `Peak pose: ${TC.peakName}` : 'A gentle class, no peak pose';
+    // The peak pose's picture; an easy class has none, so it shows Samasthitih.
+    const pk = CATALOG[TC.peakId] || CATALOG['0010'];
+    $('tcPeakImg').innerHTML = imgTag(pk);
+    $('tcPeakLbl').textContent = TC.peakId ? 'Peak pose' : 'Gentle class';
+    $('tcPeak').textContent = pk.sanskrit;
+    $('tcPeakEn').textContent = pk.english;
     $('seqMeta').textContent = `${TC.flow.steps.length} poses · about ${fmtDur(TC.secs)}${warmOn(S.tcWarm) ? ' + warm-up' : ''} · a new class each time`;
     return;
   }
@@ -2261,6 +2291,8 @@ function syncSetup() {
   const tc = S.sequence === 'tc';
   $('flowActions').hidden = !custom;
   $('tcBox').hidden = !tc;
+  $('tcPeakBox').hidden = !tc;
+  $('seqGrid').classList.toggle('has-peak', !!tc);
   ['flowEdit', 'flowCopy', 'flowShare', 'flowDel'].forEach(id => { $(id).disabled = !has; });
   [...$('tcLevel').children].forEach(c => c.classList.toggle('on', c.dataset.val === S.tcLevel));
   [...$('tcLen').children].forEach(c => c.classList.toggle('on', +c.dataset.val === +S.tcMinutes));
@@ -3369,6 +3401,9 @@ $('flowAdd').addEventListener('click', openPicker);
   const cancel = () => { clearTimeout(timer); timer = null; };
   const hide = () => { cancel(); if (shown) { peek.hidden = true; shown = false; sticky = false; } };
   const open = item => {
+    // Inside a modal window (Add new challenges) the box must live in that window, or it opens behind it.
+    const host = item.closest('dialog') || document.body;
+    if (peek.parentElement !== host) host.appendChild(peek);
     const img = item.querySelector('img'), pi = peek.querySelector('img');
     pi.src = img.currentSrc || img.src; pi.className = img.classList.contains('flip') ? 'flip' : '';
     const sk = item.querySelector('.sk'), en = item.querySelector('.en');
