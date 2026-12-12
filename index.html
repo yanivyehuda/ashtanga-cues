@@ -342,6 +342,44 @@
   .lab-sum .lab-fix { display: block; margin-top: 2px; font-size: 13px; color: var(--accent); font-weight: 600; }
   .lab-sum .lab-fix.soft { color: var(--muted); font-weight: 400; }
   .lab-score { font-size: 18px; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+  .note-box { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); resize: none; margin: 0 0 8px; flex: none; }
+  #tcKeepBox { margin-top: 14px; }
+  .flow-note { font-style: italic; color: var(--accent); margin-top: 3px; white-space: pre-line; }
+  /* Pose Lab › My challenges */
+  .lab-tabs { margin-bottom: 8px; flex: none; } .lab-tabs button { flex: 1; }
+  .chal-h { font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .chal-h small { text-transform: none; letter-spacing: 0; margin-left: 4px; }
+  .chal-add .chal-h { margin-top: 2px; }
+  .chal-add #chalPick { max-height: 46vh; overflow-y: auto; margin-bottom: 4px; }
+  .chal-item { cursor: default; }
+  .chal-item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .chal-item .meta.ready { color: var(--accent); }
+  .chal-btns { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  .chal-item img { width: 64px; height: 64px; }
+  .chal-btns .small-btn { padding: 6px 9px; }
+  .chal-btns .crown-btn { background: var(--accent-soft); border-color: #dcc0b1; color: var(--accent); }
+  .chal-btns .x { border: none; background: none; color: var(--muted); font-size: 16px; padding: 4px; cursor: pointer; }
+  .chal-done { background: #fffaf2; border-color: #e8d3a8; }
+  .chal-done .crown { font-size: 22px; flex: none; }
+  .chal-empty { font-size: 13px; color: var(--muted); padding: 6px 2px 4px; }
+  .pick-add { font-size: 13px; color: var(--accent); flex: none; }
+  .pick-add.added { color: var(--muted); }
+  @keyframes crownPop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+  .chal-done.new .crown { animation: crownPop .7s ease-out; }
+  .share-dlg { border: none; border-radius: 18px; padding: 16px; width: min(92vw, 400px); background: var(--card); color: var(--ink); }
+  .share-dlg::backdrop { background: rgba(0,0,0,.35); }
+  .share-dlg h3 { margin: 0 0 10px; font-size: 18px; font-weight: 500; }
+  .share-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .share-cards::-webkit-scrollbar { display: none; }
+  .share-cards canvas { flex: 0 0 100%; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; scroll-snap-align: center; box-sizing: border-box; }
+  .share-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+  .share-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+  .share-dots span.on { background: var(--accent); }
+  .chal-snap { padding: 4px 0 10px; } .chal-snap .hint { font-size: 12px; }
+  .chal-item img.chal-photo { object-fit: cover; }
+  .share-dlg textarea { width: 100%; box-sizing: border-box; margin-top: 10px; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); resize: none; }
+  .share-opt { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 8px; }
+  .share-opt input { width: 18px; height: 18px; accent-color: var(--accent); }
   .lab-demo { font-size: 12px; color: var(--accent); background: #fff6f0; border: 1px solid #ecd3c4; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; line-height: 1.4; }
 </style>
 </head>
@@ -570,7 +608,10 @@
       <h2>Practice complete</h2>
       <p id="doneMeta"></p>
       <p class="serif" style="color:var(--accent);font-style:italic">Sthira sukham asanam — steady and at ease</p>
-      <button type="button" class="secondary" id="tcKeep" hidden>Keep this class in My flows</button>
+      <div id="tcKeepBox" hidden>
+        <textarea id="tcNote" class="note-box" rows="2" maxlength="200" placeholder="Add a comment (optional): how it felt, what to work on…"></textarea>
+        <button type="button" class="secondary" id="tcKeep">Keep this class in My flows</button>
+      </div>
     </div>
     <button class="primary" id="againBtn">Back to start</button>
   </section>
@@ -582,6 +623,7 @@
       <input class="title" id="flowName" maxlength="40" aria-label="Flow name" autocomplete="off">
     </div>
     <div class="hint flow-meta" id="flowMeta"></div>
+    <textarea id="flowNote" class="note-box" rows="2" maxlength="200" placeholder="Comment (optional)" aria-label="Comment"></textarea>
     <div class="scroll-body" id="builderBody">
       <div class="group flow-opts">
         <div class="row"><div><div class="label">Between poses</div><div class="hint" id="transHint"></div></div>
@@ -618,10 +660,25 @@
       <button type="button" class="icon-btn" id="labBack" aria-label="Back">←</button>
       <h2 style="margin:0;font-size:22px;flex:1">Pose Lab</h2>
     </div>
-    <p class="lab-intro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.</p>
+    <div class="segmented lab-tabs" id="labTabs"><button type="button" data-val="practise">Practise</button><button type="button" data-val="challenges">👑 My challenges</button></div>
+    <p class="lab-intro" id="labIntro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.</p>
     <div class="cat-chips" id="labCats"></div>
     <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Beginner</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button></div>
-    <div class="scroll-body">
+    <!-- My challenges: poses I'm working toward; each one nailed moves to Achievements with a crown -->
+    <div class="scroll-body" id="chalBody" hidden>
+      <div class="row chal-snap"><div>Snap a photo when I nail a pose<div class="hint">The camera takes one picture at the moment you nail it, for your achievement card. It stays on this phone</div></div>
+        <label class="switch"><input type="checkbox" id="chalSnap"><span class="slider"></span></label></div>
+      <div class="chal-add">
+        <div class="chal-h">Add a challenge <small>Pick a category, then a pose</small></div>
+        <div class="cat-chips" id="chalCats"></div>
+        <ul class="lab-list" id="chalPick" hidden></ul>
+      </div>
+      <div class="chal-h">My challenges <small id="chalN"></small></div>
+      <ul class="lab-list" id="chalList"></ul>
+      <div class="chal-h">👑 Achievements <small id="chalDoneN"></small></div>
+      <ul class="lab-list" id="chalDone"></ul>
+    </div>
+    <div class="scroll-body" id="labBody">
       <div class="lab-sel"><span id="labCount"></span><span><button type="button" id="labAll">Select all</button><button type="button" id="labNone">None</button></span></div>
       <ul class="lab-list" id="labList"></ul>
       <div class="card lab-opts">
@@ -633,8 +690,20 @@
           <label class="switch"><input type="checkbox" id="labVoice"><span class="slider"></span></label></div>
       </div>
     </div>
-    <div class="flow-foot"><button type="button" class="primary" id="labStart">Start</button></div>
+    <div class="flow-foot" id="labFoot"><button type="button" class="primary" id="labStart">Start</button></div>
   </section>
+
+  <dialog id="shareDlg" class="share-dlg">
+    <h3>Share your achievement</h3>
+    <div class="share-cards" id="shareCards">
+      <canvas id="shareCard" width="1080" height="1350" aria-label="Card with the pose picture"></canvas>
+      <canvas id="sharePhoto" width="1080" height="1350" aria-label="Card with my photo"></canvas>
+    </div>
+    <div class="share-dots" id="shareDots"><span></span><span></span></div>
+    <textarea id="shareNote" rows="2" maxlength="160" placeholder="Add your own words (optional)"></textarea>
+    <label class="share-opt" id="shareScoreRow"><input type="checkbox" id="shareScore" checked> Include my alignment score <b id="shareScoreVal"></b></label>
+    <div class="flow-foot"><button type="button" class="secondary" id="shareCancel">Cancel</button><button type="button" class="primary" id="shareGo">Share</button></div>
+  </dialog>
 
   <section class="screen" id="labRun">
     <div class="topbar">
@@ -1666,6 +1735,7 @@ function cleanFlow(f) {
     id: String(f.id || Date.now().toString(36)), name: String(f.name || 'My flow').slice(0, 40),
     trans: ['none', 'vinyasa', 'rest'].includes(f.trans) ? f.trans : 'none',
     warmup: normWarm(f.warmup), savasana: f.savasana !== false,
+    ...(typeof f.note === 'string' && f.note.trim() ? { note: f.note.trim().slice(0, 200) } : {}),   // my own comment
     // How the vinyasa is done: gentle (knees down, cobra) or with jumps; plain when not set.
     ...(['gentle', 'jump'].includes(f.vstyle) ? { vstyle: f.vstyle } : {}),
     steps: (Array.isArray(f.steps) ? f.steps : []).filter(x => x && poseInfo(x.p)).map(x => ({
@@ -2039,7 +2109,9 @@ function bindSetup() {
 function fillSeqSel() {
   const list = Object.entries(SEQUENCES).filter(([k, s]) => S.style === 'custom' ? s.style === 'custom' : inStyle(k, S.style))
     .sort(([a], [b]) => (b === 'tc') - (a === 'tc'));   // Teacher's Choice first
-  $('seqSel').innerHTML = list.map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
+  // My flows: the comment follows the name, shortened (the full one shows under the list).
+  const short = n => n.length > 32 ? n.slice(0, 31).trimEnd() + '…' : n;
+  $('seqSel').innerHTML = list.map(([k, s]) => `<option value="${k}">${esc(s.name)}${s.flow && s.flow.note && !s.tc ? ` — “${esc(short(s.flow.note))}”` : ''}</option>`).join('');
   $('seqSel').hidden = !list.length;
   $('seqSel').value = S.sequence;
 }
@@ -2079,6 +2151,7 @@ function updateSeqMeta() {
   if (S.style === 'custom' && !FLOWS.length) { $('seqMeta').textContent = 'No flows yet. Tap “+ New” to build your own.'; return; }
   if (!POSES.length) { $('seqMeta').textContent = flow ? 'This flow has no poses yet. Tap “Edit” to add some.' : ''; return; }
   $('seqMeta').textContent = `${flow ? flow.steps.length + ' poses · ' : ''}${POSES.length} steps · about ${fmtDur(seqSecs(POSES))}`;
+  if (flow && flow.note) { const n = document.createElement('div'); n.className = 'flow-note'; n.textContent = `“${flow.note}”`; $('seqMeta').append(n); }
 }
 
 // Pages inside a sandboxed frame (e.g. a claude.ai link) may be refused the mic or wake lock.
@@ -3014,7 +3087,7 @@ function finish() {
   const secs = Math.round((Date.now() - state.startedAt) / 1000);
   $('doneMeta').textContent = `${POSES.length} poses · ${Math.floor(secs / 60)}m ${secs % 60}s`;
   $('progressBar').style.width = '100%';
-  $('tcKeep').hidden = !lastTC;
+  $('tcKeepBox').hidden = !lastTC; $('tcNote').value = '';
   show('done');
 }
 
@@ -3087,7 +3160,7 @@ function currentFlow() { const s = SEQUENCES[S.sequence]; return s && s.flow; }
 /* ----- Builder ----- */
 function openBuilder(f) {
   editing = f;
-  $('flowName').value = f.name;
+  $('flowName').value = f.name; $('flowNote').value = f.note || '';
   $('flowFrom').innerHTML = '<option value="">Choose…</option>' + Object.entries(SEQUENCES)
     .filter(([k, s]) => s.style !== 'custom' && k !== 'warmup').map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
   renderBuilder();
@@ -3137,6 +3210,7 @@ function closeBuilder() {
 }
 $('builderBack').addEventListener('click', closeBuilder);
 $('flowPlay').addEventListener('click', () => { closeBuilder(); if (POSES.length) startPractice(); });
+$('flowNote').addEventListener('input', () => { if (editing) { const v = $('flowNote').value.trim().slice(0, 200); if (v) editing.note = v; else delete editing.note; saveFlows(); } });
 $('flowName').addEventListener('input', () => { if (editing) { editing.name = $('flowName').value.slice(0, 40) || 'My flow'; saveFlows(); } });
 $('flowTrans').addEventListener('click', e => { const b = e.target.closest('button'); if (b && editing) { editing.trans = b.dataset.val; changed(); } });
 $('flowSava').addEventListener('change', () => { editing.savasana = $('flowSava').checked; changed(); });
@@ -3304,9 +3378,9 @@ $('tcNew').addEventListener('click', () => { S.tcSeed = (Math.random() * 2 ** 32
 let lastTC = null;
 $('tcKeep').addEventListener('click', () => {
   if (!lastTC) return;
-  const f = cleanFlow({ ...lastTC.flow, id: newId(), name: uniqueName(`${TC_LEVELS[lastTC.level].name} ${lastTC.minutes} min`) });
+  const f = cleanFlow({ ...lastTC.flow, id: newId(), name: uniqueName(`${TC_LEVELS[lastTC.level].name} ${lastTC.minutes} min`), note: $('tcNote').value });
   FLOWS.unshift(f); saveFlows(); registerFlows(); fillSeqSel();
-  lastTC = null; $('tcKeep').hidden = true;
+  lastTC = null; $('tcKeepBox').hidden = true;
   toast(`Saved in My flows as “${f.name}”`);
 });
 /* ----- Home actions ----- */
@@ -3401,7 +3475,7 @@ function openLab() {
   $('labCats').innerHTML = LAB_CATS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === LAB.cat ? 'on' : ''}">${l}</button>`).join('');
   [...$('labLvl').children].forEach(b => b.classList.toggle('on', +b.dataset.val === LAB.lvl));
   $('labVoice').checked = LAB.voice; $('labCamOn').checked = LAB.camera;
-  renderLab(); show('lab');
+  renderLab(); labTab(LAB.tab || 'practise'); show('lab');
   const on = $('labCats').querySelector('.on'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* old browsers */ }
   loadLandmarks();
 }
@@ -3635,22 +3709,25 @@ function labDrawLive(lm, W, H) {
 }
 
 /* --- Session flow --- */
-async function startLab() {
+async function startLab(ids) {
   const off = new Set(LAB.off);
-  lab.queue = labItems().filter(c => !off.has(c.id)).flatMap(c => META[c.id].sided ? [{ id: c.id, side: 'R' }, { id: c.id, side: 'L' }] : [{ id: c.id, side: '' }]);
+  const cam = Array.isArray(ids) || LAB.camera;   // a challenge always uses the camera: only it can score
+  // A list of pose ids (a challenge's Practise button) or the poses ticked in the Practise tab.
+  const picked = Array.isArray(ids) ? ids.map(id => CATALOG[id]).filter(Boolean) : labItems().filter(c => !off.has(c.id));
+  lab.queue = picked.flatMap(c => META[c.id].sided ? [{ id: c.id, side: 'R' }, { id: c.id, side: 'L' }] : [{ id: c.id, side: '' }]);
   if (!lab.queue.length) return;
   if (synth) { synth.cancel(); synth.speak(new SpeechSynthesisUtterance(' ')); }   // unlocks speech on iPhone (needs the tap)
-  lab.results = []; lab.i = 0; lab.paused = false; lab.started = Date.now(); lab.phase = 'starting';
+  lab.results = []; lab.crowned = []; lab.i = 0; lab.paused = false; lab.started = Date.now(); lab.phase = 'starting';
   lab.item = lab.queue[0]; labShowFigure(); labDrawSkeleton();
   $('labStage').className = 'lab-stage'; $('labCam').hidden = true;
-  $('labBadge').textContent = LAB.camera ? 'Starting the camera…' : 'Demo';
-  $('labText').className = 'lab-text'; $('labText').textContent = LAB.camera ? 'Allow the camera when asked. Pose detection runs on this phone; no video leaves it.' : '';
+  $('labBadge').textContent = cam ? 'Starting the camera…' : 'Demo';
+  $('labText').className = 'lab-text'; $('labText').textContent = cam ? 'Allow the camera when asked. Pose detection runs on this phone; no video leaves it.' : '';
   $('labState').textContent = 'Getting ready'; $('labSub').textContent = ''; labSetRing(0, '', '');
   show('labRun');
   if (typeof wakeOn === 'function') wakeOn();
   lab.mode = 'demo';
   await loadLandmarks();
-  if (LAB.camera) {
+  if (cam) {
     try { await labStartCamera(); lab.mode = 'live'; }
     catch (e) { console.warn('Pose Lab camera', e); labStopCamera(); toast('Camera not available — showing the demo instead'); }
   }
@@ -3754,6 +3831,9 @@ function labFinishPose(skipped) {
     secs: c.reachSecs != null ? c.reachSecs : c.start ? (Date.now() - c.start) / 1000 : 0, score,
     fix: lab.mode === 'live' ? (top ? top[0] : '') : (c.fixes[0] && c.fixes[0].text),
     fixKind: lab.mode === 'live' ? fixKind : 'hold' });
+  // Best alignment per pose, for My challenges (real camera scores only; demo scores are made up).
+  const bk = c.id + (c.side || '');
+  if (lab.mode === 'live' && !skipped && c.reached && score > (CHAL.best[bk] || 0)) { CHAL.best[bk] = score; chalSave(); }
   if (lab.i + 1 >= lab.queue.length) return labEnd();
   lab.i++; labLearn();
 }
@@ -3795,6 +3875,7 @@ function labTickLive() {
     const bag = lab.phase === 'hold' ? c.needHold : c.need;
     for (const r of L.cmp.rows) if (r.s < 0.95) { const cue = cueFor(r); if (cue) bag[cue] = (bag[cue] || 0) + r.w * (1 - r.s); }
   }
+  if ((lab.phase === 'adjust' || lab.phase === 'hold') && labNailTick(pct, !problem && !!lab.refFeat)) return;
   if (lab.phase === 'adjust') {
     c.best = Math.max(c.best, score);
     labSetRing(score, lab.refFeat ? Math.round(score * 100) : '–', 'match');
@@ -3839,6 +3920,62 @@ function labTickLive() {
     return;
   }
   if (lab.phase === 'well' && lab.t >= 2.5) labFinishPose(false);
+}
+/* My challenges: at NAILED_AT or better, "Hold it" for a few seconds (longer for harder poses), then
+   "Nailed it!" and the pose moves to Achievements (a two-sided pose once both sides are nailed). */
+const NAIL_SECS = [0, 3, 5, 8];   // by level: Beginner, Intermediate, Advanced
+const NAIL_WORDS = ['Nailed it!', 'Perfect!', 'Excellent!'];
+function labNailTick(pct, scored) {
+  const c = lab.cur;
+  if (lab.mode !== 'live' || !c || !CHAL.list.some(x => x.id === c.id) || CHAL.nailed[c.id + (c.side || '')]) return false;
+  const n = c.nail || (c.nail = { t: 0, away: 0, low: 100 });
+  const need = NAIL_SECS[META[c.id].lvl] || 5;
+  if (scored && pct >= NAILED_AT) {
+    if (!n.t) { synth && synth.cancel(); labSpeak('Hold it.'); n.low = pct; }
+    n.t += 0.1; n.away = 0; n.low = Math.min(n.low, pct);
+  } else if (n.t) {
+    n.away += 0.1;                                   // a short wobble is forgiven
+    if (n.away < 0.5) n.t += 0.1;
+    else { n.t = 0; n.away = 0; $('labText').className = 'lab-text fix'; $('labText').textContent = 'So close. Find it again'; labSayCue('So close', 4); return false; }
+  } else return false;
+  const left = Math.max(0, Math.ceil(need - n.t));
+  $('labState').textContent = '👑 Hold it'; $('labSub').textContent = `${NAILED_AT}% or better`;
+  $('labText').className = 'lab-text'; $('labText').textContent = `Hold it… ${left || ''}`;
+  labSetRing(Math.min(1, n.t / need), left, 'seconds');
+  if (n.t >= need) labNailed(n.low);
+  return true;
+}
+// One frame from the camera as a small JPEG (longest side 720 px), mirrored like the preview on screen.
+function labSnap() {
+  const v = $('labVideo');
+  if (!v || !v.videoWidth || v.readyState < 2) return null;
+  const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.translate(w, 0); g.scale(-1, 1); g.drawImage(v, 0, 0, w, h);
+  try { return cv.toDataURL('image/jpeg', 0.8); } catch (e) { return null; }
+}
+function labNailed(score) {
+  const c = lab.cur, word = NAIL_WORDS[Math.floor(Math.random() * NAIL_WORDS.length)];
+  CHAL.nailed[c.id + (c.side || '')] = score;
+  const sides = META[c.id].sided ? ['R', 'L'] : [''];
+  const all = sides.every(s => CHAL.nailed[c.id + s]);
+  const photo = CHAL.snap !== false ? labSnap() : null;   // the moment itself, as the user sees it (mirrored)
+  if (photo) CHAL.photos = Object.assign(CHAL.photos || {}, { [c.id]: photo });   // the latest side's photo
+  if (all) {   // crown it: into Achievements, with the weaker side's score
+    CHAL.list = CHAL.list.filter(x => x.id !== c.id);
+    const ph = CHAL.photos && CHAL.photos[c.id];
+    CHAL.done.unshift({ id: c.id, at: Date.now(), score: Math.min(...sides.map(s => CHAL.nailed[c.id + s])), ...(ph ? { photo: ph } : {}) });
+    if (CHAL.photos) delete CHAL.photos[c.id];
+    lab.crowned.push(c.id);
+  }
+  chalSave();
+  c.reached = true; if (c.reachSecs == null) c.reachSecs = (Date.now() - c.start) / 1000;
+  lab.phase = 'well'; lab.t = -1.5;   // a little longer than "Well done" to let it land
+  $('labState').textContent = `👑 ${word}`;
+  $('labSub').textContent = all ? 'Added to your achievements' : 'Now nail the other side';
+  $('labText').className = 'lab-text'; $('labText').textContent = all ? `${CATALOG[c.id].english}: crowned!` : 'One side nailed.';
+  labSetRing(1, '👑', '');
+  synth && synth.cancel(); labSpeak(`${word} ${all ? '' : 'Now the other side. '}Release.`);
 }
 function labWell() {
   lab.phase = 'well'; lab.t = 0;
@@ -3886,7 +4023,9 @@ function labEnd() {
   const done = lab.results.filter(r => !r.skipped);
   const secs = Math.round((Date.now() - lab.started) / 1000);
   $('labDemoNote').hidden = lab.mode === 'live';
-  $('labDoneMeta').textContent = `${done.filter(r => r.reached).length} of ${lab.results.length} poses held · ${Math.floor(secs / 60)}m ${secs % 60}s`;
+  $('labDoneMeta').textContent = `${done.filter(r => r.reached).length} of ${lab.results.length} poses held · ${Math.floor(secs / 60)}m ${secs % 60}s`
+    + (lab.crowned && lab.crowned.length ? ` · 👑 Nailed: ${lab.crowned.map(id => CATALOG[id].english).join(', ')}` : '');
+  if (lab.crowned && lab.crowned.length) toast(`👑 ${CATALOG[lab.crowned[0]].english} nailed! See your achievements`);
   $('labSum').innerHTML = lab.results.map(r => {
     const info = CATALOG[r.id];
     const note = (r.skipped ? 'Skipped' : !r.reached ? 'Not matched in time' : `In the pose after ${Math.round(r.secs)} s`)
@@ -3899,7 +4038,7 @@ function labEnd() {
   show('labDone');
 }
 function labStop() { clearInterval(lab.timer); lab.phase = ''; labStopCamera(); synth && synth.cancel(); if (typeof wakeOff === 'function') wakeOff(); }
-$('labStart').addEventListener('click', startLab);
+$('labStart').addEventListener('click', () => startLab());
 $('labMain').addEventListener('click', () => {
   if (lab.phase === 'learn') { synth && synth.cancel(); lab.ready = false; labCamera(); return; }
   if (lab.phase === 'starting') return;
@@ -3918,6 +4057,215 @@ $('labSkip').addEventListener('click', () => { if (lab.phase === 'starting') ret
 $('labExit').addEventListener('click', () => { if (lab.results.length) { synth && synth.cancel(); labEnd(); } else { labStop(); show('lab'); } });
 $('labAgain').addEventListener('click', () => { labStop(); openLab(); });
 $('labHome').addEventListener('click', () => { labStop(); show('setup'); });
+
+/* ---------------- Pose Lab › My challenges ----------------
+   Poses I'm working toward. "Nailed it" moves one to Achievements with a crown, where it can be shared
+   as a picture card with my own words and my best alignment score (from Pose Lab with the camera). */
+const CHAL_KEY = 'yogaCues.challenges.v1';
+const CHAL = Object.assign({ list: [], done: [], best: {}, nailed: {}, cat: '', snap: true }, (() => { try { return JSON.parse(localStorage.getItem(CHAL_KEY)) || {}; } catch (e) { return {}; } })());
+CHAL.list = CHAL.list.filter(x => CATALOG[x.id]); CHAL.done = CHAL.done.filter(x => CATALOG[x.id]);
+function chalSave() {
+  try { localStorage.setItem(CHAL_KEY, JSON.stringify(CHAL)); }
+  catch (e) {   // storage full (photos): drop the oldest photo and try again
+    const old = [...CHAL.done].reverse().find(d => d.photo);
+    if (old) { delete old.photo; toast('Storage full: removed your oldest achievement photo'); chalSave(); }
+  }
+}
+$('chalSnap').addEventListener('change', () => { CHAL.snap = $('chalSnap').checked; chalSave(); });
+const NAILED_AT = 99;   // nailed = at most 1% off: this alignment score or better (both sides of a two-sided pose)
+// Best camera scores: a one-sided pose by its id, a two-sided one per side (id + 'R' / 'L'); it counts its weaker side.
+function chalBest(id) {
+  if (!META[id].sided) return { score: CHAL.best[id] || 0 };
+  const R = CHAL.best[id + 'R'] || 0, L = CHAL.best[id + 'L'] || 0;
+  return { score: Math.min(R, L), R, L };
+}
+const catNames = id => META[id].cats.map(k => (CATS.find(c => c[0] === k) || [])[1]).filter(Boolean);
+const fmtDay = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+function labTab(tab) {
+  LAB.tab = tab; labSave();
+  const ch = tab === 'challenges';
+  [...$('labTabs').children].forEach(b => b.classList.toggle('on', b.dataset.val === tab));
+  ['labCats', 'labLvl', 'labBody', 'labFoot'].forEach(id => { $(id).hidden = ch; });
+  $('chalBody').hidden = !ch;
+  $('labIntro').textContent = ch ? `Set poses to work toward and practise them with the camera. Hold one at ${NAILED_AT}% or better (at most 1% off) and it’s nailed: it gets its crown.`
+    : 'Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.';
+  if (ch) renderChal();
+}
+$('labTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) labTab(b.dataset.val); });
+
+function renderChal(newId) {
+  $('chalSnap').checked = CHAL.snap !== false;
+  $('chalCats').innerHTML = LAB_CATS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === CHAL.cat ? 'on' : ''}">${l}</button>`).join('');
+  const inList = new Set(CHAL.list.map(x => x.id)), inDone = new Set(CHAL.done.map(x => x.id));
+  // The picker: every pose in the chosen category, easiest first.
+  const pick = CHAL.cat ? Object.values(CATALOG).filter(c => META[c.id] && META[c.id].cats.includes(CHAL.cat))
+    .sort((a, b) => META[a.id].lvl - META[b.id].lvl || a.id.localeCompare(b.id)) : [];
+  $('chalPick').hidden = !CHAL.cat;
+  $('chalPick').innerHTML = pick.map(c => {
+    const st = inDone.has(c.id) ? '👑' : inList.has(c.id) ? '✓ Added' : '+ Add';
+    return `<li class="lab-item" data-id="${c.id}">${imgTag(c)}<div class="names"><div class="sk">${esc(c.sanskrit)}</div>
+      <div class="en">${esc(c.english)}<span class="lvl lvl${META[c.id].lvl}">${LVL_NAME[META[c.id].lvl]}</span></div></div>
+      <span class="pick-add${st === '+ Add' ? '' : ' added'}">${st}</span></li>`;
+  }).join('');
+  $('chalN').textContent = CHAL.list.length ? `· ${CHAL.list.length}` : '';
+  $('chalList').innerHTML = CHAL.list.length ? CHAL.list.map(x => {
+    const c = CATALOG[x.id], b = chalBest(x.id);
+    const secs = NAIL_SECS[META[x.id].lvl] || 5, side = s => CHAL.nailed[x.id + s] ? '👑' : (b[s] || '–');
+    const meta = b.R != null ? `Right ${side('R')} · left ${side('L')} · hold ${NAILED_AT}% for ${secs} s on each side`
+      : `${b.score ? `Best ${b.score} · ` : ''}Hold ${NAILED_AT}% for ${secs} s to crown it`;
+    return `<li class="lab-item chal-item" data-id="${x.id}">${imgTag(c)}<div class="names"><div class="sk">${esc(c.sanskrit)}</div>
+      <div class="en">${esc(c.english)}<span class="lvl lvl${META[x.id].lvl}">${LVL_NAME[META[x.id].lvl]}</span></div>
+      <div class="meta">${meta}</div>
+      <div class="chal-btns"><button type="button" class="small-btn crown-btn" data-act="practise">▶ Practise with the camera</button>
+      <button type="button" class="x" data-act="remove" aria-label="Remove ${esc(c.english)}">✕</button></div></div></li>`;
+  }).join('') : '<div class="chal-empty">No challenges yet. Pick a category above and add the poses you want to master.</div>';
+  $('chalDoneN').textContent = CHAL.done.length ? `· ${CHAL.done.length}` : '';
+  $('chalDone').innerHTML = CHAL.done.length ? CHAL.done.map(x => {
+    const c = CATALOG[x.id];
+    return `<li class="lab-item chal-item chal-done${x.id === newId ? ' new' : ''}" data-id="${x.id}"><span class="crown">👑</span>${x.photo ? `<img class="chal-photo" src="${x.photo}" alt="My photo">` : imgTag(c)}
+      <div class="names"><div class="sk">${esc(c.sanskrit)}</div><div class="en">${esc(c.english)}</div>
+      <div class="meta">Nailed ${fmtDay(x.at)}${x.score ? ` · alignment ${x.score}` : ''}</div>
+      <div class="chal-btns"><button type="button" class="small-btn" data-act="share">↗ Share</button>
+      <button type="button" class="x" data-act="undo" aria-label="Move ${esc(c.english)} back to challenges">↩</button></div></div></li>`;
+  }).join('') : '<div class="chal-empty">Nail a challenge and it lands here with its crown.</div>';
+}
+$('chalCats').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cat]'); if (!b) return;
+  CHAL.cat = CHAL.cat === b.dataset.cat ? '' : b.dataset.cat; chalSave(); renderChal();   // tap again to close
+  if (CHAL.cat) { $('chalPick').scrollTop = 0; try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (err) { /* old browsers */ } }
+});
+$('chalPick').addEventListener('click', e => {
+  const li = e.target.closest('.lab-item'); if (!li) return;
+  const id = li.dataset.id;
+  if (CHAL.done.some(x => x.id === id)) { toast('Already in your achievements 👑'); return; }
+  if (CHAL.list.some(x => x.id === id)) { CHAL.list = CHAL.list.filter(x => x.id !== id); chalSave(); renderChal(); toast('Removed from challenges'); return; }
+  CHAL.list.push({ id, at: Date.now() }); chalSave(); renderChal();
+  toast(`${CATALOG[id].english} added to your challenges`);
+});
+$('chalList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = b.closest('.lab-item').dataset.id, c = CATALOG[id];
+  if (b.dataset.act === 'practise') { startLab([id]); return; }
+  CHAL.list = CHAL.list.filter(x => x.id !== id); chalSave(); renderChal(); toast(`${c.english} removed`);
+});
+$('chalDone').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = b.closest('.lab-item').dataset.id;
+  if (b.dataset.act === 'share') { openShare(id); return; }
+  const x = CHAL.done.find(d => d.id === id);
+  CHAL.done = CHAL.done.filter(d => d.id !== id); CHAL.list.unshift({ id, at: x ? x.at : Date.now() });
+  ['', 'R', 'L'].forEach(s => delete CHAL.nailed[id + s]);   // to be nailed again
+  chalSave(); renderChal(); toast('Back in your challenges');
+});
+
+/* ----- Sharing an achievement: a picture card + text ----- */
+let shareId = null, shareImg = null;
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function poseImage(c) {
+  for (const src of [imgSrc(c), maleSrc(c), c.standIn ? imgSrc({ image: c.standIn }) : null].filter(Boolean)) {
+    try { return await loadImg(src); } catch (e) { /* try the next one */ }
+  }
+  return null;
+}
+function wrapLines(ctx, text, maxW) {
+  const out = []; let line = '';
+  text.split(/\s+/).forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+  if (line) out.push(line);
+  return out;
+}
+function drawShareCard() {
+  const x = CHAL.done.find(d => d.id === shareId); if (!x) return;
+  const c = CATALOG[shareId], m = META[shareId], cv = $('shareCard'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const note = $('shareNote').value.trim(), withScore = x.score && $('shareScore').checked;
+  g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fffdf8'; g.strokeStyle = '#e6dccb'; g.lineWidth = 3;
+  g.beginPath(); g.roundRect ? g.roundRect(60, 60, W - 120, H - 120, 40) : g.rect(60, 60, W - 120, H - 120); g.fill(); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#2b2622';
+  g.font = '110px serif'; g.fillText('👑', W / 2, 215);
+  g.fillStyle = '#9a5b3c'; g.font = 'italic 44px Georgia, serif'; g.fillText('Challenge nailed', W / 2, 290);
+  if (shareImg) {   // the pose picture, fitted into a box
+    const bw = 620, bh = 560, s = Math.min(bw / shareImg.width, bh / shareImg.height), iw = shareImg.width * s, ih = shareImg.height * s;
+    g.drawImage(shareImg, (W - iw) / 2, 320 + (bh - ih) / 2, iw, ih);
+  }
+  let y = 960;
+  g.fillStyle = '#2b2622'; g.font = '58px Georgia, serif'; g.fillText(c.sanskrit, W / 2, y); y += 58;
+  g.fillStyle = '#6f665c'; g.font = '38px system-ui, sans-serif'; g.fillText(c.english, W / 2, y); y += 50;
+  g.font = '30px system-ui, sans-serif'; g.fillText([LVL_NAME[m.lvl], ...catNames(shareId).slice(0, 2)].join(' · '), W / 2, y); y += 56;
+  if (withScore) { g.fillStyle = '#9a5b3c'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Alignment ${x.score} / 100`, W / 2, y); y += 54; }
+  if (note) {
+    g.fillStyle = '#2b2622'; g.font = 'italic 36px Georgia, serif';
+    wrapLines(g, `“${note}”`, W - 260).slice(0, 3).forEach(l => { g.fillText(l, W / 2, y); y += 46; });
+  }
+  g.fillStyle = '#9b9187'; g.font = '28px system-ui, sans-serif'; g.fillText(`${fmtDay(x.at)} · YogaCues`, W / 2, H - 100);
+  drawPhotoCard(x, c, m, note, withScore);
+}
+// The second card: my photo from the moment I nailed it, with the pose picture in a small box.
+let sharePhoto = null;
+function drawPhotoCard(x, c, m, note, withScore) {
+  const cv = $('sharePhoto'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.fillStyle = '#2b2622'; g.fillRect(0, 0, W, H);
+  if (sharePhoto) {   // cover the card
+    const s = Math.max(W / sharePhoto.width, H / sharePhoto.height), iw = sharePhoto.width * s, ih = sharePhoto.height * s;
+    g.drawImage(sharePhoto, (W - iw) / 2, (H - ih) / 2, iw, ih);
+  }
+  const fade = g.createLinearGradient(0, H * 0.5, 0, H); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,.78)');
+  g.fillStyle = fade; g.fillRect(0, H * 0.5, W, H * 0.5);
+  const top = g.createLinearGradient(0, 0, 0, 260); top.addColorStop(0, 'rgba(0,0,0,.45)'); top.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = top; g.fillRect(0, 0, W, 260);
+  // the pose picture, small, top right
+  const bx = W - 60 - 300, by = 60, bs = 300;
+  g.fillStyle = '#fffdf8'; g.beginPath(); g.roundRect ? g.roundRect(bx, by, bs, bs, 24) : g.rect(bx, by, bs, bs); g.fill();
+  if (shareImg) { const s = Math.min((bs - 24) / shareImg.width, (bs - 24) / shareImg.height), iw = shareImg.width * s, ih = shareImg.height * s;
+    g.drawImage(shareImg, bx + (bs - iw) / 2, by + (bs - ih) / 2, iw, ih); }
+  g.textAlign = 'left'; g.font = '96px serif'; g.fillText('👑', 70, 160);
+  g.fillStyle = '#fff'; g.font = 'italic 42px Georgia, serif'; g.fillText('Challenge nailed', 76, 225);
+  g.textAlign = 'center';
+  const lines = note ? wrapLines((g.font = 'italic 36px Georgia, serif', g), `“${note}”`, W - 200).slice(0, 3) : [];
+  let y = H - 120 - lines.length * 46 - (withScore ? 54 : 0) - 100;
+  g.fillStyle = '#fff'; g.font = '62px Georgia, serif'; g.fillText(c.sanskrit, W / 2, y); y += 54;
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '36px system-ui, sans-serif'; g.fillText(`${c.english} · ${LVL_NAME[m.lvl]}`, W / 2, y); y += 54;
+  if (withScore) { g.fillStyle = '#f0c98a'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Alignment ${x.score} / 100`, W / 2, y); y += 54; }
+  g.fillStyle = '#fff'; g.font = 'italic 36px Georgia, serif'; lines.forEach(l => { g.fillText(l, W / 2, y); y += 46; });
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '28px system-ui, sans-serif'; g.fillText(`${fmtDay(x.at)} · YogaCues`, W / 2, H - 70);
+}
+// Which card is showing (swipe between them).
+const shareCardNow = () => (!$('sharePhoto').hidden && Math.round($('shareCards').scrollLeft / $('shareCards').clientWidth) === 1) ? 'sharePhoto' : 'shareCard';
+$('shareCards').addEventListener('scroll', () => { const i = shareCardNow() === 'sharePhoto' ? 1 : 0; [...$('shareDots').children].forEach((d, j) => d.classList.toggle('on', j === i)); });
+async function openShare(id) {
+  shareId = id; const x = CHAL.done.find(d => d.id === id);
+  $('shareNote').value = x.note || '';
+  $('shareScoreRow').hidden = !x.score; $('shareScoreVal').textContent = x.score ? `(${x.score})` : '';
+  $('sharePhoto').hidden = $('shareDots').hidden = !x.photo;
+  [...$('shareDots').children].forEach((d, j) => d.classList.toggle('on', j === 0));
+  shareImg = null; sharePhoto = null; drawShareCard();
+  $('shareDlg').showModal(); $('shareCards').scrollLeft = 0;
+  [shareImg, sharePhoto] = await Promise.all([poseImage(CATALOG[id]), x.photo ? loadImg(x.photo).catch(() => null) : null]);
+  drawShareCard();
+}
+$('shareNote').addEventListener('input', drawShareCard);
+$('shareScore').addEventListener('change', drawShareCard);
+$('shareCancel').addEventListener('click', () => $('shareDlg').close());
+$('shareGo').addEventListener('click', async () => {
+  const x = CHAL.done.find(d => d.id === shareId); if (!x) return;
+  const c = CATALOG[shareId], note = $('shareNote').value.trim();
+  x.note = note; chalSave();
+  const text = [`👑 I nailed ${c.english} (${c.sanskrit})!`, `${LVL_NAME[META[shareId].lvl]} · ${catNames(shareId).join(', ')}`,
+    x.score && $('shareScore').checked ? `Alignment score: ${x.score}/100` : '', note, 'Practised with YogaCues'].filter(Boolean).join('\n');
+  const url = location.origin + location.pathname;
+  const which = shareCardNow();   // the card on screen: the pose card or my photo card
+  const blob = await new Promise(r => which === 'sharePhoto' ? $(which).toBlob(r, 'image/jpeg', 0.9) : $(which).toBlob(r, 'image/png'));
+  const file = blob && new File([blob], `${c.english.replace(/[^\w]+/g, '-')}-nailed.${which === 'sharePhoto' ? 'jpg' : 'png'}`, { type: blob.type });
+  try {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text, title: `${c.english} nailed` });
+    else if (navigator.share) await navigator.share({ title: `${c.english} nailed`, text, url });
+    else {   // a computer without a share sheet: save the card and copy the text
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Card saved, text copied'); } catch (e) { toast('Card saved'); }
+    }
+    $('shareDlg').close();
+  } catch (e) { if (e.name !== 'AbortError') toast('Could not share'); }
+});
 
 bindSetup();
 showImport();
