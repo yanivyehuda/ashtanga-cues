@@ -349,8 +349,17 @@
   .lab-tabs { margin-bottom: 8px; flex: none; } .lab-tabs button { flex: 1; }
   .chal-h { font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
   .chal-h small { text-transform: none; letter-spacing: 0; margin-left: 4px; }
-  .chal-add .chal-h { margin-top: 2px; }
-  .chal-add #chalPick { max-height: 46vh; overflow-y: auto; margin-bottom: 4px; }
+  .chal-addbtn { width: 100%; margin: 8px 0 4px; }
+  .chal-add-dlg { border: none; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; background: var(--paper); color: var(--ink); }
+  .chal-add-dlg[open] { display: flex; flex-direction: column; }
+  .chal-add-dlg > * { padding-left: 16px; padding-right: 16px; }
+  .chal-add-top { display: flex; align-items: center; gap: 10px; padding-top: 14px; }
+  .chal-add-top h3 { margin: 0; font-size: 20px; font-weight: 500; flex: 1; }
+  .chal-add-hint { font-size: 13px; color: var(--muted); margin: 6px 0 8px; }
+  .chal-add-dlg #chalPick { flex: 1; overflow-y: auto; margin: 6px 0 0; }
+  .chal-add-dlg .chal-empty { flex: 1; padding: 6px 18px; }
+  #chalBody .chal-snap { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .chal-add-foot { padding-top: 10px; padding-bottom: 14px; } .chal-add-foot .primary { width: 100%; }
   .chal-item { cursor: default; }
   .chal-item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .chal-item .meta.ready { color: var(--accent); }
@@ -666,18 +675,24 @@
     <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Beginner</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button></div>
     <!-- My challenges: poses I'm working toward; each one nailed moves to Achievements with a crown -->
     <div class="scroll-body" id="chalBody" hidden>
-      <div class="row chal-snap"><div>Snap a photo when I nail a pose<div class="hint">The camera takes one picture at the moment you nail it, for your achievement card. It stays on this phone</div></div>
-        <label class="switch"><input type="checkbox" id="chalSnap"><span class="slider"></span></label></div>
-      <div class="chal-add">
-        <div class="chal-h">Add a challenge <small>Pick a category, then a pose</small></div>
-        <div class="cat-chips" id="chalCats"></div>
-        <ul class="lab-list" id="chalPick" hidden></ul>
-      </div>
       <div class="chal-h">My challenges <small id="chalN"></small></div>
       <ul class="lab-list" id="chalList"></ul>
+      <button type="button" class="secondary chal-addbtn" id="chalAddBtn">＋ Add new challenges</button>
       <div class="chal-h">👑 Achievements <small id="chalDoneN"></small></div>
       <ul class="lab-list" id="chalDone"></ul>
+      <div class="row chal-snap"><div>Snap a photo when I nail a pose<div class="hint">The camera takes one picture at the moment you nail it, for your achievement card. It stays on this phone</div></div>
+        <label class="switch"><input type="checkbox" id="chalSnap"><span class="slider"></span></label></div>
     </div>
+    <!-- Add new challenges: a full-screen window over My challenges -->
+    <dialog class="chal-add-dlg" id="chalAddDlg" aria-labelledby="chalAddTitle">
+      <div class="chal-add-top"><button type="button" class="icon-btn" id="chalAddClose" aria-label="Close">←</button>
+        <h3 id="chalAddTitle">Add new challenges</h3></div>
+      <p class="chal-add-hint">Pick a category, then tap a pose to add it. Tap again to remove it.</p>
+      <div class="cat-chips" id="chalCats"></div>
+      <ul class="lab-list" id="chalPick" hidden></ul>
+      <div class="chal-empty" id="chalPickHint">Choose a category above to see its poses.</div>
+      <div class="chal-add-foot"><button type="button" class="primary" id="chalAddDone">Done</button></div>
+    </dialog>
     <div class="scroll-body" id="labBody">
       <div class="lab-sel"><span id="labCount"></span><span><button type="button" id="labAll">Select all</button><button type="button" id="labNone">None</button></span></div>
       <ul class="lab-list" id="labList"></ul>
@@ -848,6 +863,22 @@ const CATALOG = Object.fromEntries([
   ['1190', 'Vasisthasana', 'Side Plank', 3, 'One hand down, stack the feet, lift the hips, top arm to the sky. Gaze up.'],
   ['1200', 'Garudasana', 'Eagle Pose', 5, 'Sit low, wrap one leg over the other and one arm under the other. Gaze forward.'],
   ['1230', 'Gomukhasana', 'Cow Face Pose', 5, 'Knees stacked, one arm up and one behind, clasp the hands behind the back.'],
+  ['1240', 'Ashta Chandrasana', 'High Lunge', 5, 'Front knee over the ankle, back heel lifted, back leg straight, arms up. Gaze forward.'],
+  ['1250', 'Parivrtta Anjaneyasana', 'Revolved Low Lunge', 5, 'Back knee down, palms together, twist, elbow outside the front knee. Gaze up.'],
+  ['1260', 'Utkata Konasana', 'Goddess Pose', 5, 'Feet wide, toes out, sink the hips to knee level, knees over the toes, arms up in cactus.'],
+  ['1270', 'Skandasana', 'Side Lunge', 5, 'Feet wide, bend one knee deeply, other leg straight, toes up, hands at the heart.'],
+  ['1280', 'Utthan Pristhasana', 'Lizard Pose', 5, 'From low lunge, both hands inside the front foot, sink the hips, back leg long.'],
+  ['1290', 'Ardha Hanumanasana', 'Half Splits', 5, 'Back knee down, hips over it, front leg straight, toes up, fold over the leg.'],
+  ['1300', 'Prapadasana', 'Tiptoe Pose', 5, 'Squat high on the toes, heels together and lifted, knees wide, palms together. Gaze forward.'],
+  ['1310', 'Salamba Bhujangasana', 'Sphinx Pose', 5, 'Belly down, elbows under the shoulders, forearms flat, lift the chest gently.'],
+  ['1320', 'Viparita Karani', 'Legs Up the Wall', 20, 'Lie on the back, legs straight up the wall, arms relaxed by the sides. Rest.'],
+  ['1330', 'Supta Baddha Konasana', 'Reclining Bound Angle', 10, 'Lie on the back, soles together, knees fall open, arms relaxed. Rest.'],
+  ['1340', 'Supta Virasana', 'Reclining Hero', 8, 'Kneel, sit between the heels, lie back slowly, arms overhead or by the sides.'],
+  ['1350', 'Agnistambhasana', 'Fire Log Pose', 8, 'Seated, shins stacked, ankle over the opposite knee, sit tall or fold forward.'],
+  ['1360', 'Makarasana', 'Crocodile Rest', 10, 'Lie on the belly, stack the forearms, rest the forehead on them, legs relaxed. Rest.'],
+  ['1370', 'Simhasana', 'Lion Pose', 3, 'Kneel, hands on the knees, fingers spread, exhale with the tongue out, gaze up.'],
+  ['1380', 'Ardha Bhekasana', 'Half Frog', 5, 'Belly down, on one forearm, bend one knee, press the foot down beside the hip.'],
+  ['1390', 'Parivrtta Utkatasana', 'Revolved Chair', 5, 'Sit low, palms together, twist, elbow outside the opposite knee. Gaze up.'],
   // Advanced poses from other styles (2xxx).
   ['2010', 'Bakasana', 'Crow Pose', 5, 'Knees high on the upper arms, lean forward, lift the feet. Gaze forward.'],
   ['2020', 'Parsva Bakasana', 'Side Crow', 5, 'Squat, twist, outer knee on the opposite arm, lean over and lift the feet.'],
@@ -945,6 +976,8 @@ const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700
   '1010': '0090', '1030': '0040', '1040': '0100', '1050': '0140', '1060': '0010', '1080': '0330', '1090': '0080',
   '1100': '0060', '1110': '0060', '1120': '0060', '1130': '0570', '1140': '0390', '1150': '0720', '1160': '0520',
   '1170': '0070', '1180': '0050', '1190': '0050', '1200': '0080', '1230': '0001',
+  '1240': '1010', '1250': '0160', '1260': '1090', '1270': '1090', '1280': '1010', '1290': '0330', '1300': '1090', '1310': '1100',
+  '1320': '0720', '1330': '0720', '1340': '0670', '1350': '0001', '1360': '0720', '1370': '0670', '1380': '2260', '1390': '0080',
   '2010': '0460', '2020': '0460', '2030': '0420', '2040': '0420', '2050': '0220', '2060': '0570', '2070': '0330',
   '2080': '0650', '2090': '0650', '2100': '0070', '2110': '0090', '2120': '0220',
   '2130': '0030', '2140': '0390', '2150': '0330', '2160': '0340', '2170': '0710', '2180': '0650', '2190': '0420',
@@ -1500,14 +1533,15 @@ const ADVANCED_B = [...ADV_SUN, ...TO_FLOOR, ...sides(s => warriorFlow(s, true))
 const ADVANCED_C = [...ADV_SUN, ...TO_FLOOR, ...sides(s => warriorFlow(s, true)), ...STEP_UP, ...ADV_BINDS, ...ADV_SQUAT, ...ADV_TWISTS,
   H('0280', { n: 10, e: 'inhale', t: 'Come to sit', say: 'Sit, legs long, fold forward' }), ...COOL_DOWN(30)];
 const SEQUENCES = {
-  full:    { style: 'ashtanga', name: 'Primary series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...SEATED_POSES, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
-  inter:    { style: 'ashtanga', name: 'Intermediate series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...INTERMEDIATE, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
-  interPoses: { style: 'ashtanga', name: 'Intermediate poses', parts: () => [...TO_FLOOR, ...INTERMEDIATE, ...TO_STANDING] },
+  // Ashtanga menu order: the parts in practice order, then the whole Primary, then Intermediate.
   sunA:     { style: 'ashtanga', name: 'Surya Namaskara A', parts: () => rounds(SUN_A, S.roundsA) },
   sunB:     { style: 'ashtanga', name: 'Surya Namaskara B', parts: () => rounds(SUN_B, S.roundsB) },
   standing: { style: 'ashtanga', name: 'Standing sequence', parts: () => [...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...TO_STANDING] },
   seated:   { style: 'ashtanga', name: 'Seated sequence', parts: () => [...TO_FLOOR, ...SEATED_POSES, ...TO_STANDING] },
   finishing: { style: 'ashtanga', name: 'Finishing sequence', parts: () => [...TO_FLOOR, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
+  full:    { style: 'ashtanga', name: 'Primary series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...SEATED_POSES, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
+  interPoses: { style: 'ashtanga', name: 'Intermediate poses', parts: () => [...TO_FLOOR, ...INTERMEDIATE, ...TO_STANDING] },
+  inter:    { style: 'ashtanga', name: 'Intermediate series (full)', parts: () => [...rounds(SUN_A, S.roundsA), ...rounds(SUN_B, S.roundsB), ...STANDING_POSES, ...UTKATASANA, ...WARRIORS, ...INTERMEDIATE, ...FINISHING, ...TO_STANDING, ...SAVASANA] },
   vin30:    { style: 'vinyasa', name: 'Classic flow · 30 min', parts: () => VINYASA_30 },
   vin60:    { style: 'vinyasa', name: 'Classic flow · 60 min', parts: () => VINYASA_60 },
   advanced: { style: 'advanced', name: 'Advanced flow (full)', parts: () => ADVANCED },
@@ -4101,7 +4135,7 @@ function renderChal(newId) {
   // The picker: every pose in the chosen category, easiest first.
   const pick = CHAL.cat ? Object.values(CATALOG).filter(c => META[c.id] && META[c.id].cats.includes(CHAL.cat))
     .sort((a, b) => META[a.id].lvl - META[b.id].lvl || a.id.localeCompare(b.id)) : [];
-  $('chalPick').hidden = !CHAL.cat;
+  $('chalPick').hidden = !CHAL.cat; $('chalPickHint').hidden = !!CHAL.cat;
   $('chalPick').innerHTML = pick.map(c => {
     const st = inDone.has(c.id) ? '👑' : inList.has(c.id) ? '✓ Added' : '+ Add';
     return `<li class="lab-item" data-id="${c.id}">${imgTag(c)}<div class="names"><div class="sk">${esc(c.sanskrit)}</div>
@@ -4119,7 +4153,7 @@ function renderChal(newId) {
       <div class="meta">${meta}</div>
       <div class="chal-btns"><button type="button" class="small-btn crown-btn" data-act="practise">▶ Practise with the camera</button>
       <button type="button" class="x" data-act="remove" aria-label="Remove ${esc(c.english)}">✕</button></div></div></li>`;
-  }).join('') : '<div class="chal-empty">No challenges yet. Pick a category above and add the poses you want to master.</div>';
+  }).join('') : '<div class="chal-empty">No challenges yet. Tap “Add new challenges” and pick the poses you want to master.</div>';
   $('chalDoneN').textContent = CHAL.done.length ? `· ${CHAL.done.length}` : '';
   $('chalDone').innerHTML = CHAL.done.length ? CHAL.done.map(x => {
     const c = CATALOG[x.id];
@@ -4130,6 +4164,10 @@ function renderChal(newId) {
       <button type="button" class="x" data-act="undo" aria-label="Move ${esc(c.english)} back to challenges">↩</button></div></div></li>`;
   }).join('') : '<div class="chal-empty">Nail a challenge and it lands here with its crown.</div>';
 }
+// Add new challenges opens a full-screen window; closing it (←, Done or Back) returns to My challenges.
+$('chalAddBtn').addEventListener('click', () => { renderChal(); $('chalAddDlg').showModal(); $('chalPick').scrollTop = 0; });
+['chalAddClose', 'chalAddDone'].forEach(id => $(id).addEventListener('click', () => $('chalAddDlg').close()));
+$('chalAddDlg').addEventListener('close', () => renderChal());
 $('chalCats').addEventListener('click', e => {
   const b = e.target.closest('button[data-cat]'); if (!b) return;
   CHAL.cat = CHAL.cat === b.dataset.cat ? '' : b.dataset.cat; chalSave(); renderChal();   // tap again to close
